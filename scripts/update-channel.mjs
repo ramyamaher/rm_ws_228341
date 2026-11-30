@@ -13,7 +13,7 @@
 // A place is looked up once; one found in the wrong spot can be corrected by hand in that
 // file's "places" section (each video there carries its title, to see what it is).
 import { writeFile, readFile } from 'node:fs/promises';
-import { RULES, PLAYLIST_ALIASES, PLACE_FIXES, CITY_FIXES, CITY_PARTS, CITY_NAMES } from './place-rules.mjs';
+import { RULES, PLAYLIST_ALIASES, PLACE_FIXES, VIDEO_FIXES, CITY_FIXES, CITY_PARTS, CITY_NAMES } from './place-rules.mjs';
 
 const CHANNEL = 'UCDRz8yeFDCXvv6AOuUssFmg';
 const OUT = new URL('../assets/data/places.js', import.meta.url);
@@ -297,14 +297,18 @@ const SETTLEMENT = new RegExp('^(place/(city|town|village|hamlet|isolated_dwelli
 const NATURE = new RegExp('^(natural/(peak|volcano|waterfall|glacier|hot_spring|geyser)|boundary/national_park)');
 const plainName = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 cache.cities ||= {};
-async function cityPlace(name, country) {
-  const key = name + '|' + country;
+// near: the spot the city was named for. Of several towns of that name (Arlington in Virginia and in Texas), the one
+// nearest that spot
+async function cityPlace(name, country, near) {
+  const key = name + '|' + country + (near ? '|' + near.map((v) => Math.round(v)).join(',') : '');
+  const close = (x) => !near || km([+x.lat, +x.lon], near) < 80;
   if (!cache.cities[key]) {
     // a place on the channel that is this city, or else OpenStreetMap's
-    const own = Object.values(cache.places).find((x) => x.country === country && plainName(x.name) === plainName(name) && SETTLEMENT.test(x.kind || ''));
+    const own = Object.values(cache.places).find((x) => x.country === country && plainName(x.name) === plainName(name) && SETTLEMENT.test(x.kind || '') && close(x));
     if (own) cache.cities[key] = { lat: own.lat, lon: own.lon };
     else {
-      const h = (await osm(`${name}, ${country.replace(' | UK', '')}`))[0];
+      const hits = await osm(`${name}, ${country.replace(' | UK', '')}`);
+      const h = near ? hits.filter(close).sort((a, b) => km([+a.lat, +a.lon], near) - km([+b.lat, +b.lon], near))[0] : hits[0];
       if (!h) return null;
       cache.cities[key] = { lat: +(+h.lat).toFixed(4), lon: +(+h.lon).toFixed(4) };
     }
@@ -320,30 +324,52 @@ for (const [pid, { q }] of titled) {
   const inCity = p.in && !/Municipal District/i.test(p.in) ? p.in : null;
   let city = q in CITY_FIXES ? CITY_FIXES[q] : !p.kind || SETTLEMENT.test(p.kind) || NATURE.test(p.kind) ? null : inCity;
   if (city) city = CITY_PARTS[city] || CITY_NAMES[city] || city;
-  try { shownOf.set(pid, (city && plainName(city) !== plainName(p.name) && await cityPlace(city, p.country)) || p); }
+  try { shownOf.set(pid, (city && plainName(city) !== plainName(p.name) && await cityPlace(city, p.country, [p.lat, p.lon])) || p); }
   catch (e) { shownOf.set(pid, p); }
 }
 
 // Count the videos of each place, newest first, so each place shows its latest video. Names that differ only in
 // accents ("Zürich" from the map, "Zurich" from a title) are one place
 const places = new Map();
+const CITY_STATES = ['Monaco', 'San Marino', 'Luxembourg', 'Gibraltar | UK', 'Singapore', 'Vatican City', 'Djibouti', 'Kuwait'];
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const add = (p, id) => {
+// r and f: the positions in the uploads (0 = the newest upload of the channel) of the place's newest and of its first
+// video, so the Archive can sort places and countries by when they were first posted
+const add = (p, id, r) => {
   const key = plainName(p.name) + '|' + p.country, e = places.get(key);
-  if (e) { e.n++; if (e.v === id) e.n--; } else places.set(key, { name: p.name, country: p.country, lat: p.lat, lon: p.lon, n: 1, v: id });
+  // a video tagged with a whole country (Andorra, France, Cyprus), or a whole US state (Florida, but not New York City),
+  // and no one place in it, is not a place. A city that shares its country's name (Luxembourg, Monaco, Gibraltar) stays:
+  // OpenStreetMap knows it as a city, and the city-states are listed besides
+  const isCity = /city|town|village/.test(p.kind || '');
+  if (plainName(p.name) === plainName(p.country.replace(' | UK', '')) && !isCity && !CITY_STATES.includes(p.country)) return;
+  if (p.country === 'United States' && STATES.includes(p.name) && p.kind !== undefined && !/city|town|village|hamlet/.test(p.kind)) return;
+  if (e) { e.n++; if (e.v === id) e.n--; e.f = Math.max(e.f, r); } else places.set(key, { name: p.name, country: p.country, lat: p.lat, lon: p.lon, n: 1, v: id, r, f: r });
 };
 const untagged = [], unmapped = [];
-for (const v of videos) {
+for (const [r, v] of videos.entries()) {
+  // a video placed by hand, in the city it shows
+  if (VIDEO_FIXES[v.id]) { const at = await cityPlace(...VIDEO_FIXES[v.id]).catch(() => null); if (at) { add(at, v.id, r); continue; } }
   const c = cache.videos[v.id], p = c?.pid && cache.places[c.pid];
-  if (p) { add(shownOf.get(c.pid) || p, v.id); continue; }
+  if (p) { add(shownOf.get(c.pid) || p, v.id, r); continue; }
   untagged.push(v.t);
   const hits = byTitle(v.t);
   if (!hits.length) unmapped.push(v.t);
-  hits.forEach((h) => add(h, v.id));
+  hits.forEach((h) => add(h, v.id, r));
 }
 
 // A country playlist is one whose title, without flags and emoji, is exactly a country we film in.
 const all = [...places.values()];
+// The US state of each American place, asked of OpenStreetMap once and kept, so the Archive can list the places by state
+cache.states ||= {};
+for (const p of all) {
+  if (p.country !== 'United States') continue;
+  const k = p.lat + ',' + p.lon;
+  if (!(k in cache.states)) {
+    try { cache.states[k] = ((await nominatim(`reverse?format=jsonv2&zoom=5&addressdetails=1&accept-language=en&lat=${p.lat}&lon=${p.lon}`)).address || {}).state || null; }
+    catch (e) { console.log(`Could not ask which state "${p.name}" is in: ${e.message}`); }
+  }
+  if (cache.states[k]) p.state = cache.states[k];
+}
 const countries = new Set(all.map((p) => p.country));
 const lists = {};
 for (const p of await playlists().catch((e) => keepOldData(`Could not read the playlists (${e.message}).`))) {
@@ -370,7 +396,7 @@ if (!firstDate) {
 const live = new Set(videos.map((v) => v.id));
 for (const id in cache.videos) if (!live.has(id)) delete cache.videos[id];
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
-await writeFile(CACHE, JSON.stringify({ videos: sorted(cache.videos), places: sorted(cache.places) }, null, 1) + '\n');
+await writeFile(CACHE, JSON.stringify({ videos: sorted(cache.videos), places: sorted(cache.places), states: sorted(cache.states) }, null, 1) + '\n');
 
 const body = `/* Generated by scripts/update-channel.mjs on ${today}. Do not edit by hand: run it again.
    ${videos.length} uploads (${long} long videos, ${shorts} shorts); ${videos.length - untagged.length} placed by their location, ${untagged.length - unmapped.length} by their title, ${unmapped.length} not placed. */

@@ -131,10 +131,17 @@ export const PLACE_FIXES = {
 
 // Places the map counts for another city than OpenStreetMap gives, keyed by the name YouTube shows; null keeps the
 // place itself (a spot outside any city)
+// Single videos whose location is too general (a whole country) but whose place is clear: video id -> [city, country]
+export const VIDEO_FIXES = {
+  suOtCqFrW3E: ['Nicosia', 'Cyprus'],   // Nicosia's Division Seen from Above (tagged "Cyprus")
+};
+
 export const CITY_FIXES = {
   'The Getty Villa': 'Malibu',
   'Cahir Castle': 'Cahir',
-  'Cabo da Roca': null,
+  'Cabo da Roca': 'Sintra',
+  'Keflavík International Airport': 'Keflavík',
+  'Secret Lagoon': 'Flúðir',
   'Florida': null,
   'District of Columbia': 'Washington',
   'Sankt Jakob': 'Basel',

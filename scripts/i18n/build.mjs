@@ -32,7 +32,7 @@ const PROJECTS = [
 
 // Strings app.js shows (passed through t() there), and the plural words it counts with.
 const JS = [
-  'Hello.', 'Good morning.', 'Good afternoon.', 'Good evening.', 'Click for the punchline', 'Tap for the punchline',
+  'Hello.', 'Good morning.', 'Good afternoon.', 'Good evening.', '{a}. It is {time} in Basel.', '{a}, it is {time} in Basel.', 'countries', 'places', 'Click the model to zoom', 'Last updated: {d}', 'A-Z', 'Z-A', 'Newest first', 'Oldest first', 'By continent', 'By country', 'By posting date', 'Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Elsewhere', 'Click for the punchline', 'Tap for the punchline',
   'Open image: {c}', 'Image to come', 'The numbers are refreshed from the channel every day; last update {d}.',
   'World map of {p} places documented in {c} countries', 'Not documented yet', 'All the walks from here', 'Watch a video',
   'The map got lost on the way. Reload and it should find its way back.',
@@ -212,8 +212,11 @@ function page(html, { lang, path, start, title, desc, image, imageAlt }) {
   const before = h;
   for (const f of ['app.js', 'data/places.js']) {
     const v = createHash('sha1').update(await readFile(join(ROOT, 'assets', f))).digest('hex').slice(0, 10);
-    h = h.replace(new RegExp(`(<script src="/assets/${f.replace('.', '\\.')})(\\?v=\\w+)?(">)`), `$1?v=${v}$3`);
+    h = h.replace(new RegExp(`(<script (?:defer )?src="/assets/${f.replace('.', '\\.')})(\\?v=\\w+)?(">)`), `$1?v=${v}$3`);
   }
+  // "Last updated" in About: the month of this build, so the date follows every change to the site
+  const now = new Date(), ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  h = h.replace(/data-updated="\d{4}-\d{2}"/, `data-updated="${ym}"`);
   if (h !== before) await writeFile(join(ROOT, 'index.html'), h);
 }
 const src = await readFile(join(ROOT, 'index.html'), 'utf8');
@@ -235,8 +238,7 @@ for (const lang of LANGS) {
       (m, a, b, c) => `${a}${esc((T['Language'] || 'Language') + ': ' + NAME[lang])}${b}${NAME[lang]}${c}${flagOf(lang)}`);
     const js = {};
     for (const k of [...JS, ...places]) if (T[k]) js[k] = T[k];
-    home = home.replace(/<script src="\/assets\/app\.js(\?v=\w+)?"><\/script>/,
-      (m) => `<script>window.I18N=${JSON.stringify({ lang, locale: LOCALE[lang], t: js, plurals })}</script>\n${m}`);
+    home = home.replace('</head>', () => `<script>window.I18N=${JSON.stringify({ lang, locale: LOCALE[lang], t: js, plurals })}</script>\n</head>`);
   }
   const dir = lang === 'en' ? ROOT : join(ROOT, lang);
   const out = async (path, html) => {
@@ -274,3 +276,6 @@ for (const [l, s] of Object.entries(missing)) {
   [...s].slice(0, 8).forEach((k) => console.log('   ', k.slice(0, 110)));
 }
 console.log(`built ${LANGS.length} languages, ${PROJECTS.length} project pages each, sitemap with ${new Set(sitemap).size * LANGS.length} addresses`);
+
+// the site's rules, checked after every build (scripts/check-site.mjs)
+await import('../check-site.mjs');

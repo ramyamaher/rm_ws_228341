@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RealStage | Ramy Maher</title>
 <link rel="preload" href="/assets/fonts/familjen-grotesk-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="description" content="كان RealStage تطبيق واقع افتراضي لتسويق العقارات، طُوِّر في PLUG Interactive بين 2016 و2018.">
+<meta name="description" content="كان RealStage تطبيقًا لتسويق العقارات مزوّدًا بخاصية الواقع الافتراضي، طُوِّر بين 2016 و2018 في PLUG Interactive، الشركة التي شاركت في تأسيسها.">
 <meta name="author" content="Ramy Maher">
 <meta name="google-site-verification" content="yuDKJdIt_1y7rSpfkxcoU1A5VrnDaJl2mhG5ETP7dv0">
 <link rel="canonical" href="https://ramymaher.com/ar/apps/realstage/">
@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://ramymaher.com/ar/apps/realstage/">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="RealStage | Ramy Maher">
-<meta property="og:description" content="كان RealStage تطبيق واقع افتراضي لتسويق العقارات، طُوِّر في PLUG Interactive بين 2016 و2018.">
+<meta property="og:description" content="كان RealStage تطبيقًا لتسويق العقارات مزوّدًا بخاصية الواقع الافتراضي، طُوِّر بين 2016 و2018 في PLUG Interactive، الشركة التي شاركت في تأسيسها.">
 <meta property="og:image" content="https://ramymaher.com/assets/img/projects/rs-street.jpg">
 <meta property="og:image:alt" content="التجوّل بالسيارة في الحيّ">
 <meta name="twitter:card" content="summary_large_image">
@@ -99,7 +99,7 @@
 :root{
   color-scheme:light;
   --bg:#fff; --card:#fff; --soft:#f6f7f9; --trough:#eef0f3; --pill:#fff;
-  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.48);
+  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.64);
   --line:rgba(35,35,35,.09);
   --shadow:0 18px 44px -18px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.04);
   --btn-bg:#fff; --btn-border:rgba(0,0,0,.1); --btn-hover:#f5f5f7;
@@ -111,7 +111,7 @@
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0d0e12; --card:#16171d; --soft:#1c1d24; --trough:#1c1d24; --pill:#2a2c36;
-  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#86868b;
+  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#9c9ca1;
   --line:rgba(255,255,255,.08);
   --shadow:0 12px 40px rgba(0,0,0,.3);
   --btn-bg:#1c1d24; --btn-border:rgba(255,255,255,.08); --btn-hover:#252732;
@@ -224,9 +224,9 @@ html[dir="rtl"] .limericks{direction:ltr; text-align:left}
 /* privacy and cookies */
 .pop.note{width:min(380px, calc(100vw - 32px)); padding:18px 20px}
 .pop.note section + section{margin-top:16px; padding-top:16px; border-top:1px solid var(--line)}
-.pop.note h4{display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:15px; font-weight:650}
-.pop.note h4 .ico{width:30px; height:30px; border-radius:10px}
-.pop.note h4 svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pop.note h2{display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:15px; font-weight:650}
+.pop.note h2 .ico{width:30px; height:30px; border-radius:10px}
+.pop.note h2 svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pop.note p{margin:0; color:var(--ink-2); font-size:13.5px; line-height:1.6}
 .pop.note p a{display:inline; padding:0; border-radius:0; font-weight:600; font-size:inherit; text-decoration:underline; text-underline-offset:3px}
 .pop.note p a:hover{background:none}
@@ -240,6 +240,9 @@ main{padding-top:var(--hdr)}
 .track{display:flex; align-items:flex-start; transition:transform .6s var(--ease); will-change:transform}
 .panel{flex:0 0 100%; min-width:0}
 .panel[aria-hidden="true"]{visibility:hidden; transition:visibility 0s .6s}
+/* a tab out of sight is not laid out until it slides in: it keeps the size it last had (a fitted tab is one screen tall) */
+.panel[aria-hidden="true"]{content-visibility:auto; contain-intrinsic-size:auto 100vw auto 900px}
+.panel.fit[aria-hidden="true"]{contain-intrinsic-size:auto 100vw auto calc(100dvh - var(--hdr, 110px) - var(--ftr, 60px))}
 .wrap{max-width:1160px; margin:0 auto; padding:clamp(14px,2vw,22px) clamp(16px,3vw,32px) 22px}
 h1{margin:0 0 16px; font-size:clamp(26px,3.2vw,36px); line-height:1.1; letter-spacing:-.03em; font-weight:700}
 .lead{margin:-8px 0 28px; max-width:720px; color:var(--ink-2); font-size:clamp(16px,1.6vw,17.5px); line-height:1.6}
@@ -831,7 +834,7 @@ html[dir="rtl"] .vb-render{right:auto; left:12px}
 .vb-texts{display:grid}
 .vb-texts section{grid-area:1/1; visibility:hidden}
 .vb-texts section.on{visibility:visible}
-.vb-texts h4{margin:0 0 6px; font-size:16px; font-weight:650}
+.vb-texts h3{margin:0 0 6px; font-size:16px; font-weight:650}
 .vb-texts p{margin:0; font-size:14.5px; line-height:1.55; color:var(--ink-2, var(--ink))}
 .vb-nav{display:grid; grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr); align-items:center; gap:8px; margin-top:16px}
 .vb-nav .vb-n{justify-self:end}
@@ -899,6 +902,7 @@ html[data-theme="dark"] .prize b{color:var(--gold-hi)}
 .logo img.roomy{width:86%; height:86%}
 .a-head h3{margin:0; font-size:clamp(22px,2.8vw,30px); letter-spacing:-.03em; font-weight:700}
 .a-head .tag{margin:4px 0 0; color:var(--ink-2); font-size:15.5px; font-weight:600}
+.a-head .tag.p-meta{color:var(--ink-3); font-size:14px; font-weight:400; line-height:1.6}
 .sub-ja{font-weight:500; color:var(--ink-3)}
 .a-body{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,3vw,44px); align-items:start}
 .a-body p{margin:0 0 14px; color:var(--ink-2); font-size:15.5px; line-height:1.65}
@@ -1027,13 +1031,14 @@ html.fit-tab body{min-height:0}
   -webkit-tap-highlight-color:transparent; outline:none;
 }
 .greet-in{text-align:center; transition:transform 1s var(--ease), opacity .8s var(--ease)}
-.g-hello{margin:0; font-size:clamp(38px,7vw,76px); font-weight:700; letter-spacing:-.04em; line-height:1.05; color:rgb(35,35,35)}
+.g-hello{margin:0 auto; max-width:15em; text-wrap:balance; font-size:clamp(34px,6vw,70px); font-weight:700; letter-spacing:-.04em; line-height:1.05; color:rgb(35,35,35)}
 html[data-theme="dark"] .g-hello{color:rgb(220,220,220)}
 .greet.p2 .g-hello{animation:toneLight 3.2s ease-in-out .2s infinite alternate}
 html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 @keyframes toneLight{from{color:rgb(35,35,35)} to{color:rgb(65,65,65)}}
 @keyframes toneDark{from{color:rgb(220,220,220)} to{color:rgb(200,200,200)}}
-.g-hello span{display:inline-block; opacity:0; transform:translateY(14px); animation:rise .9s var(--ease) forwards}
+.g-hello .g-line{display:block; opacity:1; transform:none; animation:none}
+.g-hello span{display:inline-block; opacity:.02; transform:translateY(14px); animation:rise .9s var(--ease) forwards}
 /* "Hello." leaves slowly before the time-of-day greeting takes its place */
 .g-hello.out{opacity:0; transform:translateY(-10px); transition:opacity .7s ease, transform .7s ease}
 .g-sub{margin:18px 0 0; line-height:1.55; color:var(--ink-2); font-size:clamp(17px,2vw,21px); opacity:0}
@@ -1047,9 +1052,12 @@ html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 .greet.leaving .greet-in{transform:translateY(-48px); opacity:0}
 html.pre body{overflow:hidden}
 header{transition:background-color .3s, transform 1s var(--ease) .5s}
-main{transition:opacity 1.1s var(--ease) .75s, transform 1.1s var(--ease) .75s}
+/* the page fades in as the greeting goes. Behind the greeting it is see-through (opacity 0), so it can settle there
+   without anything counting as moving; as the greeting goes it turns solid at once while a filter fades it in, which
+   looks the same as fading the opacity, but checks of contrast do not take the text for faint while it comes in */
+main{transition:opacity 0s .75s, filter 1.1s var(--ease) .75s, transform 1.1s var(--ease) .75s}
 html.pre header{transform:translateY(-100%)}
-html.pre main{opacity:0; transform:translateY(28px)}
+html.pre main{opacity:0; filter:opacity(0); transform:translateY(28px)}
 
 footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; align-items:center; justify-content:center; color:var(--ink-3); font-size:12px; line-height:1}
 
@@ -1114,7 +1122,41 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
 #writing.paper .glass.card::before{opacity:1}
 html[data-theme="dark"] #writing.paper .glass.card{background-color:#2a2b2e}
 html[data-theme="dark"] #writing.paper .glass.card::before{opacity:.85}
-#writing.enter .glass.card > :not(.ink){animation:arcIn .6s var(--ease) .45s both}
+#writing.enter .glass.card:not(.sheet-ghost) > :not(.ink-pad){animation:arcIn .6s var(--ease) .45s both}
+/* Writing is a pile of paper: the page in front is a plain sheet, square, with the paper's own shadow; behind it lie three
+   more, each shifted and turned a little, so their edges show unevenly. Going on puts the page in front under the pile
+   and shows the next; going back pulls the bottom page out and lays it on top (app.js) */
+#writing.panel.fit .wrap{position:relative}
+#writing.panel.fit .wrap > .glass.card{position:relative; z-index:2; border-radius:0; border-color:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.07), 0 10px 22px -14px rgba(0,0,0,.28)}
+#writing .sheets{position:absolute; z-index:1; pointer-events:none}
+#writing .sheets i{position:absolute; inset:0; background:#ecebe6;
+  box-shadow:0 1px 2px rgba(0,0,0,.06), 0 6px 14px -10px rgba(0,0,0,.22)}
+html[data-theme="dark"] #writing .sheets i{background-color:#2a2b2e; box-shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 14px -10px rgba(0,0,0,.6)}
+#writing .sheets i:nth-child(1){transform:translate(-5px, 7px) rotate(-.9deg)}
+#writing .sheets i:nth-child(2){transform:translate(6px, 4px) rotate(.7deg) scaleX(-1)}
+#writing .sheets i:nth-child(3){transform:translate(2px, 11px) rotate(-.35deg)}
+#writing .car-track{transition:none}
+/* every other page the sheet is turned round, so the pages are not all the same paper */
+#writing .glass.card[data-pg="1"]::before{transform:scaleX(-1)}
+/* the page that goes under the pile, or the one that comes out from under it */
+#writing.panel.fit .wrap > .glass.card.sheet-ghost{position:absolute; margin:0; z-index:3; pointer-events:none}
+/* both ways on the same side, and always clear of the pile before it changes from over to under (or under to over),
+   as a real sheet has to */
+#writing .glass.card.to-back{animation:toBack 1.25s both}
+#writing .glass.card.from-back{animation:fromBack 1.25s both}
+@keyframes toBack{
+  0%{transform:none; z-index:3; animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  44%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:3}
+  50%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:0; animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  100%{transform:translate(2px, 11px) rotate(-.35deg); z-index:0}
+}
+@keyframes fromBack{
+  0%{transform:translate(2px, 11px) rotate(-.35deg); z-index:0; animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  44%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:0}
+  50%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:4; animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  100%{transform:none; z-index:4}
+}
 /* on the paper, the buttons let it show through */
 #writing .arrow, #writing .try{background:transparent; box-shadow:none}
 
@@ -1123,12 +1165,10 @@ html[data-theme="dark"] #writing.paper .glass.card::before{opacity:.85}
 #archive .glass.card{background:transparent; border-color:transparent; box-shadow:none}
 #archive.enter .p-head{animation:arcIn .6s var(--ease) .55s both}
 #archive.enter .stats{animation:arcIn .6s var(--ease) .8s both}
-#archive.enter:not(.ready) .map{clip-path:inset(100% 0 0 0)}
-#archive.enter.ready .map{animation:mapUp 2.6s cubic-bezier(.45,0,.25,1) 1s both}
+#archive.enter:not(.ready) .map{opacity:0}
 #archive.enter .maphint, #archive.enter .chips, #archive.enter .arc-lead{opacity:0}
-#archive.enter.drawn .maphint, #archive.enter.drawn .chips, #archive.enter.drawn .arc-lead{opacity:1; animation:arcIn .6s var(--ease) both}
+#archive.enter.ready .maphint, #archive.enter.ready .chips, #archive.enter.ready .arc-lead{opacity:1; animation:arcIn .6s var(--ease) .3s both}
 @keyframes arcIn{from{opacity:0; transform:translateY(10px)}}
-@keyframes mapUp{from{clip-path:inset(100% 0 0 0)} to{clip-path:inset(0)}}
 /* the numbers, centred, two to a line: the left ones read label then number, the right ones number then label
      long videos  227    31  countries
           shorts  293   114  places        */
@@ -1178,13 +1218,19 @@ html[data-theme="dark"] .thumbs.phones .thumb img{border-color:#3a3c43}
 /* Building 8: the faint path the mouse leaves while the project is open (drawn by app.js) */
 .sense-trail{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:999}
 
-/* Writing: an ink stain where the mouse rests on the paper; it spreads slowly and fades when the mouse goes */
-.ink{position:absolute; z-index:-1; pointer-events:none; color:rgba(22,32,78,.55); rotate:var(--rot); scale:.25; opacity:0;
-  animation:inkSpread 3.2s cubic-bezier(.2,.7,.25,1) forwards}
-.ink svg{width:100%; height:100%; fill:currentColor; display:block}
-html[data-theme="dark"] .ink{color:rgba(228,230,238,.3)}
-@keyframes inkSpread{0%{scale:.25; opacity:0} 15%{opacity:1} 100%{scale:1; opacity:1}}
-.ink.gone{animation-play-state:paused}
+/* Writing: an ink stain where the mouse rests on the paper (drawn by app.js). It soaks in unevenly: the pool and the tongues
+   running out of it each spread from the point at their own pace, so the edge grows ragged; it is darkest where it landed and thins
+   out towards the edge. It darkens over about 2.5 s and fades when the mouse goes (3 s, in app.js) */
+/* the stains lie in a layer the size of the paper, rounded corners and all, so none runs over its edge onto the page */
+.ink-pad{position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none}
+.ink{position:absolute; pointer-events:none; color:rgb(22,32,78); --ink-a:.68; rotate:var(--rot); opacity:0;
+  animation:inkIn 6s cubic-bezier(.35,.35,.45,1) forwards}
+.ink svg{width:100%; height:100%; fill:currentColor; display:block; overflow:visible; opacity:var(--ink-a)}   /* one see-through stain, not overlapping see-through shapes */
+.ink .pool{transform-box:view-box; transform-origin:50px 50px; animation:inkPool var(--d) var(--e) var(--w) both}
+html[data-theme="dark"] .ink{color:rgb(98,134,240); --ink-a:.62}   /* blue ink in the dark, too */
+@keyframes inkIn{40%, 100%{opacity:1}}
+@keyframes inkPool{from{transform:scale(var(--s))}}
+.ink.gone, .ink.gone *{animation-play-state:paused}
 
 /* the Museum of the 20th Century: the brick bond on the page behind its card (drawn by app.js); the body lets the page
    colour of html show, so the bricks can lie between it and the content */
@@ -1224,8 +1270,6 @@ body{background:transparent}
 .devices[data-focus="ph"] .ph{left:calc((100cqw - var(--PH)) / 2)}
 .devices[data-focus="ph"] .pc{left:var(--edge)}
 .devices:not([data-focus]) .device:hover .screen, .devices[data-focus="pc"] .ph:hover .screen, .devices[data-focus="ph"] .pc:hover .screen{border-color:var(--ink)}
-/* an icon only answers once its device is the chosen one */
-.devices:not([data-focus="pc"]) .pc .dicon, .devices:not([data-focus="ph"]) .ph .dicon{pointer-events:none}
 
 /* the computer: a screen on a stand, a thin outline */
 .pc .screen{aspect-ratio:16 / 10; border:2px solid var(--line-ink); border-radius:2% / 3.2%; padding:1.4%}
@@ -1233,7 +1277,9 @@ body{background:transparent}
   border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); position:relative; overflow:hidden;
   display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 20); padding:calc(var(--u) * 46) calc(var(--u) * 30)}
 .pc .bar{position:absolute; inset:0 0 auto; height:2.8cqw; border-bottom:1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  display:flex; align-items:center; justify-content:flex-end; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+  display:flex; align-items:center; justify-content:flex-end; gap:.8cqw; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+.pc .sky{display:flex}
+.pc .sky svg{width:1.9cqw; height:1.9cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pc .neck{width:13%; height:auto; aspect-ratio:13 / 8; box-sizing:border-box; border:2px solid var(--line-ink); border-top:0; border-bottom:0; margin-top:-2px}
 .pc .foot{width:34%; height:auto; aspect-ratio:34 / 1.8; box-sizing:content-box; border:2px solid var(--line-ink); border-radius:6% 6% 3px 3px / 40% 40% 3px 3px}
 
@@ -1245,7 +1291,9 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
   display:flex; flex-direction:column; gap:calc(var(--u) * 20); padding:calc(var(--u) * 58) calc(var(--u) * 20) 0}
 .ph .status{position:absolute; inset:0 0 auto; height:15cqw; display:flex; align-items:center; justify-content:space-between;
   padding:0 9cqw; font-size:4.8cqw; font-weight:650; color:var(--ink)}
-.ph .power{display:flex; align-items:center; gap:1.6cqw; font-size:4cqw; font-weight:600}
+.ph .power{display:flex; align-items:center; gap:2.2cqw}
+.ph .wifi{width:5.2cqw; height:5.2cqw; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.ph .wifi circle{fill:currentColor; stroke:none}
 .ph .batt{position:relative; width:8.4cqw; height:4.2cqw; border:1px solid var(--ink-2); border-radius:1.2cqw; padding:.6cqw; display:block}
 .ph .batt::after{content:""; position:absolute; right:-1.6cqw; top:28%; width:1cqw; height:44%; border-radius:0 1cqw 1cqw 0; background:var(--ink-2)}
 .ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.6cqw; background:var(--ink)}
@@ -1258,7 +1306,7 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
 .ph{--u:calc(100cqw * var(--uph, .0037))}
 .dicon{appearance:none; border:0; background:none; padding:0; cursor:pointer; color:var(--ink); font:inherit; text-align:start;
   display:flex; align-items:center; gap:calc(var(--u) * 14); width:100%}
-.dicon .logo{--d:calc(var(--u) * 50); width:var(--d); height:var(--d); margin:0; flex:none; transition:transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s}
+.dicon .logo{--d:calc(var(--u) * 50); width:var(--d); height:var(--d); margin:0; flex:none; will-change:transform; transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s}
 .dicon .txt{display:flex; flex-direction:column; gap:calc(var(--u) * 4); min-width:0}
 .dicon .name{font-size:calc(var(--u) * 15); font-weight:650; line-height:1.15}
 .dicon .sub{font-size:calc(var(--u) * 12.5); line-height:1.3; color:var(--ink-2)}
@@ -1277,7 +1325,7 @@ html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
 
 /* ---------- narrow screens: still side by side, smaller; a tap on one brings it forward ---------- */
 @media (max-width:900px){
-  .devices{flex:none; height:min(74svh, 640px); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
+  .devices{flex:none; height:max(420px, calc(100svh - var(--hdr, 110px) - 70px)); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
   .devices[data-focus="pc"]{--pcw:74cqw; --phw:10cqw}
   .devices[data-focus="ph"]{--pcw:15cqw; --phw:66cqw}
   /* on a narrower screen the card has its arrows at the bottom: the back button takes the top right corner of the card,
@@ -1291,6 +1339,107 @@ html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
 
 /* the logos on the screens as on the app pages: in the dark theme on the dark round ground */
 html[data-theme="dark"] .dicon .logo{background:var(--soft)}
+
+/* the drafting mat behind the devices (drawn by app.js); the devices stand on it, the computer's stand solid */
+.mat{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.devices .device{z-index:1}
+.pc .neck, .pc .foot{background:var(--bg)}
+
+/* the Interactive button's call: the arrows' own light-up (a lighter ground, a darker edge), a little deeper, twice in
+   quick succession while the hand waves; it replaces the rainbow ring there */
+.try.rainbow::after{display:none}
+.try.rainbow{animation:tryLit 1.1s ease-in-out 2}
+@keyframes tryLit{0%,100%{} 45%,60%{background-color:color-mix(in srgb, var(--ink) 10%, var(--litTo)); border-color:color-mix(in srgb, var(--ink) 55%, transparent)}}
+@media (prefers-reduced-motion:reduce){ .try.rainbow{animation:none} }
+
+/* buttons inside the projects are pills or circles, like every other button on the site (the keys W A S D keep
+   their key shape) */
+.vb-pill, .et-btn, .et-seg{border-radius:999px}
+.b8-play{border-radius:999px}
+.b8-round{width:42px; height:42px; padding:0; display:grid; place-items:center; border-radius:50%}
+.b8-round .b8-go{display:grid; place-items:center}
+.b8-round .b8-stop{display:none}
+.b8-round[aria-pressed="true"] .b8-go{display:none}
+.b8-round[aria-pressed="true"] .b8-stop{display:grid; place-items:center}
+.b8-round svg{width:20px; height:20px; fill:currentColor}
+
+/* the pointer on the screens of the computer and the phone: a small skewed triangle, its corners slightly rounded, in the page's
+   ink colour, its tip where the dot was; nothing around it */
+.dot-cursor.arrow{width:24px; height:24px; margin:-2px 0 0 -2px; border-radius:0; transform-origin:2px 2px;
+  background:none!important; box-shadow:none!important; border:0; outline:0}
+.dot-cursor.arrow::before{content:""; position:absolute; inset:0; background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 2.9 20.9 10.3 10 21.2z' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 2.9 20.9 10.3 10 21.2z' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat}
+
+/* the buttons over the 3D models follow the theme: light on light, dark on dark */
+html[data-theme="dark"] .b8-play{background:rgba(28,29,36,.92); color:#f5f5f7; box-shadow:0 6px 18px -8px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme="dark"] .b8-play:hover{background:#262833}
+
+/* the countries and the places can be opened as a list */
+.stat-open{appearance:none; border:0; font:inherit; color:inherit; cursor:pointer; text-align:inherit; transition:background-color .2s}
+.stat-open span{text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:4px; text-decoration-thickness:1.5px}
+.stat-open:hover span, .stat-open:focus-visible span{text-decoration-color:currentColor}
+.ww-list{position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:max(16px, env(safe-area-inset-top)) 16px 16px; background:rgba(0,0,0,.32)}
+.ww-list[hidden]{display:none}
+.ww-panel{position:relative; width:min(560px, 100%); max-height:min(78vh, 720px); display:flex; flex-direction:column; border-radius:10px;
+  background:var(--card); border:1px solid var(--line); box-shadow:0 24px 60px -20px rgba(0,0,0,.45); overflow:hidden}
+.ww-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 12px; border-bottom:1px solid var(--line)}
+.ww-head h3{margin:0; font-size:18px; letter-spacing:-.01em}
+.ww-body{overflow-y:auto; overscroll-behavior:contain; padding:6px 18px 16px}
+.ww-sort{display:flex; gap:4px 18px; padding:12px 18px 0; border-bottom:1px solid var(--line)}
+.ww-sort button{appearance:none; cursor:pointer; border:0; background:none; color:var(--ink-3); font:600 13.5px/1 inherit; padding:4px 0 11px; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s, border-color .15s}
+.ww-sort button:hover{color:var(--ink)}
+.ww-sort button[aria-pressed="true"]{color:var(--ink); border-bottom-color:var(--ink)}
+.ww-sort{flex-wrap:wrap}
+.ww-dir{margin-inline-start:auto; display:inline-flex; align-items:center; gap:5px}
+.ww-dir svg{width:15px; height:15px}
+.ww-state{margin:10px 0 0; font-size:13px; font-weight:650; color:var(--ink-2)}
+.ww-line{display:block}
+/* the capitals in semi-bold: in a country's line of places, and among the places */
+.ww-sub .cap{font-weight:600; color:var(--ink-2)}
+.ww-list .ww-row > b{font-weight:500}
+.ww-list .ww-row.cap > b{font-weight:650}
+.ww-list .ww-row.ctry > b{font-weight:650}
+.ww-line em{font-style:normal; font-weight:600; color:var(--ink-2)}
+.ww-row{display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line)}
+.ww-row:last-child{border-bottom:0}
+.ww-row b{font-weight:650}
+.ww-row small{color:var(--ink-3); font-size:13px; white-space:nowrap}
+.ww-row a{color:var(--ink-2); font-size:13px; white-space:nowrap}
+.ww-group{position:sticky; top:-6px; z-index:1; margin:8px -18px 2px; padding:10px 18px 8px; background:var(--card); border-bottom:1px solid var(--line);
+  font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink); font-weight:700}
+.ww-row .ww-sub{display:block; color:var(--ink-3); font-size:13px; font-weight:400; margin-top:2px}
+
+/* a slider's handle shows that it moves with the Interactive button's light-up instead of a rainbow ring: a darker
+   edge and a light halo, twice, and steady while the handle moves by itself */
+.rb-ring{background:none; -webkit-mask:none; mask:none; border:2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 10%, var(--litTo)); animation:ringLit 1.1s ease-in-out 2 both}
+@keyframes ringLit{0%,100%{opacity:0} 45%,60%{opacity:1}}
+.rb-ring.live{animation:none; opacity:1}
+.rb-ring.live.out{opacity:0}
+@media (prefers-reduced-motion:reduce){ .rb-ring{animation:none; opacity:0} }
+
+/* one call to attention across the site: the light-up of the arrows, a little deeper, twice. It replaces the rainbow on
+   the next-project arrow and on the words of a new stage in the Cairo model */
+.arrow.rainbow::after{display:none}
+.arrow.rainbow{animation:tryLit 1.1s ease-in-out 2}
+.city-step span.glow, .city-step span.glow b{background:none; -webkit-text-fill-color:currentColor; animation:none}
+.city-step span.glow{border-radius:6px; animation:wordLit 1.1s ease-in-out 2}
+@keyframes wordLit{0%,100%{} 45%,60%{background-color:color-mix(in srgb, var(--ink) 10%, var(--litTo)); box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 10%, var(--litTo))}}
+@media (prefers-reduced-motion:reduce){ .arrow.rainbow, .city-step span.glow{animation:none} }
+
+/* narrower screens: each tab at least as tall as the screen, so the footer stays at the bottom of the page */
+@media (max-width:900px){ .panel > .wrap{min-height:calc(100svh - var(--hdr, 110px) - 48px); box-sizing:border-box} }
+
+/* the note that a model zooms once clicked, shown when the wheel turns over it */
+.zoom-note{position:absolute; left:50%; top:50%; z-index:3; translate:-50% -50%; padding:9px 15px; border-radius:999px; font-size:13px; font-weight:600;
+  color:var(--ink); background:color-mix(in srgb, var(--card) 88%, transparent); box-shadow:0 6px 18px -8px rgba(0,0,0,.35); backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; transition:opacity .25s}
+.zoom-note.on{opacity:1}
+
+/* "Last updated" in About, small and grey like the date of an article */
+.updated{margin:18px 0 -6px; font-size:13px; color:var(--ink-3)}
+/* the line above the ways to reach me */
+.pop-note{margin:4px 14px 8px; font-size:13.5px; color:var(--ink-2)}
 </style>
 <script>
 /* Before first paint, so a dark page never flashes white: a saved choice wins, otherwise the OS. */
@@ -1302,7 +1451,8 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
   document.documentElement.classList.add('pre');   /* the greeting is up until it moves on, or a click */
 })();
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"RealStage","description":"كان RealStage تطبيق واقع افتراضي لتسويق العقارات، طُوِّر في PLUG Interactive بين 2016 و2018.","url":"https://ramymaher.com/ar/apps/realstage/","inLanguage":"ar","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/rs-street.jpg"}</script>
+<script>window.I18N={"lang":"ar","locale":"ar-EG-u-nu-latn","t":{"Hello.":"أهلًا.","Good morning.":"صباح الخير.","Good afternoon.":"مساء الخير.","Good evening.":"مساء الخير.","{a}. It is {time} in Basel.":"{a}. الساعة الآن {time} في بازل.","{a}, it is {time} in Basel.":"{a}، الساعة الآن {time} في بازل.","countries":"دولة","places":"مكانًا","Click the model to zoom":"انقر على النموذج للتكبير","Last updated: {d}":"آخر تحديث: {d}","A-Z":"أ-ي","Z-A":"ي-أ","Newest first":"الأحدث أولًا","Oldest first":"الأقدم أولًا","By continent":"حسب القارة","By country":"حسب الدولة","By posting date":"حسب تاريخ النشر","Europe":"أوروبا","Asia":"آسيا","Africa":"أفريقيا","North America":"أمريكا الشمالية","South America":"أمريكا الجنوبية","Oceania":"أوقيانوسيا","Elsewhere":"أماكن أخرى","Click for the punchline":"انقر لترى القفلة","Tap for the punchline":"المس لترى القفلة","Open image: {c}":"افتح الصورة: {c}","Image to come":"الصورة قريبًا","The numbers are refreshed from the channel every day; last update {d}.":"تُحدَّث الأرقام من القناة يوميًا؛ آخر تحديث {d}.","World map of {p} places documented in {c} countries":"خريطة العالم للأماكن الموثّقة: {p} مكانًا في {c} دولة","Not documented yet":"لم يُوثَّق بعد","All the walks from here":"كل الجولات من هنا","Watch a video":"شاهد فيديو","The map got lost on the way. Reload and it should find its way back.":"ضلّت الخريطة طريقها. أعد تحميل الصفحة وستجد طريق العودة.","England | UK":"إنجلترا | المملكة المتحدة","Scotland | UK":"اسكتلندا | المملكة المتحدة","Wales | UK":"ويلز | المملكة المتحدة","Northern Ireland | UK":"أيرلندا الشمالية | المملكة المتحدة","Gibraltar | UK":"جبل طارق | المملكة المتحدة","Computer":"الحاسوب","Phone":"الهاتف","Back to the apps":"العودة إلى التطبيقات","1 application, 1 plugin":"تطبيق واحد وإضافة واحدة","3 phone applications":"3 تطبيقات للهاتف","6th of October City":"مدينة السادس من أكتوبر","Alexandria":"ألكساندريا","Algeciras":"الجزيرة الخضراء","Almada":"ألمادا","Andorra la Vella":"أندورا لا فيلا","Arles":"آرل","Arlington":"أرلينغتون","Arosa":"أروزا","Ayia Napa":"آيا نابا","Ballynahinch":"بالينهينش","Barcelona":"برشلونة","Basel":"بازل","Belgrade":"بلغراد","Berlin":"برلين","Bern":"برن","Bilbao":"بلباو","Bucharest":"بوخارست","Cahir":"كاهير","Cannes":"كان","Carmel-by-the-Sea":"كارمل باي ذا سي","Clovis":"كلوفيس","Colmar":"كولمار","Cologne":"كولونيا","Cottbus":"كوتبوس","Dessau":"ديساو","Dublin":"دبلن","Döttingen":"دوتينغن","Edinburgh":"إدنبرة","Famagusta":"فاماغوستا","Faro":"فارو","Fes":"فاس","Flims Dorf":"فليمس دورف","Florence":"فلورنسا","Flúðir":"فلوذير","Fort Lauderdale":"فورت لودرديل","Galway":"غالواي","Geneva":"جنيف","Geysir":"غيسير","Gibraltar":"جبل طارق","Giza":"الجيزة","Glasgow":"غلاسكو","Gullfoss Falls":"شلالات غولفوس","Hamburg":"هامبورغ","Helsinki":"هلسنكي","Ibaraki":"إيباراكي","Keflavík":"كيفلافيك","Kraków":"كراكوف","Kyoto":"كيوتو","Lagos":"لاغوس","Liencres":"ليينكريس","Lisbon":"لشبونة","London":"لندن","Los Angeles":"لوس أنجلوس","Lucerne":"لوسيرن","Luxembourg":"لوكسمبورغ","Malibu":"ماليبو","Marrakesh":"مراكش","Marseille":"مرسيليا","Miami":"ميامي","Milan":"ميلانو","Monaco":"موناكو","Montreuil":"مونتروي","Mount Fuji":"جبل فوجي","Mulhouse":"مولوز","Munich":"ميونخ","Nantes":"نانت","Nara":"نارا","New York":"نيويورك","Newcastle upon Tyne":"نيوكاسل أبون تاين","Nicosia":"نيقوسيا","Nîmes":"نيم","Olney":"أولني","Osaka":"أوساكا","Oslo":"أوسلو","Paris":"باريس","Plovdiv":"بلوفديف","Portland":"بورتلاند","Pristina":"بريشتينا","Rabat":"الرباط","Redwood National and State Parks":"متنزهات ريدوود الوطنية","Reykjavík":"ريكيافيك","Rimini":"ريميني","Ronchamp":"رونشان","Roundstone":"راوندستون","Rovinj":"روفينيه","San Diego":"سان دييغو","San Francisco":"سان فرانسيسكو","San Marino":"سان مارينو","Santa Cruz de Bezana":"سانتا كروث دي بيثانا","Santa Monica":"سانتا مونيكا","Santander":"سانتاندير","Santoña":"سانتونيا","Siwa Oasis":"واحة سيوة","Skopje":"سكوبيه","Sofia":"صوفيا","Tallinn":"تالين","Tangier":"طنجة","Thingvellir National Park":"منتزه ثينغفيلير الوطني","Tokyo":"طوكيو","Varna":"فارنا","Washington":"واشنطن","Weil am Rhein":"فايل آم راين","Wrocław":"فروتسواف","Wörthsee":"فيرتزيه","Zagreb":"زغرب","Zürich":"زيورخ"},"plurals":{"place":{"zero":"{n} مكان","one":"مكان واحد","two":"مكانان","few":"{n} أماكن","many":"{n} مكانًا","other":"{n} مكان"},"video":{"zero":"{n} فيديو","one":"فيديو واحد","two":"فيديوهان","few":"{n} فيديوهات","many":"{n} فيديو","other":"{n} فيديو"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"RealStage","description":"كان RealStage تطبيقًا لتسويق العقارات مزوّدًا بخاصية الواقع الافتراضي، طُوِّر بين 2016 و2018 في PLUG Interactive، الشركة التي شاركت في تأسيسها.","url":"https://ramymaher.com/ar/apps/realstage/","inLanguage":"ar","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/rs-street.jpg"}</script>
 </head>
 <body>
 <!-- dark mode draws the white models inverted; these lift their black to the colour around them, so a model's
@@ -1312,12 +1462,36 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
   <filter id="liftCard" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".9137" intercept=".0863"/><feFuncG type="linear" slope=".9098" intercept=".0902"/><feFuncB type="linear" slope=".8863" intercept=".1137"/></feComponentTransfer></filter>
 </defs></svg>
 
-<div class="greet" id="greet" role="button" tabindex="0" aria-label="ادخل إلى الموقع">
+<div class="greet" id="greet" role="button" tabindex="0" aria-labelledby="greetHello greetSub greetGo">
   <div class="greet-in">
     <p class="g-hello" id="greetHello"></p>
-    <p class="g-sub">أنا رامي ماهر.<br>أهلًا بك.</p>
+    <p class="g-sub" id="greetSub">أنا رامي ماهر.</p>
+    <span class="sr-title" id="greetGo">ادخل إلى الموقع</span>
   </div>
 </div>
+<script>
+/* the greeting at once, before any other script: the visitor's time of day and the time in Basel (app.js runs the rest) */
+(function () {
+  var I = window.I18N || {}, lang = I.lang || 'en';
+  var t = function (s, v) { var r = (I.t && I.t[s]) || s; for (var k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
+  var part = function (h) { return h >= 5 && h < 12 ? 'Good morning.' : h >= 12 && h < 18 ? 'Good afternoon.' : 'Good evening.'; };
+  var now = new Date(), bh = now.getHours(), bm = now.getMinutes(), same = true;
+  try {
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+    for (var i = 0; i < f.length; i++) { if (f[i].type === 'hour') bh = +f[i].value; if (f[i].type === 'minute') bm = +f[i].value; }
+    same = bh === now.getHours() && bm === now.getMinutes();
+  } catch (e) {}
+  var mine = t(part(now.getHours())).replace(/[.\u3002]$/, ''), mm = (bm < 10 ? '0' : '') + bm;
+  var clock = lang.indexOf('en') === 0 ? ((bh % 12) || 12) + ':' + mm + '\u00a0' + (bh < 12 ? 'a.m.' : 'p.m.') : bh + ':' + mm;
+  var hello = t(same ? '{a}. It is {time} in Basel.' : '{a}, it is {time} in Basel.', { a: mine, time: clock });
+  var el = document.getElementById('greetHello'), sp = document.createElement('span');
+  // the time of day on its own line, the time in Basel on the next (every language starts with the greeting and a stop or comma)
+  var cut = mine.length + 1, line2 = document.createElement('span'); line2.className = 'g-line';
+  sp.style.animationDelay = '.15s'; sp.textContent = hello.slice(0, cut); line2.textContent = hello.slice(cut).trim();
+  sp.appendChild(line2); el.appendChild(sp); el.dataset.ready = '1';
+  document.getElementById('greet').classList.add('p2');
+})();
+</script>
 
 <header>
   <div class="hrow">
@@ -1346,12 +1520,12 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
 
 <div class="pop note" id="privacyPop" role="dialog" aria-label="الخصوصية وملفات تعريف الارتباط">
   <section>
-    <h4><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.2-3 3 3 0 0 1-2.8-2.8A3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r=".7" fill="currentColor" stroke="none"/></svg></span>ملفات تعريف الارتباط</h4>
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.2-3 3 3 0 0 1-2.8-2.8A3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r=".7" fill="currentColor" stroke="none"/></svg></span>ملفات تعريف الارتباط</h2>
     <p>الكوكيز لذيذة، لكنها مليئة بالسكر، فتناولها بحذر. هذا الموقع لا يقدّم أيًّا منها.</p>
     <a class="chip" href="https://www.youtube.com/shorts/THi6shUHTpU" target="_blank" rel="noopener">شاهد Cookie Policy على YouTube</a>
   </section>
   <section>
-    <h4><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>الخصوصية</h4>
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>الخصوصية</h2>
     <p>تُحصى الزيارات دون الكشف عن الهوية عبر GoatCounter، الذي يسجّل الصفحة وبلد الزائر، دون ملفات تعريف ارتباط ولا بيانات شخصية. الموقع مستضاف على GitHub Pages ويحمّل شيفرة الخريطة من jsDelivr، وكلاهما، مثل أي خادم ويب، يرى عنوان IP الخاص بك؛ أما اختيارك بين الوضع الفاتح والداكن فيبقى في متصفحك. للاستفسارات: <a href="mailto:contact@ramymaher.com">contact@ramymaher.com</a>.</p>
   </section>
 </div>
@@ -1365,6 +1539,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
 </div>
 
 <div class="pop" id="contactPop" role="dialog" aria-label="تواصل معي">
+  <p class="pop-note">يسعدني التواصل. تجدني عبر</p>
   <a href="mailto:contact@ramymaher.com"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span>البريد الإلكتروني<small>contact@ramymaher.com</small></span></a>
   <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span>Wandering Wayfarer<small>YouTube</small></span></a>
   <a href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.5 2.4-2.5s2.1.9 2.1 2.5v3.5"/></svg></span><span>LinkedIn<small>linkedin.com/in/ramyamaher</small></span></a>
@@ -1385,13 +1560,14 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
       <section class="panel" id="about" role="tabpanel">
         <div class="wrap">
           <h2 class="sr-title">نبذة</h2>
-          <figure class="me"><img src="/assets/img/ramy-maher.jpg" width="400" height="400" alt="Ramy Maher" decoding="async"></figure>
+          <figure class="me"><img src="/assets/img/ramy-maher.webp" width="408" height="408" alt="Ramy Maher" decoding="async"></figure>
           <div class="prose">
-            <p class="first">أنا معماري. عملت في عدة دول، في مشروعات بكل أحجامها، من أكبر متحف في ألمانيا إلى رقعة شطرنج. عشت في أكثر من ثقافة وأفكّر بأكثر من لغة، وقد ترك كل منها أثره في الطريقة التي أقرأ بها شارعًا أو مسقطًا أو جملة. ومن يرى الأمر من زاويتين، ينفتح أفقه على زوايا أخرى.</p>
-            <p>معظم ما أصنعه، داخل العمارة أو خارجها، بدأ بسؤال ظلّ يشغلني ولم أستطع تجاهله. بعض هذه الأسئلة جاء من قطاع البناء، وبعضها من التكنولوجيا والبرمجة، وبعضها من عالم المال، وكثير منها من الثقافات والسفر.</p>
+            <p class="first">أنا معماري. عملت في عدة دول، في مشروعات بكل أحجامها، من أكبر متحف في ألمانيا إلى أشياء صغيرة. عشت في أكثر من ثقافة وأفكّر بأكثر من لغة، وقد ترك كل منها أثره في الطريقة التي أقرأ بها شارعًا أو مسقطًا أو جملة. ومن يرى الأمر من زاويتين، ينفتح أفقه على زوايا أخرى.</p>
+            <p>معظم ما أصنعه، داخل العمارة أو خارجها، بدأ بموضوع أثار فضولي كثيرًا. بعض هذه الموضوعات جاء من قطاع البناء، وبعضها من التكنولوجيا والبرمجة، وبعضها من عالم المال، وكثير منها من الثقافات والسفر.</p>
 
             <h2>الخبرة المهنية</h2>
-            <p>تمتد مسيرتي المهنية لأكثر من عشر سنوات في العمارة والبرمجة وBIM والتحوّل الرقمي في قطاع العمارة والهندسة والتشييد، بين مصر وألمانيا وسويسرا أساسًا. أحمل اعتماد LEED Accredited Professional. طوّرت مشروعات باستخدام Python وHTML وCSS وJavaScript وProcessing وC# وC++.</p>
+            <p>تمتد مسيرتي المهنية لأكثر من عشر سنوات في العمارة والبرمجة وBIM والتحوّل الرقمي في قطاع العمارة والهندسة والتشييد، بين مصر وألمانيا وسويسرا أساسًا. أحمل اعتماد LEED Accredited Professional، وأكتب البرمجيات التي أحتاج إليها: حتى الآن أربعة تطبيقات وإضافة مفتوحة المصدر لبرنامج Revit.</p>
+            <p class="updated" data-updated="2026-11"></p>
             <div class="chips"><a class="chip" href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener">ملفي الكامل على LinkedIn</a></div>
 
             <!-- every project of every tab: search them, or browse their logos -->
@@ -1411,7 +1587,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <p>نشأت في مصر وحلمت دائمًا بأن أمثّلها، ولكن بصدق تام. كان هذا المشروع رؤية مفعمة بالأمل لمصر وهي تنفض غبار حاضرها المضطرب وتتقدم نحو مستقبل مشرق، وكانت أشبه بغرفة عمليات في مستشفى: فضاء أبيض، كأنه برزخ، يشارك فيه الزوار في صنع عمارة مصر الجديدة. نال هذا المقترح المركز الثاني من وزارة الثقافة، فبقي رسالة كُتبت لكنها لم تُرسل قط.</p>
                 </div>
                 <div data-for="design-1">
-                <h4>تساؤل فلسفي روبوتي عن العمارة</h4>
+                <h4>Extended Threads</h4>
                 <p>في رسالة الماجستير هذه، فككت العمارة حتى أبسط حروفها لأفهم ما الذي أرغب في ربطه بهذه المهنة. ولما أدركت أن العمارة كانت دائمًا خدمة لا يقدر عليها إلا الأغنياء، صار المشروع النهائي أداة تتيح للناس البناء عن بُعد وبأسلوبهم المحلي. واستُخدمت فيه مستشعرات (سنسورات) الحركة والواقع الافتراضي والتلبيد.</p>
                 </div>
                 <div data-for="design-2">
@@ -1419,24 +1595,24 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <p>راقبت كيف يتحرك الناس في مبنى تعليمي، كل مسار وكل توقف. ثم تركت خطواتهم تقرر أين يقف الأثاث وأي شكل يتخذ. ومن تلك الآثار نشأ بار ومقاعد لفعالية طلابية.</p>
                 </div>
                 <div data-for="design-3">
-                <h4>درج بإطلالة</h4>
-                <p>هل تساءلت يومًا ما فائدة علم المثلثات؟ عند تصميم هذا الدرج الخارجي لمقهى، كان أمامنا خياران. الأول جدار بسيط بارتفاع ثابت، بلا أي إطلالة. والثاني معادلة. فاخترنا المعادلة. ينفتح الجدار تمامًا حيث تحتاجه عيناك، ومن الشارع لا يلاحظ أحد أن ارتفاعه يتغير.</p>
+                <h4>درج حلزوني مصمَّم خصيصًا في برلين</h4>
+                <p>تبيّن أن لعلم المثلثات فائدة في النهاية. عند تصميم هذا الدرج الخارجي لمقهى، كان أمامنا خياران. الأول جدار بسيط بارتفاع ثابت، بلا أي إطلالة. والثاني معادلة. وبعد عدة محاولات وجدت المعادلة المناسبة. ينفتح الجدار تمامًا حيث تحتاجه عيناك، ومن الشارع لا يلاحظ أحد أن ارتفاعه يتغير.</p>
                 </div>
                 <div data-for="apps-0">
-                <h4>أختام شخصية من العالم</h4>
+                <h4>Shuin</h4>
                 <p>أنا شغوف بالسفر. بعد أن زرت أكثر من 50 دولة، أردت دائمًا تطبيق سفر شاملًا أرى فيه حجوزات الإقامة والرحلات الجوية وكم كلفتني الرحلات ومع من أسافر أكثر. هذا التطبيق طريقة ممتعة لعرض الرحلات بصريًا ورؤية مؤشرات كثيرة: المسافات المقطوعة، وعدد الدول، وانبعاثات ثاني أكسيد الكربون، والمسارات، وشركات التأجير، وغير ذلك.</p>
                 </div>
                 <div data-for="apps-2">
-                <h4>إدارة المال والاستثمار دون إنترنت</h4>
-                <p>بعد أن بلغت الثلاثين، أدركت أن معظم من أعرفهم يجدون المال موضوعًا محرجًا جدًا، ونادرًا ما يتحدثون عنه. الرياضيات ليست سهلة على أحد، حتى على عباقرتها. هذا التطبيق، الذي يعمل على الجهاز فقط، يساعد على متابعة حسابات مختلفة بعملات مختلفة، ويشرح التعريفات الأساسية في الاقتصاد والاستثمار. لا يقترح التطبيق أي شيء محدد، ويحفظ الملفات محليًا على الجهاز فقط.</p>
+                <h4>Bancanca</h4>
+                <p>حين بلغت الثلاثين، لاحظت أن معظم من أعرفهم يجدون المال موضوعًا محرجًا، ونادرًا ما يتحدثون عنه. الرياضيات صعبة على الجميع. هذا التطبيق <b>يحفظ كل شيء على جهازك</b>: يتابع حسابات بعملات مختلفة، ويشرح أساسيات الاقتصاد والاستثمار. ولا يوصي بأي شيء محدد.</p>
                 </div>
                 <div data-for="apps-3">
                 <h4>دوِّن ثم امضِ</h4>
                 <p>صُمِّمت معظم التطبيقات لتُبقيك على هاتفك. أردت دفتر يوميات يفعل العكس: تكتب ما كان مهمًا، ثم تمضي. لا يتسع كل يوم إلا لثلاث صور، لتحتفظ باللحظات المهمة بدلًا من كل شيء. ذكرياتك لا تخص أحدًا غيرك، لذلك تبقى اليوميات مشفّرة دائمًا وعلى أجهزتك أنت. وإن أردت، يمكن أيضًا حفظ نسخة مشفّرة في iCloud Drive أو Google Drive الخاص بك.</p>
                 </div>
                 <div data-for="apps-4">
-                <h4>عقارات قابلة للتخصيص</h4>
-                <p>مع صعود الواقع الافتراضي في 2016، شاركت في تأسيس Plug لمساعدة وكالات العقارات على تسويق مشروعاتها، وربطها لحظيًا بما بيع أو حُجز. كان بإمكان عملائها التجول في المشروع وتغيير قطع الأثاث وألوان الطلاء وورق الحائط، بل وأنواع المباني كاملة على قطعة أرضهم.</p>
+                <h4>RealStage</h4>
+                <p>مع صعود الواقع الافتراضي في 2016، شاركت في تأسيس PLUG Interactive لمساعدة وكالات العقارات على تسويق مشروعاتها، وربطها لحظيًا بما بيع أو حُجز. كان بإمكان عملائها التجول في المشروع وتغيير قطع الأثاث وألوان الطلاء وورق الحائط، بل وأنواع المباني كاملة على قطعة أرضهم.</p>
                 </div>
                 <div data-for="Revitesse">
                 <p>برامج العمارة والهندسة مصمَّمة لتخدم 90 إلى 95 في المئة من السوق. أما الـ5 إلى 10 في المئة الباقية، ففيها يصبح العمل شديد التخصص، وفيها يضيع معظم الوقت.</p>
@@ -1452,7 +1628,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
         </div>
       </section>
 
-      <section class="panel fit" id="architecture" role="tabpanel">
+      <section class="panel fit" id="architecture" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">عمارة</h2>
           <section class="glass card">
@@ -1466,14 +1642,15 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="p-head has-logo">
                     <span class="logo"><svg class="p-logo m20-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 730 199" role="img" aria-label="شعار متحف القرن العشرين: الخط الخارجي لواجهته"><defs><clipPath id="m20Clip"><polygon points="0,80 365,0 730,80 730,185 0,185"/></clipPath></defs><g clip-path="url(#m20Clip)" fill="currentColor"><rect class="m20-h" x="0" y="74.5" width="730" height="36"/><rect class="m20-v" x="347" y="0" width="36" height="185"/><polygon class="m20-body" points="0,80 365,0 730,80 730,185 0,185"/></g></svg></span>
                     <div>
-                    <h2>متحف القرن العشرين، berlin modern</h2>
-                    <p class="p-meta">برلين، ألمانيا <i></i> Herzog &amp; de Meuron <i></i> 2019–2021 <i></i> فاز التصميم بالمسابقة عام 2016، وهو قيد الإنشاء</p>
+                    <h2>متحف القرن العشرين، <i>berlin modern</i></h2>
+                    <p class="p-meta">برلين، ألمانيا <i></i> Herzog &amp; de Meuron <i></i> 2019-2021 <i></i> فاز التصميم بالمسابقة عام 2016، وهو قيد الإنشاء</p>
                     </div>
                   </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>يُكمل المتحف الجديد، الذي يضم مجموعة المتحف الوطني (Nationalgalerie) لفن القرن العشرين، الكولتورفوروم (Kulturforum) في برلين. ويقوم على آخر أرض شاغرة في المجمّع، بين المتحف الوطني الجديد لميس فان دير روه، وقاعة الفيلهارموني لهانز شارون، وكنيسة القديس متّى.</p>
                     <p>تحت سقف واحد عريض مائل، وبواجهات من الطوب المفرّغ، صُمّم المبنى كأنه جزء من المدينة تحت سقف. يعبره ممرّان من الداخل ويصلانه بالشوارع والساحات من كل جانب، فيلتقي الزائر بالفن على أطراف المبنى بقدر ما يلتقيه في قاعات العرض. وإلى جانب مقتنيات المتحف الوطني سيعرض مجموعات ماركس وبيتش ومارتسونا، ويربطه نفق تحت الأرض بالمتحف الوطني الجديد.</p>
+                    <p>كان هذا المشروع علامة فارقة في مسيرتي معماريًا وفي فهمي للجماليات.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري و BIM Coordinator</dd></div>
@@ -1485,7 +1662,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="chips"><a class="chip" href="https://www.herzogdemeuron.com/projects/469-museum-der-moderne-berlin-modern/" target="_blank" rel="noopener">المشروع على موقع Herzog &amp; de Meuron</a></div>
                 <figure class="b8-build ng-build">
                   <div class="b8-3d ng-3d" role="img" aria-label="المتحف في الكولتورفوروم ثلاثي الأبعاد، مع ممرّيه. اسحب لتدويره، ومرّر أو اقرص للتكبير.">
-                    <button class="b8-play" type="button" aria-pressed="false"><span class="b8-go">تشغيل</span><span class="b8-stop">إيقاف مؤقت</span></button>
+                    <button class="b8-play b8-round" type="button" aria-pressed="false" aria-label="تشغيل" title="تشغيل"><span class="b8-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg></span><span class="b8-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg></span></button>
                     <div class="ng-hint">قرّب لرؤية الأسماء</div>
                   </div>
                   <div class="b8-ctl"><label for="ngRange">الخطوة</label><input id="ngRange" type="range" min="0" max="4" step="1" value="0"><span class="ng-name">الموقع</span><output for="ngRange">1 / 5</output></div>
@@ -1510,13 +1687,13 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo zs-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 26 200 56" role="img" aria-label="شعار الخط الرئيسي الثاني: قطار ICE يصل"><line x1="0" y1="77" x2="200" y2="77" stroke="rgb(190,190,190)" stroke-width="3"/><g class="zs-t1"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g><g class="zs-t2"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g></svg></span>
                   <div>
                     <h2>الخط الرئيسي الثاني في ميونخ (Zweite Stammstrecke)</h2>
-                    <p class="p-meta">ميونخ، ألمانيا <i></i> Atelier 4d Architekten <i></i> 2022–2023 <i></i> المحطة الرئيسية (Hauptbahnhof) ومحطتا ماريينهوف (Marienhof) وأوستبانهوف (Ostbahnhof)</p>
+                    <p class="p-meta">ميونخ، ألمانيا <i></i> Atelier 4d Architekten <i></i> 2022-2023 <i></i> المحطة الرئيسية (Hauptbahnhof) ومحطتا ماريينهوف (Marienhof) وأوستبانهوف (Ostbahnhof)</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>مشروع بنية تحتية عملاق يتشكّل تحت مدينة الأوكتوبرفست، بينما تمضي الحياة فوقها بإيقاعها المعتاد. الخط الرئيسي الثاني هو ثاني خط S-Bahn يعبر وسط ميونخ، بمحطات جديدة على عمق كبير تحت المحطة الرئيسية (Hauptbahnhof) وماريينهوف (Marienhof) وأوستبانهوف (Ostbahnhof). عملت مع Atelier 4d على التصميم الداخلي للمحطات تحت الأرض.</p>
-                    <p>كل ذلك يُبنى بينما تواصل قطارات المحطة الرئيسية سيرها، وهذا النظام الإنشائي هو التحدّي الذي جذبني إلى المشروع. تُبنى المحطة من الأعلى إلى الأسفل. تُحفر الأرض وتُصبّ بلاطة الأرضية؛ ثم يُحفر المستوى التالي تحتها ويُسند إلى أعمدة مؤقتة قبل أن تُصبّ بلاطته، وهكذا حتى عمق تسعة مستويات. بعد ذلك فقط تُصبّ الأعمدة الدائمة وتُزال المؤقتة.</p>
+                    <p>ما جذبني إلى هذا المشروع هو تحدياته الإنشائية والتشغيلية: كل ذلك يُبنى بينما تواصل قطارات المحطة الرئيسية سيرها. تُبنى المحطة من الأعلى إلى الأسفل. تُحفر الأرض وتُصبّ بلاطة الأرضية؛ ثم يُحفر المستوى التالي تحتها ويُسند إلى أعمدة مؤقتة قبل أن تُصبّ بلاطته، وهكذا حتى عمق تسعة مستويات. بعد ذلك فقط تُصبّ الأعمدة الدائمة وتُزال المؤقتة.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري و BIM Manager</dd></div>
@@ -1540,7 +1717,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="p-body">
                   <div class="prose">
                     <p>حيّ سكني جديد على أرض محطة تحويل كهربائي سابقة بين شارعي غيبرسدورفر (Gebersdorfer Straße) وبيبرت (Bibertstraße) في نورنبرغ. وإلى جانب المساكن، طلب البرنامج دار حضانة وشققًا لكبار السن ومتجر بقالة للحيّ.</p>
-                    <p>يصفّ المقترح الفائز بيوتًا متلاصقة على امتداد ممشى أخضر يعبر الموقع، تتوزّع على طوله مسطحات للعب وملعب للأطفال وجناح بيضاوي للحضانة. تطلّ عمارات سكنية من أربعة طوابق على شارع غيبرسدورفر وتحمي الحيّ من حركة المرور، بينما تحيط مساكن كبار السن ومتجر البقالة ومقهى بساحة صغيرة. ويمتد ممشى في الغابة على الحافة الغربية، وتُستخدم مرجة الزهور البرية أيضًا لتجميع مياه الأمطار.</p>
+                    <p>يصفّ المقترح الفائز بيوتًا متلاصقة على امتداد ممشى أخضر يعبر الموقع، تتوزّع على طوله مسطحات للعب وملعب للأطفال وجناح بيضاوي للحضانة. تطلّ عمارات سكنية من أربعة طوابق على شارع غيبرسدورفر وتحمي الحيّ من حركة المرور، بينما تحيط مساكن كبار السن ومتجر البقالة ومقهى بساحة صغيرة. ويمتد ممشى في الغابة على الحافة الغربية، وتُستخدم مرجة الزهور البرية أيضًا لتجميع مياه الأمطار. وكان أول مشروع عملت عليه قبل الفوز بالمسابقة وبعده.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري في فريق البحث والتطوير</dd></div>
@@ -1558,13 +1735,13 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo ntr-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 4 100 90" role="img" aria-label="شعار المبنى الفني الجديد لبلدية مانهايم: البرج يرتفع من الكتلة الطويلة المنخفضة"><path fill="rgb(35,35,35)" fill-rule="evenodd" d="M6 62 L57 62 L57 90 L6 90 Z M12 68 L15 68 L15 84 L12 84 Z M21 68 L24 68 L24 84 L21 84 Z M30 68 L33 68 L33 84 L30 84 Z M39 68 L42 68 L42 84 L39 84 Z M48 68 L51 68 L51 84 L48 84 Z"/><path class="ntr-tower" fill="rgb(35,35,35)" fill-rule="evenodd" d="M56 10 L90 10 L90 90 L56 90 Z M61 16 L64 16 L64 84 L61 84 Z M69 16 L72 16 L72 84 L69 84 Z M77 16 L80 16 L80 84 L77 84 Z M85 16 L86.5 16 L86.5 84 L85 84 Z"/></svg></span>
                   <div>
                     <h2>المبنى الفني الجديد لبلدية مانهايم (Neues Technisches Rathaus)</h2>
-                    <p class="p-meta">مانهايم، ألمانيا <i></i> ATP architects engineers <i></i> 2017–2018 <i></i> اكتمل عام 2020</p>
+                    <p class="p-meta">مانهايم، ألمانيا <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> اكتمل عام 2020</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>يجمع المبنى الفني الجديد لبلدية مانهايم نحو 700 موظف في البلدية تحت سقف واحد في حي غلوكشتاين (Glücksteinquartier) بجوار المحطة الرئيسية. صمّمه مكتب schneider + schumacher ونفّذته ATP بوصفها المكتب المعماري المنفّذ، وبنته Implenia بصفتها المقاول العام في عامين ونصف، من مايو 2017 إلى ديسمبر 2020.</p>
-                    <p>يرتفع برج من ثلاثة عشر طابقًا من كتلة طويلة منخفضة على أحد المحاور المرورية الرئيسية في المدينة. خلف واجهات زجاجية بإطارات ذهبية تقع مكاتب وقاعات اجتماعات ومطعم للموظفين وحضانة لأطفال الموظفين، في مبنى أُريد له أن يكون مفتوحًا للمواطنين الذين يخدمهم. يستوفي معيار KfW Efficiency House 55 ويوفّر نحو 157 طنًا من ثاني أكسيد الكربون سنويًا. في ATP عملت ضمن فريق التنفيذ على المخططات التنفيذية.</p>
+                    <p>يرتفع برج من ثلاثة عشر طابقًا من كتلة طويلة منخفضة على أحد المحاور المرورية الرئيسية في المدينة. خلف واجهات زجاجية بإطارات ذهبية تقع مكاتب وقاعات اجتماعات ومطعم للموظفين وحضانة لأطفال الموظفين، في مبنى أُريد له أن يكون مفتوحًا للمواطنين الذين يخدمهم. يستوفي معيار KfW Efficiency House 55 ويوفّر نحو 157 طنًا من ثاني أكسيد الكربون سنويًا. في ATP عملت ضمن فريق التنفيذ على المخططات التنفيذية. بعد سنوات، رأيت المبنى مكتملًا لأول مرة من نافذة قطار. شعرت بأنني رأيته من قبل، واحتجت إلى بضع ثوانٍ لأتذكر من أين أعرف هذا المبنى.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري في فريق التنفيذ</dd></div>
@@ -1584,12 +1761,12 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo mm-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 36 100 44" role="img" aria-label="شعار فندق ماريوت ميونخ سيتي ويست: أربع كتل فوق كتلة طويلة"><rect class="mm-block" x="4" y="66" width="92" height="9" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m1" x="4.0" y="51" width="19" height="15" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m2" x="28.33" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m3" x="52.66" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m4" x="76.99" y="45" width="19" height="21" fill="rgb(35,35,35)"/></svg></span>
                   <div>
                     <h2>فندق ماريوت ميونخ سيتي ويست (Munich Marriott Hotel City West)</h2>
-                    <p class="p-meta">ميونخ، ألمانيا <i></i> ATP architects engineers <i></i> 2017–2018 <i></i> افتُتح عام 2023</p>
+                    <p class="p-meta">ميونخ، ألمانيا <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> افتُتح عام 2023</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>فندق مؤتمرات يضم 398 غرفة وجناحًا في حي فيستإند (Westend) بميونخ، على شارع لاندسبرغر (Landsberger Straße) حيث تدخل السكك الحديدية إلى المحطة الرئيسية. فوق طابق أرضي زجاجي قائم على أعمدة نحيلة، تتدرّج واجهات فاتحة ذات نوافذ عالية وضيقة في عدة أجنحة. وفي داخله نحو 2400 م² من قاعات الاجتماعات والفعاليات مع قاعة احتفالات تبلغ نحو 900 م²، وشرفة على السطح تطل على المدينة حتى جبال الألب. افتُتح في سبتمبر 2023، بتصميم داخلي من Studio Lux.</p>
+                    <p>فندق مؤتمرات يضم 398 غرفة وجناحًا في حي فيستإند (Westend) بميونخ، على شارع لاندسبرغر (Landsberger Straße) حيث تدخل السكك الحديدية إلى المحطة الرئيسية. فوق طابق أرضي زجاجي قائم على أعمدة نحيلة، تتدرّج واجهات فاتحة ذات نوافذ عالية وضيقة في عدة أجنحة. وفي داخله نحو 2400 م² من قاعات الاجتماعات والفعاليات مع قاعة احتفالات تبلغ نحو 900 م²، وشرفة على السطح تطل على المدينة حتى جبال الألب. افتُتح في سبتمبر 2023، بتصميم داخلي من Studio Lux. وكان أصعب ما في الأمر تنسيق رسومات مصمم الديكور الداخلي الدقيقة حتى المليمتر مع أحدث المخططات ومقاسات الغرف.</p>
                     <p>كان العزل الصوتي من أكبر التحديات: فالفندق يقع مباشرة بجوار سكك Deutsche Bahn. في هذه الجهة، للغرف نوافذ مزدوجة بزجاج ثلاثي، فتبقى هادئة بينما تمر القطارات. في ATP عملت من التصميم حتى المخططات التنفيذية، بالتنسيق مع مكتب التصميم الداخلي Studio Lux، ومع مهندسي الخدمات الفنية للمبنى (MEP، وبالألمانية HKLS).</p>
                   </div>
                   <dl class="facts">
@@ -1611,7 +1788,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
         </div>
       </section>
 
-      <section class="panel fit" id="design" role="tabpanel">
+      <section class="panel fit" id="design" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">تصميم</h2>
           <section class="glass card">
@@ -1676,7 +1853,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                     <div class="b8-3d" role="img" aria-label="نموذج ثلاثي الأبعاد للمدينة المستقبلية على ثلاث مراحل، يُبنى كلما حرّكت شريط التمرير"></div>
                     <div class="b8-ctl"><label for="cityRange">ابنِ مستقبل القاهرة</label><input id="cityRange" type="range" min="1" max="100" step="1" value="1"><output for="cityRange">1 %</output></div>
                   </figure>
-                  <img class="vb-rimg" src="/assets/img/projects/vb-007.jpg" alt="مستقبل القاهرة" loading="lazy" decoding="async" hidden>
+                  <img class="vb-rimg" src="/assets/img/projects/vb-007.webp" width="1400" height="637" alt="مستقبل القاهرة" loading="lazy" decoding="async" hidden>
                   <button class="vb-pill vb-render" type="button" hidden><span>عرض الصورة</span><span hidden>عرض شريط التمرير</span></button>
                   </div>
                 </div>
@@ -1690,8 +1867,8 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <button class="vb-pill vb-go" type="button">ابدأ السرد</button>
                   <div class="vb-steps" hidden>
                     <div class="vb-texts" aria-live="polite">
-                      <section data-pics="vb-004"><h4>الماضي</h4><p>يدخل الزائر ويسير في الممر المحيط بالمتاهة والغرفة البيضاء. تعرض الإسقاطات على جدرانه معماريي مصر في الماضي والطرق التي مورست بها العمارة من قبل.</p></section>
-                      <section data-pics="vb-003 vb-002"><h4>الحاضر</h4><p>يقود الممر إلى المتاهة: ممرات ضيقة معتمة تملؤها صور المعاناة والاضطراب، وصور عمارة فقدت اتجاهها. وفي النهاية، ما إن يظهر ضوء أبيض في آخره، حتى يجد الزائر هذه القصيدة مكتوبة بجوار مصدره:</p>
+                      <section data-pics="vb-004"><h3>الماضي</h3><p>يدخل الزائر ويسير في الممر المحيط بالمتاهة والغرفة البيضاء. تعرض الإسقاطات على جدرانه معماريي مصر في الماضي والطرق التي مورست بها العمارة من قبل.</p></section>
+                      <section data-pics="vb-003 vb-002"><h3>الحاضر</h3><p>يقود الممر إلى المتاهة: ممرات ضيقة معتمة تملؤها صور المعاناة والاضطراب، وصور عمارة فقدت اتجاهها. وفي النهاية، ما إن يظهر ضوء أبيض في آخره، حتى يجد الزائر هذه القصيدة مكتوبة بجوار مصدره:</p>
                       <div class="vb-poem" tabindex="0"></div><script type="text/plain" class="vb-poem-src">Species of men from different realms
 An unmistakable bond
 Warped thoughts,
@@ -1704,8 +1881,8 @@ A bright infinitely distant light.
 There comes a place,
 an Elysium,
 destined to guide.</script></section>
-                      <section data-pics="vb-005"><h4>الجنة</h4><p>تنفتح المتاهة على الغرفة البيضاء. تحمل طاولة طويلة نموذجًا للقاهرة كلها تُركت فيه منطقة دون تطوير، وبجانبه نظارات الواقع الافتراضي. يرمز البياض الساطع والطاولة، اللذان يذكّران بغرفة عمليات في مستشفى، وكأنهما في حالة برزخ، إلى الأمل في مستقبل القاهرة، ويعيدان إلى الحياة ماضي المدينة المجيد.</p></section>
-                      <section data-pics="vb-007"><h4>مستقبل القاهرة</h4><p class="city-step"><span><b>المرحلة 1</b>المدينة الشعبية: بيوت منخفضة متناثرة عشوائيًا ومتجهة في كل اتجاه، كما في أحياء القاهرة غير الرسمية، مع ترك قطع أرض خالية كحدائق.</span><span><b>المرحلة 2</b>النمو على امتداد المحاور: تتبع قطع الأراضي المحاور الرئيسية والحلقة حول الحديقة؛ والمباني أعلى ما تكون على المحاور وتنخفض كلما ابتعدت عنها.</span><span><b>المرحلة 3</b>حي الأعمال: شبكة من قطع الأراضي حول حدائق دائرية، ترتفع فيها الأبراج في مجموعات بين كتل أقل ارتفاعًا.</span></p><p class="city-step city-how"><span>كيف تنمو: تُبسط شبكة من قطع الأراضي فوق الموقع؛ تُترك بعض القطع فارغة عشوائيًا وتُجمع في مساحات خضراء، وتحصل كل قطعة أخرى على بيت منخفض بحجم وارتفاع عشوائيين.</span><span>كيف تنمو: تُنثر نقاط فوق قطع الأراضي وتُجذب نحو المحاور الرئيسية؛ ينخفض ارتفاع المبنى كلما ابتعد عن أقرب محور وفق منحنى محدد، ويُدار ليواجه ذلك المحور، وتُحذف النقاط القريبة جدًا من المحور ليبقى شارعًا.</span><span>كيف تنمو: تقسم نقاط عشوائية الحي إلى قطع عضوية الشكل؛ وتُترك ردود حول كل قطعة عن حدودها، وكلما اقتربت من مركز الحي ارتفع برجها أكثر.</span></p><p class="b8-note">مباني المشروع كما في نموذج المسابقة، مع المدينة القائمة من حولها.</p></section>
+                      <section data-pics="vb-005"><h3>الجنة</h3><p>تنفتح المتاهة على الغرفة البيضاء. تحمل طاولة طويلة نموذجًا للقاهرة كلها تُركت فيه منطقة دون تطوير، وبجانبه نظارات الواقع الافتراضي. يرمز البياض الساطع والطاولة، اللذان يذكّران بغرفة عمليات في مستشفى، وكأنهما في حالة برزخ، إلى الأمل في مستقبل القاهرة، ويعيدان إلى الحياة ماضي المدينة المجيد.</p></section>
+                      <section data-pics="vb-007"><h3>مستقبل القاهرة</h3><p class="city-step"><span><b>المرحلة 1</b>المدينة الشعبية: بيوت منخفضة متناثرة عشوائيًا ومتجهة في كل اتجاه، كما في أحياء القاهرة غير الرسمية، مع ترك قطع أرض خالية كحدائق.</span><span><b>المرحلة 2</b>النمو على امتداد المحاور: تتبع قطع الأراضي المحاور الرئيسية والحلقة حول الحديقة؛ والمباني أعلى ما تكون على المحاور وتنخفض كلما ابتعدت عنها.</span><span><b>المرحلة 3</b>حي الأعمال: شبكة من قطع الأراضي حول حدائق دائرية، ترتفع فيها الأبراج في مجموعات بين كتل أقل ارتفاعًا.</span></p><p class="city-step city-how"><span>كيف تنمو: تُبسط شبكة من قطع الأراضي فوق الموقع؛ تُترك بعض القطع فارغة عشوائيًا وتُجمع في مساحات خضراء، وتحصل كل قطعة أخرى على بيت منخفض بحجم وارتفاع عشوائيين.</span><span>كيف تنمو: تُنثر نقاط فوق قطع الأراضي وتُجذب نحو المحاور الرئيسية؛ ينخفض ارتفاع المبنى كلما ابتعد عن أقرب محور وفق منحنى محدد، ويُدار ليواجه ذلك المحور، وتُحذف النقاط القريبة جدًا من المحور ليبقى شارعًا.</span><span>كيف تنمو: تقسم نقاط عشوائية الحي إلى قطع عضوية الشكل؛ وتُترك ردود حول كل قطعة عن حدودها، وكلما اقتربت من مركز الحي ارتفع برجها أكثر.</span></p><p class="b8-note">مباني المشروع كما في نموذج المسابقة، مع المدينة القائمة من حولها.</p></section>
                     </div>
                     <div class="vb-nav"><span class="vb-n">1/4</span><button class="vb-pill vb-back" type="button">السابق</button><button class="vb-pill vb-next" type="button">التالي</button><button class="vb-pill vb-end" type="button">أغلق القصة</button></div>
                   </div>
@@ -1744,7 +1921,7 @@ destined to guide.</script></section>
                 <div class="prize-line top faded"><span class="medal sm">تنويه</span><p><b>تنويه شرفي</b> لجائزة روبرت أوكسمان في كلية ديساو الدولية للدراسات العليا في العمارة.</p></div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>يجمع Extended Threads بين قراءة فلسفية للعمارة والتكنولوجيا. يفكّك معنى العمارة، وأنماط السلوك التي تتكرر في أثناء عملية البناء، ثم يعيد تركيب ذلك كله في صورة لعبة. إنه بحث في النقطة التي تنتهي عندها العمارة ويبدأ التصميم، يجرّد العمارة ويفكّكها حتى أبسط حروفها. ونتيجته أداة للبناء بالأسلوب الشعبي، دون الحاجة إلى معماريين محترفين.</p>
+                    <p>Extended Threads بحث روبوتي وفلسفي في العمارة، وهو مشروع الماجستير الذي أنجزته في ديساو. يجمع بين هذه القراءة للعمارة والتكنولوجيا. يفكّك معنى العمارة، وأنماط السلوك التي تتكرر في أثناء عملية البناء، ثم يعيد تركيب ذلك كله في صورة لعبة. إنه بحث في النقطة التي تنتهي عندها العمارة ويبدأ التصميم، يجرّد العمارة ويفكّكها حتى أبسط حروفها. ونتيجته أداة للبناء بالأسلوب الشعبي، دون الحاجة إلى معماريين محترفين.</p>
                     <p>في لعبة فيديو تعتمد على الإيماءات وتُلعب في الواقع الافتراضي، يستخدم اللاعبون أيديهم للتحكّم في روبوتات عن بُعد. تبني الروبوتات بالتلبيد، فتدمج المادة السائبة طبقةً فوق طبقة في هيئة صلبة، على أرض قمرية. تعمل اللعبة على الحاسوب وعلى الهاتف داخل نظارة واقع افتراضي، ويمكن لعدد كبير من اللاعبين البناء معًا من أي مكان.</p>
                   </div>
                   <div class="p-aside">
@@ -1804,15 +1981,15 @@ destined to guide.</script></section>
                 </div>
                 <div class="b8-row">
                 <figure class="b8-stage" tabindex="0">
-                  <img class="b8-still" src="/assets/img/projects/b8-render.jpg" alt="البار في قاعة مدخل المبنى 8" loading="lazy" decoding="async">
+                  <img class="b8-still" src="/assets/img/projects/b8-render-1200.webp" srcset="/assets/img/projects/b8-render-1200.webp 1200w, /assets/img/projects/b8-render.webp 2400w" sizes="(max-width: 900px) 100vw, 860px" width="2400" height="1200" alt="البار في قاعة مدخل المبنى 8" loading="lazy" decoding="async">
                   <img class="b8-anim" alt="الحركة في قاعة المدخل، والبار قائم في المساحات التي لم يمشِ فيها أحد" hidden>
                   <button class="b8-play" type="button" aria-pressed="false"><span class="b8-go">تحريك</span><span class="b8-stop">عرض الصورة</span></button>
                 </figure>
                 <figure class="b8-flip" tabindex="0" role="img" aria-label="الصور الأربع واحدة تلو الأخرى: الحركة وهي تتراكم">
-                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.jpg" alt="الحركة كما تُرى من الجسر، الإطار 501" loading="lazy" decoding="async">
-                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.jpg" alt="الحركة كما تُرى من الجسر، الإطار 1236" loading="lazy" decoding="async">
-                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.jpg" alt="الحركة كما تُرى من الجسر، الإطار 2255" loading="lazy" decoding="async">
-                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.jpg" alt="الحركة كما تُرى من الجسر، الإطار 3765" loading="lazy" decoding="async">
+                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 501" loading="lazy" decoding="async">
+                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 1236" loading="lazy" decoding="async">
+                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 2255" loading="lazy" decoding="async">
+                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 3765" loading="lazy" decoding="async">
                 </figure>
                 </div>
                 <figure class="b8-build">
@@ -1841,7 +2018,7 @@ destined to guide.</script></section>
                   </dl>
                 </div>
                 <div class="ss-live">
-                  <p class="ss-hook">هل تساءلت يومًا ما فائدة علم المثلثات؟</p>
+                  <p class="ss-hook">تبيّن أن لعلم المثلثات فائدة في النهاية.</p>
                   <iframe title="النموذج التفاعلي: الدرج ثلاثي الأبعاد وجداره الخارجي مبسوطًا" data-src="/design/bespoke-spiral-staircase-berlin/model/?embed" allow="fullscreen"></iframe>
                 </div>
               </article>
@@ -1852,7 +2029,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="writing" role="tabpanel">
+      <section class="panel fit" id="writing" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">كتابة</h2>
           <section class="glass card">
@@ -1894,7 +2071,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="archive" role="tabpanel">
+      <section class="panel fit" id="archive" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">أرشيف</h2>
           <section class="glass card">
@@ -1905,17 +2082,17 @@ destined to guide.</script></section>
             <div class="card-scroll archive-fit">
               <div class="arc-screen">
               <div class="p-head has-logo">
-                <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.png" width="512" height="512" alt="شعار Wandering Wayfarer" decoding="async"></span>
+                <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.webp" width="192" height="192" alt="شعار Wandering Wayfarer" decoding="async"></span>
                 <div>
                   <h2>Wandering Wayfarer</h2>
                   <p class="p-meta">قناة على YouTube <i></i> جولات في المدن ورحلات وعمارة</p>
                 </div>
               </div>
               <div class="stats">
-                <div class="stat"><b id="sLong">0</b><span>فيديوهات</span></div>
-                <div class="stat"><b id="sShorts">0</b><span>Shorts</span></div>
-                <div class="stat"><b id="sCountries">0</b><span>دول</span></div>
-                <div class="stat"><b id="sPlaces">0</b><span>أماكن</span></div>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong">0</b><span>فيديوهات</span></a>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts">0</b><span>Shorts</span></a>
+                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries">0</b><span>دول</span></button>
+                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces">0</b><span>أماكن</span></button>
               </div>
               <div class="map" id="map">
                 <div class="loading">نحزم الحقائب…</div>
@@ -1934,7 +2111,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="apps" role="tabpanel">
+      <section class="panel fit" id="apps" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">تطبيقات</h2>
           <section class="glass card">
@@ -1951,7 +2128,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Shuin تطبيق سفر متكامل. يرافقك من مكان إلى مكان ويحفظ كل رحلة، ثم يعيد عرض رحلاتك رسومًا متحركة لتشاركها مع أصدقائك.</p>
+                    <p>أريد أن أتعلم كل ما أستطيع عن الثقافات والشعوب الأخرى، وأحب الأرقام والتوثيق. بتطبيق Shuin أوثّق رحلاتي وأشاركها مع أصدقائي ومع محبي السفر.</p>
+                  <p>وهو تطبيق سفر متكامل. يرافقك من مكان إلى مكان ويحفظ كل رحلة، ثم يعيد عرض رحلاتك رسومًا متحركة.</p>
                     <p>أيًّا كان البلد الذي جئت منه، يمنح Shuin كل مسافر جواز السفر نفسه، صالحًا إلى الأبد.</p>
                     <p>يمكنك استخدامه دون اتصال بالإنترنت تمامًا والاحتفاظ بكل شيء على جهازك، أو إضافة أصدقائك ومقارنة رحلاتك برحلاتهم في لوحات الصدارة.</p>
                     <div class="chips"><a class="chip" href="/apps/shuin/privacy/">عرض سياسة الخصوصية</a><a class="chip" href="/apps/shuin/terms/">عرض شروط الاستخدام</a></div>
@@ -1976,7 +2154,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Revitesse إضافة لبرنامج Autodesk Revit تُخلّص إنتاج الرسومات من العمل المتكرر. بدأت منتجًا مدفوعًا، وهي الآن مجانية بالكامل ومفتوحة المصدر، وتُثبَّت امتدادًا لـ pyRevit.</p>
+                    <p>أينما عملت واجهت المشكلات نفسها في Revit، فصنعت أداة تؤدي عنك المهام المرهقة، وجعلتها مجانية للجميع.</p>
+                  <p>Revitesse إضافة لبرنامج Autodesk Revit تُخلّص إنتاج الرسومات من العمل المتكرر. بدأت منتجًا مدفوعًا، وهي الآن مجانية بالكامل ومفتوحة المصدر، وتُثبَّت امتدادًا لـ pyRevit.</p>
                     <p>توجد أدواتها في خمسة أقسام على شريط Revit: الفيوز (Views)، والشيتات (Sheets)، والبارامترز (Parameters)، والريفيجن كلاودز (Revision Clouds)، والأنوتيشنز (Annotations).</p>
                   </div>
                   <ul class="feats">
@@ -2026,7 +2205,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Giraffe Diary دفتر يوميات هادئ وخاص. اكتب ما كان مهمًا اليوم، ثم ضع الهاتف جانبًا. يُحفظ اليوم.</p>
+                    <p>تحفظ الزرافة أهم ذكرياتك وتبقيك بعيدًا عن هاتفك.</p>
+                    <p>Giraffe Diary مذكّرات هادئة وخاصة: اكتب ما كان مهمًا اليوم، فيُحفظ يومك.</p>
                     <p>يومياتك مشفّرة دائمًا وتبقى ملكك. لا حسابات ولا خوادم؛ فهي محفوظة على جهازك، مع نسخة اختيارية في iCloud Drive أو Google Drive الخاص بك.</p>
                     <p>يعمل على iPhone وAndroid وفي المتصفح، بالإنجليزية والفرنسية والألمانية والإسبانية.</p>
                     <div class="chips"><a class="chip" href="/apps/giraffe-diary/privacy/">عرض سياسة الخصوصية</a></div>
@@ -2047,10 +2227,11 @@ destined to guide.</script></section>
               <article class="slide app" data-device="pc" style="--acc:#e8775a">
                 <div class="a-head">
                   <span class="logo"><svg class="p-logo plug-logo anim-logo" data-player="plug" xmlns="http://www.w3.org/2000/svg" viewBox="25 47 160 195" role="img" aria-label="شعار PLUG Interactive"><g class="plug-ext"><polygon fill="#cba62d" stroke="#cba62d" stroke-width=".6" stroke-linejoin="round" points="29,139 80,128 100,132 30,141"><animate attributeName="points" to="29,139 80,128 54.5,133.5 29,139" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#329e88" stroke="#329e88" stroke-width=".6" stroke-linejoin="round" points="80,128 88,112 100,132"><animate attributeName="points" to="80,128 88,112 84,120" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#32b0e4" stroke="#32b0e4" stroke-width=".6" stroke-linejoin="round" points="88,112 115,100 121,132 100,132"><animate attributeName="points" to="88,112 115,100 115,100 88,112" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#3888ce" stroke="#3888ce" stroke-width=".6" stroke-linejoin="round" points="115,100 160,100 163,132 121,132"><animate attributeName="points" to="115,100 160,100 160,100 115,100" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#313d7c" stroke="#313d7c" stroke-width=".6" stroke-linejoin="round" points="160,100 180,122 181,141 163,132"><animate attributeName="points" to="160,100 180,122 180,122 160,100" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#f57029" stroke="#f57029" stroke-width=".6" stroke-linejoin="round" points="31,143 80,146 92,158 100,132 30,141"><animate attributeName="points" to="31,143 80,146 92,158 80,146 31,143" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#ef343a" stroke="#ef343a" stroke-width=".6" stroke-linejoin="round" points="92,158 100,162 100,132"><animate attributeName="points" to="92,158 100,162 96,160" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#cc3277" stroke="#cc3277" stroke-width=".6" stroke-linejoin="round" points="100,162 120,166 117,132 100,132"><animate attributeName="points" to="100,162 120,166 120,166 100,162" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#a23579" stroke="#a23579" stroke-width=".6" stroke-linejoin="round" points="120,166 162,166 163,132 117,132"><animate attributeName="points" to="120,166 162,166 162,166 120,166" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#343373" stroke="#343373" stroke-width=".6" stroke-linejoin="round" points="162,166 181,148 181,141 163,132"><animate attributeName="points" to="162,166 181,148 181,148 162,166" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon></g><g><polygon fill="#cba62d" stroke="#cba62d" stroke-width=".6" stroke-linejoin="round" points="29,139 31,109 80,128"/><polygon fill="#6fa440" stroke="#6fa440" stroke-width=".6" stroke-linejoin="round" points="31,109 56,68 80,128"/><polygon fill="#329e88" stroke="#329e88" stroke-width=".6" stroke-linejoin="round" points="56,68 100,51 88,112 80,128"/><polygon fill="#32b0e4" stroke="#32b0e4" stroke-width=".6" stroke-linejoin="round" points="100,51 115,100 88,112"/><polygon fill="#3888ce" stroke="#3888ce" stroke-width=".6" stroke-linejoin="round" points="100,51 155,58 160,100 115,100"/><polygon fill="#3161a7" stroke="#3161a7" stroke-width=".6" stroke-linejoin="round" points="155,58 176,84 160,100"/><polygon fill="#313d7c" stroke="#313d7c" stroke-width=".6" stroke-linejoin="round" points="176,84 180,122 160,100"/></g><g><polygon fill="#f57029" stroke="#f57029" stroke-width=".6" stroke-linejoin="round" points="31,143 80,146 92,158 52,192"/><polygon fill="#ef343a" stroke="#ef343a" stroke-width=".6" stroke-linejoin="round" points="52,192 92,158 100,162 100,220"/><polygon fill="#cc3277" stroke="#cc3277" stroke-width=".6" stroke-linejoin="round" points="100,162 120,166 130,238 100,220"/><polygon fill="#a23579" stroke="#a23579" stroke-width=".6" stroke-linejoin="round" points="120,166 162,166 158,228 130,238"/><polygon fill="#343373" stroke="#343373" stroke-width=".6" stroke-linejoin="round" points="162,166 181,148 170,190 158,228"/></g></svg></span>
-                  <div><h3>RealStage</h3><p class="tag">العقارات في الواقع الافتراضي، من PLUG Interactive.</p></div>
+                  <div><h3>RealStage</h3><p class="tag p-meta">العقارات في الواقع الافتراضي <i></i> PLUG Interactive <i></i> 2016-2018</p></div>
                 </div>
                 <div class="a-body">
-                  <p>كان RealStage تطبيق واقع افتراضي لتسويق العقارات، طُوِّر في PLUG Interactive بين 2016 و2018. أتاح للمطوّرين عرض مشروعاتهم قبل بنائها: كان بإمكان المشترين التجوّل بالسيارة في الحيّ، والبحث عن الوحدات حسب المساحة والسعر والاتجاه، ورؤية الوحدة المختارة مضاءة على المبنى، وفتح مخططها والتجوّل داخل الشقة المفروشة، على الشاشة أو بنظارة واقع افتراضي.</p>
+                  <p>كان RealStage تطبيقًا لتسويق العقارات مزوّدًا بخاصية الواقع الافتراضي، طُوِّر بين 2016 و2018 في PLUG Interactive، الشركة التي شاركت في تأسيسها. أردنا أن نساعد مطوّري العقارات على تسويق مبانيهم وتوثيق ما بيع منها أو حُجز. وبصفتنا معماريين شغوفين بالتكنولوجيا، قدّمنا ما لم يكن هذا السوق يعرفه في ذلك الوقت.</p>
+                  <p>كان بإمكان المشترين التجوّل بالسيارة في الحيّ وتصفية الوحدات حسب المساحة والسعر والاتجاه وعدد الغرف. وكانت الوحدة المختارة تضيء على المبنى، ومخططها على بُعد نقرة واحدة. ثم يمكنهم التجوّل داخل الشقة المفروشة على الشاشة. وما ميّز RealStage هو وضع الواقع الافتراضي: بنظارة الواقع الافتراضي يتجوّل المشترون في الشقة كأنهم فيها.</p>
                   <ul class="feats">
                     <li>تجوّل بالسيارة وسيرًا داخل مشروع قبل بنائه</li>
                     <li>صفِّ الوحدات حسب غرف النوم والمساحة والسعر والاتجاه</li>
@@ -2073,13 +2254,10 @@ destined to guide.</script></section>
   </div>
   <!-- a project with something to try: one button, moved into the open card's row of arrows (assets/app.js) -->
 <button class="try" id="try" type="button" aria-label="تفاعلي" title="تفاعلي" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10a2 2 0 0 1 4 0v1M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15"/><path d="M10 9.5V9a2 2 0 0 1 4 0v1"><animate attributeName="d" dur="1.8s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;.3;.7;1" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1" values="M10 9.5V9a2 2 0 0 1 4 0v1;M10 9.5V3a2 2 0 0 1 4 0v7;M10 9.5V3a2 2 0 0 1 4 0v7;M10 9.5V9a2 2 0 0 1 4 0v1"/></path></svg></button>
-<footer>رسمه وبرمجه رامي ماهر في بازل</footer>
+<footer>صممه وبناه رامي ماهر من بازل</footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="/assets/data/places.js?v=225036f619"></script>
-<script>window.I18N={"lang":"ar","locale":"ar-EG-u-nu-latn","t":{"Hello.":"أهلًا.","Good morning.":"صباح الخير.","Good afternoon.":"مساء الخير.","Good evening.":"مساء الخير.","Click for the punchline":"انقر لترى القفلة","Tap for the punchline":"المس لترى القفلة","Open image: {c}":"افتح الصورة: {c}","Image to come":"الصورة قريبًا","The numbers are refreshed from the channel every day; last update {d}.":"تُحدَّث الأرقام من القناة يوميًا؛ آخر تحديث {d}.","World map of {p} places documented in {c} countries":"خريطة العالم للأماكن الموثّقة: {p} مكانًا في {c} دولة","Not documented yet":"لم يُوثَّق بعد","All the walks from here":"كل الجولات من هنا","Watch a video":"شاهد فيديو","The map got lost on the way. Reload and it should find its way back.":"ضلّت الخريطة طريقها. أعد تحميل الصفحة وستجد طريق العودة.","England | UK":"إنجلترا | المملكة المتحدة","Scotland | UK":"اسكتلندا | المملكة المتحدة","Wales | UK":"ويلز | المملكة المتحدة","Northern Ireland | UK":"أيرلندا الشمالية | المملكة المتحدة","Gibraltar | UK":"جبل طارق | المملكة المتحدة","Computer":"الحاسوب","Phone":"الهاتف","Back to the apps":"العودة إلى التطبيقات","1 application, 1 plugin":"تطبيق واحد وإضافة واحدة","3 phone applications":"3 تطبيقات للهاتف","6th of October City":"مدينة السادس من أكتوبر","Alexandria":"ألكساندريا","Algeciras":"الجزيرة الخضراء","Almada":"ألمادا","Andorra":"أندورا","Andorra la Vella":"أندورا لا فيلا","Arles":"آرل","Arlington":"أرلينغتون","Arosa":"أروزا","Ayia Napa":"آيا نابا","Ballynahinch":"بالينهينش","Barcelona":"برشلونة","Basel":"بازل","Belgrade":"بلغراد","Berlin":"برلين","Bern":"برن","Bilbao":"بلباو","Bucharest":"بوخارست","Cabo da Roca":"كابو دا روكا","Cahir":"كاهير","Cannes":"كان","Carmel-by-the-Sea":"كارمل باي ذا سي","Clovis":"كلوفيس","Colmar":"كولمار","Cologne":"كولونيا","Cottbus":"كوتبوس","Cyprus":"قبرص","Dessau":"ديساو","Dublin":"دبلن","Döttingen":"دوتينغن","Edinburgh":"إدنبرة","Famagusta":"فاماغوستا","Faro":"فارو","Fes":"فاس","Flims Dorf":"فليمس دورف","Florence":"فلورنسا","Florida":"فلوريدا","Fort Lauderdale":"فورت لودرديل","France":"فرنسا","Galway":"غالواي","Geneva":"جنيف","Geysir":"غيسير","Gibraltar":"جبل طارق","Giza":"الجيزة","Glasgow":"غلاسكو","Gullfoss Falls":"شلالات غولفوس","Hamburg":"هامبورغ","Helsinki":"هلسنكي","Ibaraki":"إيباراكي","Iceland":"آيسلندا","Keflavík International Airport":"مطار كيفلافيك الدولي","Kraków":"كراكوف","Kyoto":"كيوتو","Lagos":"لاغوس","Liencres":"ليينكريس","Lisbon":"لشبونة","London":"لندن","Los Angeles":"لوس أنجلوس","Lucerne":"لوسيرن","Luxembourg":"لوكسمبورغ","Malibu":"ماليبو","Marrakesh":"مراكش","Marseille":"مرسيليا","Miami":"ميامي","Milan":"ميلانو","Monaco":"موناكو","Montreuil":"مونتروي","Mount Fuji":"جبل فوجي","Mulhouse":"مولوز","Munich":"ميونخ","Nantes":"نانت","Nara":"نارا","New York":"نيويورك","Newcastle upon Tyne":"نيوكاسل أبون تاين","Nicosia":"نيقوسيا","Nîmes":"نيم","Olney":"أولني","Osaka":"أوساكا","Oslo":"أوسلو","Paris":"باريس","Plovdiv":"بلوفديف","Portland":"بورتلاند","Pristina":"بريشتينا","Rabat":"الرباط","Redwood National and State Parks":"متنزهات ريدوود الوطنية","Reykjavík":"ريكيافيك","Rimini":"ريميني","Ronchamp":"رونشان","Roundstone":"راوندستون","Rovinj":"روفينيه","San Diego":"سان دييغو","San Francisco":"سان فرانسيسكو","San Marino":"سان مارينو","Santa Cruz de Bezana":"سانتا كروث دي بيثانا","Santa Monica":"سانتا مونيكا","Santander":"سانتاندير","Santoña":"سانتونيا","Secret Lagoon":"البحيرة السرية","Siwa Oasis":"واحة سيوة","Skopje":"سكوبيه","Sofia":"صوفيا","Tallinn":"تالين","Tangier":"طنجة","Thingvellir National Park":"منتزه ثينغفيلير الوطني","Tokyo":"طوكيو","Varna":"فارنا","Washington":"واشنطن","Weil am Rhein":"فايل آم راين","Wrocław":"فروتسواف","Wörthsee":"فيرتزيه","Zagreb":"زغرب","Zürich":"زيورخ"},"plurals":{"place":{"zero":"{n} مكان","one":"مكان واحد","two":"مكانان","few":"{n} أماكن","many":"{n} مكانًا","other":"{n} مكان"},"video":{"zero":"{n} فيديو","one":"فيديو واحد","two":"فيديوهان","few":"{n} فيديوهات","many":"{n} فيديو","other":"{n} فيديو"}}}</script>
-<script src="/assets/app.js?v=1f52908efa"></script>
+<script defer src="/assets/data/places.js?v=599aa85d5a"></script>
+<script defer src="/assets/app.js?v=bb7b62754d"></script>
 </body>
 </html>

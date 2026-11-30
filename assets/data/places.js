@@ -17,7 +17,9 @@ window.WW = {
    "lat": 41.3826,
    "lon": 2.1771,
    "n": 4,
-   "v": "k9nUerWrCNY"
+   "v": "k9nUerWrCNY",
+   "r": 0,
+   "f": 73
   },
   {
    "name": "Sarajevo",
@@ -25,7 +27,9 @@ window.WW = {
    "lat": 43.8571,
    "lon": 18.4126,
    "n": 5,
-   "v": "eZZ173deaGA"
+   "v": "eZZ173deaGA",
+   "r": 1,
+   "f": 8
   },
   {
    "name": "Florence",
@@ -33,7 +37,9 @@ window.WW = {
    "lat": 43.7698,
    "lon": 11.2556,
    "n": 6,
-   "v": "J6Qq6TXy8tA"
+   "v": "J6Qq6TXy8tA",
+   "r": 2,
+   "f": 327
   },
   {
    "name": "Avignon",
@@ -41,7 +47,9 @@ window.WW = {
    "lat": 43.9492,
    "lon": 4.8059,
    "n": 2,
-   "v": "t2HL8qx9Mss"
+   "v": "t2HL8qx9Mss",
+   "r": 3,
+   "f": 13
   },
   {
    "name": "Glasgow",
@@ -49,7 +57,9 @@ window.WW = {
    "lat": 55.8612,
    "lon": -4.2502,
    "n": 8,
-   "v": "XLLSvT5ltY4"
+   "v": "XLLSvT5ltY4",
+   "r": 7,
+   "f": 444
   },
   {
    "name": "New York",
@@ -57,7 +67,10 @@ window.WW = {
    "lat": 40.7127,
    "lon": -74.006,
    "n": 51,
-   "v": "VBHjXezpGXk"
+   "v": "VBHjXezpGXk",
+   "r": 9,
+   "f": 488,
+   "state": "New York"
   },
   {
    "name": "Berlin",
@@ -65,7 +78,9 @@ window.WW = {
    "lat": 52.5174,
    "lon": 13.3951,
    "n": 58,
-   "v": "6hSyVxTdQEg"
+   "v": "6hSyVxTdQEg",
+   "r": 10,
+   "f": 515
   },
   {
    "name": "Kyoto",
@@ -73,7 +88,9 @@ window.WW = {
    "lat": 35.0116,
    "lon": 135.7681,
    "n": 7,
-   "v": "sw8rZPlhmT4"
+   "v": "sw8rZPlhmT4",
+   "r": 11,
+   "f": 381
   },
   {
    "name": "Bucharest",
@@ -81,7 +98,9 @@ window.WW = {
    "lat": 44.4361,
    "lon": 26.1027,
    "n": 6,
-   "v": "9fNXYnEQywg"
+   "v": "9fNXYnEQywg",
+   "r": 12,
+   "f": 252
   },
   {
    "name": "Basel",
@@ -89,7 +108,9 @@ window.WW = {
    "lat": 47.5581,
    "lon": 7.5878,
    "n": 39,
-   "v": "LPaE1aHjnzs"
+   "v": "LPaE1aHjnzs",
+   "r": 15,
+   "f": 447
   },
   {
    "name": "Paris",
@@ -97,7 +118,9 @@ window.WW = {
    "lat": 48.8535,
    "lon": 2.3484,
    "n": 12,
-   "v": "a4H26j-3Eos"
+   "v": "a4H26j-3Eos",
+   "r": 16,
+   "f": 490
   },
   {
    "name": "Marseille",
@@ -105,7 +128,9 @@ window.WW = {
    "lat": 43.2964,
    "lon": 5.3778,
    "n": 2,
-   "v": "kMA2jRUhE24"
+   "v": "kMA2jRUhE24",
+   "r": 17,
+   "f": 367
   },
   {
    "name": "Dublin",
@@ -113,7 +138,9 @@ window.WW = {
    "lat": 53.3494,
    "lon": -6.2606,
    "n": 1,
-   "v": "V4xFKYWoLNE"
+   "v": "V4xFKYWoLNE",
+   "r": 18,
+   "f": 18
   },
   {
    "name": "San Francisco",
@@ -121,7 +148,10 @@ window.WW = {
    "lat": 37.7879,
    "lon": -122.4075,
    "n": 18,
-   "v": "woppFtn_Qoc"
+   "v": "woppFtn_Qoc",
+   "r": 21,
+   "f": 522,
+   "state": "California"
   },
   {
    "name": "Arles",
@@ -129,7 +159,9 @@ window.WW = {
    "lat": 43.6776,
    "lon": 4.631,
    "n": 12,
-   "v": "mt8JhpmqEgs"
+   "v": "mt8JhpmqEgs",
+   "r": 23,
+   "f": 499
   },
   {
    "name": "Roundstone",
@@ -137,7 +169,9 @@ window.WW = {
    "lat": 53.3963,
    "lon": -9.9188,
    "n": 1,
-   "v": "3BcOakcMjzI"
+   "v": "3BcOakcMjzI",
+   "r": 25,
+   "f": 25
   },
   {
    "name": "Washington",
@@ -145,7 +179,10 @@ window.WW = {
    "lat": 38.8951,
    "lon": -77.0364,
    "n": 4,
-   "v": "YXbXCoVkQvU"
+   "v": "YXbXCoVkQvU",
+   "r": 30,
+   "f": 122,
+   "state": "District of Columbia"
   },
   {
    "name": "Ballynahinch",
@@ -153,7 +190,9 @@ window.WW = {
    "lat": 53.4637,
    "lon": -9.8757,
    "n": 2,
-   "v": "vWIt8os18kA"
+   "v": "vWIt8os18kA",
+   "r": 31,
+   "f": 32
   },
   {
    "name": "Osaka",
@@ -161,7 +200,9 @@ window.WW = {
    "lat": 34.6938,
    "lon": 135.5015,
    "n": 4,
-   "v": "JPl5Tdw_sRE"
+   "v": "JPl5Tdw_sRE",
+   "r": 34,
+   "f": 374
   },
   {
    "name": "Ayia Napa",
@@ -169,7 +210,9 @@ window.WW = {
    "lat": 34.9893,
    "lon": 33.9962,
    "n": 1,
-   "v": "X6nFUC63CjQ"
+   "v": "X6nFUC63CjQ",
+   "r": 36,
+   "f": 36
   },
   {
    "name": "Galway",
@@ -177,7 +220,9 @@ window.WW = {
    "lat": 53.2744,
    "lon": -9.0491,
    "n": 1,
-   "v": "-uTy63M8dzA"
+   "v": "-uTy63M8dzA",
+   "r": 37,
+   "f": 37
   },
   {
    "name": "Tokyo",
@@ -185,7 +230,9 @@ window.WW = {
    "lat": 35.6769,
    "lon": 139.7639,
    "n": 22,
-   "v": "Fy08rAi-XDw"
+   "v": "Fy08rAi-XDw",
+   "r": 38,
+   "f": 467
   },
   {
    "name": "Cahir",
@@ -193,15 +240,19 @@ window.WW = {
    "lat": 52.375,
    "lon": -7.9242,
    "n": 3,
-   "v": "H4qv_HShlw4"
+   "v": "H4qv_HShlw4",
+   "r": 39,
+   "f": 41
   },
   {
-   "name": "Cyprus",
+   "name": "Nicosia",
    "country": "Cyprus",
-   "lat": 34.9823,
-   "lon": 33.1451,
-   "n": 2,
-   "v": "suOtCqFrW3E"
+   "lat": 35.1747,
+   "lon": 33.3639,
+   "n": 3,
+   "v": "suOtCqFrW3E",
+   "r": 42,
+   "f": 422
   },
   {
    "name": "Flims Dorf",
@@ -209,7 +260,9 @@ window.WW = {
    "lat": 46.8368,
    "lon": 9.2875,
    "n": 1,
-   "v": "sd8P8g_7-pw"
+   "v": "sd8P8g_7-pw",
+   "r": 44,
+   "f": 44
   },
   {
    "name": "Belgrade",
@@ -217,7 +270,9 @@ window.WW = {
    "lat": 44.8153,
    "lon": 20.4457,
    "n": 2,
-   "v": "k0-eo_3Q9yM"
+   "v": "k0-eo_3Q9yM",
+   "r": 49,
+   "f": 55
   },
   {
    "name": "Gibraltar",
@@ -225,7 +280,9 @@ window.WW = {
    "lat": 36.1408,
    "lon": -5.3541,
    "n": 6,
-   "v": "OieoJFC8KCA"
+   "v": "OieoJFC8KCA",
+   "r": 52,
+   "f": 224
   },
   {
    "name": "Pristina",
@@ -233,15 +290,9 @@ window.WW = {
    "lat": 42.6639,
    "lon": 21.1641,
    "n": 3,
-   "v": "PE-wXF0xzgM"
-  },
-  {
-   "name": "Andorra",
-   "country": "Andorra",
-   "lat": 42.5407,
-   "lon": 1.5732,
-   "n": 1,
-   "v": "gXmijgKkEZs"
+   "v": "PE-wXF0xzgM",
+   "r": 54,
+   "f": 363
   },
   {
    "name": "Andorra la Vella",
@@ -249,7 +300,9 @@ window.WW = {
    "lat": 42.5069,
    "lon": 1.5212,
    "n": 2,
-   "v": "eXzTC8jcKP0"
+   "v": "eXzTC8jcKP0",
+   "r": 58,
+   "f": 59
   },
   {
    "name": "Zagreb",
@@ -257,7 +310,9 @@ window.WW = {
    "lat": 45.8131,
    "lon": 15.9773,
    "n": 1,
-   "v": "4VI0ff2W2Ls"
+   "v": "4VI0ff2W2Ls",
+   "r": 64,
+   "f": 64
   },
   {
    "name": "London",
@@ -265,7 +320,9 @@ window.WW = {
    "lat": 51.5074,
    "lon": -0.1278,
    "n": 23,
-   "v": "kkXUDtuOHq4"
+   "v": "kkXUDtuOHq4",
+   "r": 66,
+   "f": 350
   },
   {
    "name": "Ronchamp",
@@ -273,7 +330,9 @@ window.WW = {
    "lat": 47.7003,
    "lon": 6.6329,
    "n": 3,
-   "v": "tm1-hzoM2zc"
+   "v": "tm1-hzoM2zc",
+   "r": 67,
+   "f": 141
   },
   {
    "name": "Zürich",
@@ -281,7 +340,9 @@ window.WW = {
    "lat": 47.3744,
    "lon": 8.541,
    "n": 6,
-   "v": "zoJc69W5wsc"
+   "v": "zoJc69W5wsc",
+   "r": 72,
+   "f": 193
   },
   {
    "name": "Nantes",
@@ -289,7 +350,9 @@ window.WW = {
    "lat": 47.2186,
    "lon": -1.5541,
    "n": 9,
-   "v": "HMp9Tz8Bycw"
+   "v": "HMp9Tz8Bycw",
+   "r": 77,
+   "f": 93
   },
   {
    "name": "Geneva",
@@ -297,7 +360,9 @@ window.WW = {
    "lat": 46.2018,
    "lon": 6.1466,
    "n": 1,
-   "v": "8VPlUfblKJM"
+   "v": "8VPlUfblKJM",
+   "r": 78,
+   "f": 78
   },
   {
    "name": "Famagusta",
@@ -305,7 +370,9 @@ window.WW = {
    "lat": 35.1205,
    "lon": 33.9388,
    "n": 2,
-   "v": "aYCvLyOjswc"
+   "v": "aYCvLyOjswc",
+   "r": 89,
+   "f": 452
   },
   {
    "name": "Mulhouse",
@@ -313,7 +380,9 @@ window.WW = {
    "lat": 47.7467,
    "lon": 7.339,
    "n": 1,
-   "v": "rEiZsD_O-dA"
+   "v": "rEiZsD_O-dA",
+   "r": 92,
+   "f": 92
   },
   {
    "name": "Rimini",
@@ -321,15 +390,20 @@ window.WW = {
    "lat": 44.0594,
    "lon": 12.5684,
    "n": 4,
-   "v": "cVQyIxQIrco"
+   "v": "cVQyIxQIrco",
+   "r": 96,
+   "f": 314
   },
   {
    "name": "Arlington",
    "country": "United States",
-   "lat": 32.7356,
-   "lon": -97.1071,
+   "lat": 38.8904,
+   "lon": -77.0842,
    "n": 1,
-   "v": "5X5lJsqN2l0"
+   "v": "5X5lJsqN2l0",
+   "r": 99,
+   "f": 99,
+   "state": "Virginia"
   },
   {
    "name": "Los Angeles",
@@ -337,7 +411,10 @@ window.WW = {
    "lat": 34.05,
    "lon": -118.24,
    "n": 14,
-   "v": "7y83SEceFzw"
+   "v": "7y83SEceFzw",
+   "r": 102,
+   "f": 518,
+   "state": "California"
   },
   {
    "name": "Siwa Oasis",
@@ -345,7 +422,9 @@ window.WW = {
    "lat": 29.2035,
    "lon": 25.5192,
    "n": 3,
-   "v": "U2Fopl6EhMU"
+   "v": "U2Fopl6EhMU",
+   "r": 112,
+   "f": 148
   },
   {
    "name": "Nîmes",
@@ -353,7 +432,9 @@ window.WW = {
    "lat": 43.8374,
    "lon": 4.3601,
    "n": 4,
-   "v": "z0xEtskdSg0"
+   "v": "z0xEtskdSg0",
+   "r": 121,
+   "f": 147
   },
   {
    "name": "Liencres",
@@ -361,7 +442,9 @@ window.WW = {
    "lat": 43.4605,
    "lon": -3.9276,
    "n": 5,
-   "v": "0JuDGfF8FV8"
+   "v": "0JuDGfF8FV8",
+   "r": 129,
+   "f": 245
   },
   {
    "name": "Bern",
@@ -369,7 +452,9 @@ window.WW = {
    "lat": 46.9485,
    "lon": 7.4522,
    "n": 3,
-   "v": "dtIhNLcx2jA"
+   "v": "dtIhNLcx2jA",
+   "r": 130,
+   "f": 450
   },
   {
    "name": "Dessau",
@@ -377,7 +462,9 @@ window.WW = {
    "lat": 51.831,
    "lon": 12.2431,
    "n": 2,
-   "v": "MC1p2dL6fQM"
+   "v": "MC1p2dL6fQM",
+   "r": 131,
+   "f": 155
   },
   {
    "name": "Lagos",
@@ -385,7 +472,9 @@ window.WW = {
    "lat": 37.1028,
    "lon": -8.6729,
    "n": 2,
-   "v": "LnTfXp7JEqc"
+   "v": "LnTfXp7JEqc",
+   "r": 132,
+   "f": 494
   },
   {
    "name": "Malibu",
@@ -393,7 +482,10 @@ window.WW = {
    "lat": 34.0356,
    "lon": -118.6894,
    "n": 1,
-   "v": "a8Ly1lK7oOk"
+   "v": "a8Ly1lK7oOk",
+   "r": 144,
+   "f": 144,
+   "state": "California"
   },
   {
    "name": "Montreuil",
@@ -401,7 +493,9 @@ window.WW = {
    "lat": 48.8623,
    "lon": 2.4412,
    "n": 1,
-   "v": "OrbtIf1aIaM"
+   "v": "OrbtIf1aIaM",
+   "r": 145,
+   "f": 145
   },
   {
    "name": "Giza",
@@ -409,7 +503,9 @@ window.WW = {
    "lat": 29.98,
    "lon": 31.13,
    "n": 2,
-   "v": "UoqBhkeZwA0"
+   "v": "UoqBhkeZwA0",
+   "r": 149,
+   "f": 153
   },
   {
    "name": "Marrakesh",
@@ -417,7 +513,9 @@ window.WW = {
    "lat": 31.6258,
    "lon": -7.9892,
    "n": 2,
-   "v": "XPbm45_GHOE"
+   "v": "XPbm45_GHOE",
+   "r": 151,
+   "f": 270
   },
   {
    "name": "Santa Cruz de Bezana",
@@ -425,7 +523,9 @@ window.WW = {
    "lat": 43.4429,
    "lon": -3.9049,
    "n": 1,
-   "v": "YbsN7UYRkQ4"
+   "v": "YbsN7UYRkQ4",
+   "r": 152,
+   "f": 152
   },
   {
    "name": "Lucerne",
@@ -433,7 +533,9 @@ window.WW = {
    "lat": 47.0521,
    "lon": 8.3058,
    "n": 2,
-   "v": "vGqD4AmqGXY"
+   "v": "vGqD4AmqGXY",
+   "r": 157,
+   "f": 159
   },
   {
    "name": "Cologne",
@@ -441,7 +543,9 @@ window.WW = {
    "lat": 50.9384,
    "lon": 6.96,
    "n": 4,
-   "v": "aZ3C-iLZ1nQ"
+   "v": "aZ3C-iLZ1nQ",
+   "r": 158,
+   "f": 162
   },
   {
    "name": "Arosa",
@@ -449,7 +553,9 @@ window.WW = {
    "lat": 46.7797,
    "lon": 9.6781,
    "n": 2,
-   "v": "eHSmULWE1mI"
+   "v": "eHSmULWE1mI",
+   "r": 163,
+   "f": 338
   },
   {
    "name": "Weil am Rhein",
@@ -457,7 +563,9 @@ window.WW = {
    "lat": 47.5933,
    "lon": 7.6116,
    "n": 2,
-   "v": "rFhxHYBtCTc"
+   "v": "rFhxHYBtCTc",
+   "r": 165,
+   "f": 389
   },
   {
    "name": "Kraków",
@@ -465,7 +573,9 @@ window.WW = {
    "lat": 50.0619,
    "lon": 19.9369,
    "n": 1,
-   "v": "0haj3BE9-mw"
+   "v": "0haj3BE9-mw",
+   "r": 167,
+   "f": 167
   },
   {
    "name": "Milan",
@@ -473,7 +583,9 @@ window.WW = {
    "lat": 45.4642,
    "lon": 9.1896,
    "n": 4,
-   "v": "0fzpwc785Pc"
+   "v": "0fzpwc785Pc",
+   "r": 170,
+   "f": 457
   },
   {
    "name": "Colmar",
@@ -481,7 +593,9 @@ window.WW = {
    "lat": 48.0778,
    "lon": 7.358,
    "n": 1,
-   "v": "p8anXdIjB_Y"
+   "v": "p8anXdIjB_Y",
+   "r": 171,
+   "f": 171
   },
   {
    "name": "6th of October City",
@@ -489,7 +603,9 @@ window.WW = {
    "lat": 29.9723,
    "lon": 30.9409,
    "n": 1,
-   "v": "RUL_spY8PGw"
+   "v": "RUL_spY8PGw",
+   "r": 174,
+   "f": 174
   },
   {
    "name": "Santander",
@@ -497,7 +613,9 @@ window.WW = {
    "lat": 43.4619,
    "lon": -3.81,
    "n": 5,
-   "v": "NShP0VIuFY4"
+   "v": "NShP0VIuFY4",
+   "r": 175,
+   "f": 261
   },
   {
    "name": "Bilbao",
@@ -505,7 +623,9 @@ window.WW = {
    "lat": 43.263,
    "lon": -2.935,
    "n": 11,
-   "v": "eMwJfvppgCY"
+   "v": "eMwJfvppgCY",
+   "r": 181,
+   "f": 203
   },
   {
    "name": "San Diego",
@@ -513,7 +633,10 @@ window.WW = {
    "lat": 32.7157,
    "lon": -117.1638,
    "n": 6,
-   "v": "zzWiNZIhiy0"
+   "v": "zzWiNZIhiy0",
+   "r": 182,
+   "f": 341,
+   "state": "California"
   },
   {
    "name": "Santoña",
@@ -521,15 +644,9 @@ window.WW = {
    "lat": 43.4449,
    "lon": -3.4554,
    "n": 1,
-   "v": "N5ZkGIN1Vqw"
-  },
-  {
-   "name": "France",
-   "country": "France",
-   "lat": 46.6034,
-   "lon": 1.8883,
-   "n": 2,
-   "v": "g3XQuD2JbqE"
+   "v": "N5ZkGIN1Vqw",
+   "r": 184,
+   "f": 184
   },
   {
    "name": "Geysir",
@@ -537,7 +654,9 @@ window.WW = {
    "lat": 64.3089,
    "lon": -20.3005,
    "n": 3,
-   "v": "VSZwZoFrZsg"
+   "v": "VSZwZoFrZsg",
+   "r": 204,
+   "f": 256
   },
   {
    "name": "Miami",
@@ -545,7 +664,10 @@ window.WW = {
    "lat": 25.7742,
    "lon": -80.1936,
    "n": 3,
-   "v": "QjOGYoYvb18"
+   "v": "QjOGYoYvb18",
+   "r": 205,
+   "f": 429,
+   "state": "Florida"
   },
   {
    "name": "Wrocław",
@@ -553,7 +675,9 @@ window.WW = {
    "lat": 51.109,
    "lon": 17.0327,
    "n": 3,
-   "v": "G2duIgj690U"
+   "v": "G2duIgj690U",
+   "r": 214,
+   "f": 218
   },
   {
    "name": "San Marino",
@@ -561,15 +685,9 @@ window.WW = {
    "lat": 43.9459,
    "lon": 12.4583,
    "n": 3,
-   "v": "TvyFGb22igE"
-  },
-  {
-   "name": "Florida",
-   "country": "United States",
-   "lat": 27.7568,
-   "lon": -81.464,
-   "n": 1,
-   "v": "YjJUEQR3C-g"
+   "v": "TvyFGb22igE",
+   "r": 225,
+   "f": 312
   },
   {
    "name": "Reykjavík",
@@ -577,15 +695,19 @@ window.WW = {
    "lat": 64.146,
    "lon": -21.9422,
    "n": 11,
-   "v": "fpUTFTXoOLc"
+   "v": "fpUTFTXoOLc",
+   "r": 242,
+   "f": 319
   },
   {
-   "name": "Keflavík International Airport",
+   "name": "Keflavík",
    "country": "Iceland",
-   "lat": 63.985,
-   "lon": -22.6267,
+   "lat": 63.9998,
+   "lon": -22.5565,
    "n": 1,
-   "v": "xN6YfOyCro8"
+   "v": "xN6YfOyCro8",
+   "r": 247,
+   "f": 247
   },
   {
    "name": "Tallinn",
@@ -593,7 +715,9 @@ window.WW = {
    "lat": 59.4372,
    "lon": 24.7573,
    "n": 6,
-   "v": "pn_NOjn2KDU"
+   "v": "pn_NOjn2KDU",
+   "r": 249,
+   "f": 405
   },
   {
    "name": "Gullfoss Falls",
@@ -601,23 +725,19 @@ window.WW = {
    "lat": 64.3266,
    "lon": -20.1217,
    "n": 1,
-   "v": "5cOeMEUGSao"
+   "v": "5cOeMEUGSao",
+   "r": 253,
+   "f": 253
   },
   {
-   "name": "Secret Lagoon",
+   "name": "Flúðir",
    "country": "Iceland",
-   "lat": 64.1372,
-   "lon": -20.309,
+   "lat": 64.1306,
+   "lon": -20.3209,
    "n": 1,
-   "v": "PQlcKWWNGoo"
-  },
-  {
-   "name": "Iceland",
-   "country": "Iceland",
-   "lat": 64.3273,
-   "lon": -20.1191,
-   "n": 2,
-   "v": "Jm0aAdiaNOs"
+   "v": "PQlcKWWNGoo",
+   "r": 254,
+   "f": 254
   },
   {
    "name": "Thingvellir National Park",
@@ -625,7 +745,9 @@ window.WW = {
    "lat": 64.2786,
    "lon": -21.0819,
    "n": 1,
-   "v": "O25Im-t3J0M"
+   "v": "O25Im-t3J0M",
+   "r": 259,
+   "f": 259
   },
   {
    "name": "Fort Lauderdale",
@@ -633,7 +755,10 @@ window.WW = {
    "lat": 26.1223,
    "lon": -80.1434,
    "n": 5,
-   "v": "hJ-cxrrDLqY"
+   "v": "hJ-cxrrDLqY",
+   "r": 262,
+   "f": 440,
+   "state": "Florida"
   },
   {
    "name": "Luxembourg",
@@ -641,7 +766,9 @@ window.WW = {
    "lat": 49.6113,
    "lon": 6.1298,
    "n": 1,
-   "v": "dGFqhcpD-Kk"
+   "v": "dGFqhcpD-Kk",
+   "r": 264,
+   "f": 264
   },
   {
    "name": "Döttingen",
@@ -649,7 +776,9 @@ window.WW = {
    "lat": 47.574,
    "lon": 8.2569,
    "n": 2,
-   "v": "XtpBVRd-7Kw"
+   "v": "XtpBVRd-7Kw",
+   "r": 272,
+   "f": 387
   },
   {
    "name": "Munich",
@@ -657,7 +786,9 @@ window.WW = {
    "lat": 48.1371,
    "lon": 11.5754,
    "n": 6,
-   "v": "u4UgAHCLHM0"
+   "v": "u4UgAHCLHM0",
+   "r": 273,
+   "f": 473
   },
   {
    "name": "Rabat",
@@ -665,7 +796,9 @@ window.WW = {
    "lat": 34.0218,
    "lon": -6.8409,
    "n": 1,
-   "v": "8a313jIHM8A"
+   "v": "8a313jIHM8A",
+   "r": 278,
+   "f": 278
   },
   {
    "name": "Fes",
@@ -673,7 +806,9 @@ window.WW = {
    "lat": 34.0347,
    "lon": -5.0162,
    "n": 2,
-   "v": "2zmvr5x7_-U"
+   "v": "2zmvr5x7_-U",
+   "r": 282,
+   "f": 285
   },
   {
    "name": "Ibaraki",
@@ -681,7 +816,9 @@ window.WW = {
    "lat": 34.8161,
    "lon": 135.5686,
    "n": 1,
-   "v": "PRJ1aQ9wD38"
+   "v": "PRJ1aQ9wD38",
+   "r": 296,
+   "f": 296
   },
   {
    "name": "Helsinki",
@@ -689,7 +826,9 @@ window.WW = {
    "lat": 60.1666,
    "lon": 24.9435,
    "n": 3,
-   "v": "T7-ENP_fWxk"
+   "v": "T7-ENP_fWxk",
+   "r": 298,
+   "f": 332
   },
   {
    "name": "Mount Fuji",
@@ -697,7 +836,9 @@ window.WW = {
    "lat": 35.3628,
    "lon": 138.7308,
    "n": 1,
-   "v": "PCGbBA1FEg8"
+   "v": "PCGbBA1FEg8",
+   "r": 334,
+   "f": 334
   },
   {
    "name": "Santa Monica",
@@ -705,7 +846,10 @@ window.WW = {
    "lat": 34.0195,
    "lon": -118.4912,
    "n": 2,
-   "v": "WEh8PR9B5ss"
+   "v": "WEh8PR9B5ss",
+   "r": 358,
+   "f": 359,
+   "state": "California"
   },
   {
    "name": "Hamburg",
@@ -713,7 +857,9 @@ window.WW = {
    "lat": 53.5502,
    "lon": 10.0013,
    "n": 4,
-   "v": "AMDKgH_Wj_w"
+   "v": "AMDKgH_Wj_w",
+   "r": 365,
+   "f": 386
   },
   {
    "name": "Skopje",
@@ -721,7 +867,9 @@ window.WW = {
    "lat": 41.9962,
    "lon": 21.4319,
    "n": 1,
-   "v": "CxroqC4A3mk"
+   "v": "CxroqC4A3mk",
+   "r": 366,
+   "f": 366
   },
   {
    "name": "Nara",
@@ -729,7 +877,9 @@ window.WW = {
    "lat": 34.6845,
    "lon": 135.8048,
    "n": 1,
-   "v": "7lHfCOmmcOM"
+   "v": "7lHfCOmmcOM",
+   "r": 372,
+   "f": 372
   },
   {
    "name": "Rovinj",
@@ -737,7 +887,9 @@ window.WW = {
    "lat": 45.0826,
    "lon": 13.6343,
    "n": 1,
-   "v": "z11G2I__-yY"
+   "v": "z11G2I__-yY",
+   "r": 385,
+   "f": 385
   },
   {
    "name": "Cottbus",
@@ -745,7 +897,9 @@ window.WW = {
    "lat": 51.7567,
    "lon": 14.3357,
    "n": 1,
-   "v": "9iUs0gA0eco"
+   "v": "9iUs0gA0eco",
+   "r": 394,
+   "f": 394
   },
   {
    "name": "Sofia",
@@ -753,7 +907,9 @@ window.WW = {
    "lat": 42.6977,
    "lon": 23.3217,
    "n": 2,
-   "v": "R0VaXGFVG1s"
+   "v": "R0VaXGFVG1s",
+   "r": 399,
+   "f": 402
   },
   {
    "name": "Plovdiv",
@@ -761,7 +917,9 @@ window.WW = {
    "lat": 42.1419,
    "lon": 24.7499,
    "n": 2,
-   "v": "KxXQmP9em6E"
+   "v": "KxXQmP9em6E",
+   "r": 404,
+   "f": 409
   },
   {
    "name": "Olney",
@@ -769,7 +927,10 @@ window.WW = {
    "lat": 39.147,
    "lon": -77.0722,
    "n": 1,
-   "v": "_MME0myPRwU"
+   "v": "_MME0myPRwU",
+   "r": 407,
+   "f": 407,
+   "state": "Maryland"
   },
   {
    "name": "Varna",
@@ -777,7 +938,9 @@ window.WW = {
    "lat": 43.2074,
    "lon": 27.9167,
    "n": 1,
-   "v": "l6t6gP6E_eQ"
+   "v": "l6t6gP6E_eQ",
+   "r": 408,
+   "f": 408
   },
   {
    "name": "Wörthsee",
@@ -785,7 +948,9 @@ window.WW = {
    "lat": 48.0727,
    "lon": 11.2002,
    "n": 1,
-   "v": "aSWhxlz_S08"
+   "v": "aSWhxlz_S08",
+   "r": 411,
+   "f": 411
   },
   {
    "name": "Clovis",
@@ -793,15 +958,10 @@ window.WW = {
    "lat": 36.8252,
    "lon": -119.7029,
    "n": 1,
-   "v": "f5_Ek9f3lJM"
-  },
-  {
-   "name": "Nicosia",
-   "country": "Cyprus",
-   "lat": 35.1747,
-   "lon": 33.3639,
-   "n": 2,
-   "v": "x61l-6nw2lY"
+   "v": "f5_Ek9f3lJM",
+   "r": 412,
+   "f": 412,
+   "state": "California"
   },
   {
    "name": "Alexandria",
@@ -809,7 +969,10 @@ window.WW = {
    "lat": 38.8051,
    "lon": -77.047,
    "n": 1,
-   "v": "gDM0reR_xJ0"
+   "v": "gDM0reR_xJ0",
+   "r": 434,
+   "f": 434,
+   "state": "Virginia"
   },
   {
    "name": "Lisbon",
@@ -817,7 +980,9 @@ window.WW = {
    "lat": 38.7078,
    "lon": -9.1366,
    "n": 4,
-   "v": "-F0KStfOP54"
+   "v": "-F0KStfOP54",
+   "r": 449,
+   "f": 498
   },
   {
    "name": "Algeciras",
@@ -825,7 +990,9 @@ window.WW = {
    "lat": 36.1312,
    "lon": -5.4474,
    "n": 1,
-   "v": "BJN4d2FV3JY"
+   "v": "BJN4d2FV3JY",
+   "r": 454,
+   "f": 454
   },
   {
    "name": "Tangier",
@@ -833,7 +1000,9 @@ window.WW = {
    "lat": 35.7695,
    "lon": -5.8045,
    "n": 2,
-   "v": "st37pqWoW8U"
+   "v": "st37pqWoW8U",
+   "r": 455,
+   "f": 456
   },
   {
    "name": "Newcastle upon Tyne",
@@ -841,7 +1010,9 @@ window.WW = {
    "lat": 54.9738,
    "lon": -1.6132,
    "n": 1,
-   "v": "WPAxK2bLvGQ"
+   "v": "WPAxK2bLvGQ",
+   "r": 474,
+   "f": 474
   },
   {
    "name": "Edinburgh",
@@ -849,15 +1020,19 @@ window.WW = {
    "lat": 55.9533,
    "lon": -3.1884,
    "n": 5,
-   "v": "eN5tqSXalB8"
+   "v": "eN5tqSXalB8",
+   "r": 476,
+   "f": 484
   },
   {
-   "name": "Cabo da Roca",
+   "name": "Sintra",
    "country": "Portugal",
-   "lat": 38.7809,
-   "lon": -9.4994,
+   "lat": 38.7885,
+   "lon": -9.3914,
    "n": 1,
-   "v": "BaiN9qcPpc8"
+   "v": "BaiN9qcPpc8",
+   "r": 491,
+   "f": 491
   },
   {
    "name": "Almada",
@@ -865,7 +1040,9 @@ window.WW = {
    "lat": 38.6831,
    "lon": -9.1576,
    "n": 1,
-   "v": "Tdv5g9EopIk"
+   "v": "Tdv5g9EopIk",
+   "r": 492,
+   "f": 492
   },
   {
    "name": "Faro",
@@ -873,7 +1050,9 @@ window.WW = {
    "lat": 37.0163,
    "lon": -7.9352,
    "n": 1,
-   "v": "UxkkxrDczBA"
+   "v": "UxkkxrDczBA",
+   "r": 493,
+   "f": 493
   },
   {
    "name": "Monaco",
@@ -881,7 +1060,9 @@ window.WW = {
    "lat": 43.74,
    "lon": 7.42,
    "n": 1,
-   "v": "rESuSPwfY3A"
+   "v": "rESuSPwfY3A",
+   "r": 500,
+   "f": 500
   },
   {
    "name": "Cannes",
@@ -889,7 +1070,9 @@ window.WW = {
    "lat": 43.55,
    "lon": 7.02,
    "n": 2,
-   "v": "gBpzkbt3Bg0"
+   "v": "gBpzkbt3Bg0",
+   "r": 501,
+   "f": 512
   },
   {
    "name": "Oslo",
@@ -897,7 +1080,9 @@ window.WW = {
    "lat": 59.91,
    "lon": 10.75,
    "n": 2,
-   "v": "aDqQaD2tICs"
+   "v": "aDqQaD2tICs",
+   "r": 507,
+   "f": 508
   },
   {
    "name": "Redwood National and State Parks",
@@ -905,7 +1090,10 @@ window.WW = {
    "lat": 41.4614,
    "lon": -124.0481,
    "n": 1,
-   "v": "DckSIziSatc"
+   "v": "DckSIziSatc",
+   "r": 509,
+   "f": 509,
+   "state": "California"
   },
   {
    "name": "Carmel-by-the-Sea",
@@ -913,7 +1101,10 @@ window.WW = {
    "lat": 36.5553,
    "lon": -121.9233,
    "n": 1,
-   "v": "e-3-rK9p-l4"
+   "v": "e-3-rK9p-l4",
+   "r": 513,
+   "f": 513,
+   "state": "California"
   },
   {
    "name": "Portland",
@@ -921,7 +1112,10 @@ window.WW = {
    "lat": 45.5202,
    "lon": -122.6742,
    "n": 2,
-   "v": "UFAl_ZWllAM"
+   "v": "UFAl_ZWllAM",
+   "r": 517,
+   "f": 523,
+   "state": "Oregon"
   }
  ],
  "playlists": {

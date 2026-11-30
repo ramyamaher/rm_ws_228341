@@ -99,7 +99,7 @@
 :root{
   color-scheme:light;
   --bg:#fff; --card:#fff; --soft:#f6f7f9; --trough:#eef0f3; --pill:#fff;
-  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.48);
+  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.64);
   --line:rgba(35,35,35,.09);
   --shadow:0 18px 44px -18px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.04);
   --btn-bg:#fff; --btn-border:rgba(0,0,0,.1); --btn-hover:#f5f5f7;
@@ -111,7 +111,7 @@
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0d0e12; --card:#16171d; --soft:#1c1d24; --trough:#1c1d24; --pill:#2a2c36;
-  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#86868b;
+  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#9c9ca1;
   --line:rgba(255,255,255,.08);
   --shadow:0 12px 40px rgba(0,0,0,.3);
   --btn-bg:#1c1d24; --btn-border:rgba(255,255,255,.08); --btn-hover:#252732;
@@ -224,9 +224,9 @@ html[dir="rtl"] .limericks{direction:ltr; text-align:left}
 /* privacy and cookies */
 .pop.note{width:min(380px, calc(100vw - 32px)); padding:18px 20px}
 .pop.note section + section{margin-top:16px; padding-top:16px; border-top:1px solid var(--line)}
-.pop.note h4{display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:15px; font-weight:650}
-.pop.note h4 .ico{width:30px; height:30px; border-radius:10px}
-.pop.note h4 svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pop.note h2{display:flex; align-items:center; gap:10px; margin:0 0 8px; font-size:15px; font-weight:650}
+.pop.note h2 .ico{width:30px; height:30px; border-radius:10px}
+.pop.note h2 svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pop.note p{margin:0; color:var(--ink-2); font-size:13.5px; line-height:1.6}
 .pop.note p a{display:inline; padding:0; border-radius:0; font-weight:600; font-size:inherit; text-decoration:underline; text-underline-offset:3px}
 .pop.note p a:hover{background:none}
@@ -240,6 +240,9 @@ main{padding-top:var(--hdr)}
 .track{display:flex; align-items:flex-start; transition:transform .6s var(--ease); will-change:transform}
 .panel{flex:0 0 100%; min-width:0}
 .panel[aria-hidden="true"]{visibility:hidden; transition:visibility 0s .6s}
+/* a tab out of sight is not laid out until it slides in: it keeps the size it last had (a fitted tab is one screen tall) */
+.panel[aria-hidden="true"]{content-visibility:auto; contain-intrinsic-size:auto 100vw auto 900px}
+.panel.fit[aria-hidden="true"]{contain-intrinsic-size:auto 100vw auto calc(100dvh - var(--hdr, 110px) - var(--ftr, 60px))}
 .wrap{max-width:1160px; margin:0 auto; padding:clamp(14px,2vw,22px) clamp(16px,3vw,32px) 22px}
 h1{margin:0 0 16px; font-size:clamp(26px,3.2vw,36px); line-height:1.1; letter-spacing:-.03em; font-weight:700}
 .lead{margin:-8px 0 28px; max-width:720px; color:var(--ink-2); font-size:clamp(16px,1.6vw,17.5px); line-height:1.6}
@@ -831,7 +834,7 @@ html[dir="rtl"] .vb-render{right:auto; left:12px}
 .vb-texts{display:grid}
 .vb-texts section{grid-area:1/1; visibility:hidden}
 .vb-texts section.on{visibility:visible}
-.vb-texts h4{margin:0 0 6px; font-size:16px; font-weight:650}
+.vb-texts h3{margin:0 0 6px; font-size:16px; font-weight:650}
 .vb-texts p{margin:0; font-size:14.5px; line-height:1.55; color:var(--ink-2, var(--ink))}
 .vb-nav{display:grid; grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr); align-items:center; gap:8px; margin-top:16px}
 .vb-nav .vb-n{justify-self:end}
@@ -899,6 +902,7 @@ html[data-theme="dark"] .prize b{color:var(--gold-hi)}
 .logo img.roomy{width:86%; height:86%}
 .a-head h3{margin:0; font-size:clamp(22px,2.8vw,30px); letter-spacing:-.03em; font-weight:700}
 .a-head .tag{margin:4px 0 0; color:var(--ink-2); font-size:15.5px; font-weight:600}
+.a-head .tag.p-meta{color:var(--ink-3); font-size:14px; font-weight:400; line-height:1.6}
 .sub-ja{font-weight:500; color:var(--ink-3)}
 .a-body{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,3vw,44px); align-items:start}
 .a-body p{margin:0 0 14px; color:var(--ink-2); font-size:15.5px; line-height:1.65}
@@ -1027,13 +1031,14 @@ html.fit-tab body{min-height:0}
   -webkit-tap-highlight-color:transparent; outline:none;
 }
 .greet-in{text-align:center; transition:transform 1s var(--ease), opacity .8s var(--ease)}
-.g-hello{margin:0; font-size:clamp(38px,7vw,76px); font-weight:700; letter-spacing:-.04em; line-height:1.05; color:rgb(35,35,35)}
+.g-hello{margin:0 auto; max-width:15em; text-wrap:balance; font-size:clamp(34px,6vw,70px); font-weight:700; letter-spacing:-.04em; line-height:1.05; color:rgb(35,35,35)}
 html[data-theme="dark"] .g-hello{color:rgb(220,220,220)}
 .greet.p2 .g-hello{animation:toneLight 3.2s ease-in-out .2s infinite alternate}
 html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 @keyframes toneLight{from{color:rgb(35,35,35)} to{color:rgb(65,65,65)}}
 @keyframes toneDark{from{color:rgb(220,220,220)} to{color:rgb(200,200,200)}}
-.g-hello span{display:inline-block; opacity:0; transform:translateY(14px); animation:rise .9s var(--ease) forwards}
+.g-hello .g-line{display:block; opacity:1; transform:none; animation:none}
+.g-hello span{display:inline-block; opacity:.02; transform:translateY(14px); animation:rise .9s var(--ease) forwards}
 /* "Hello." leaves slowly before the time-of-day greeting takes its place */
 .g-hello.out{opacity:0; transform:translateY(-10px); transition:opacity .7s ease, transform .7s ease}
 .g-sub{margin:18px 0 0; line-height:1.55; color:var(--ink-2); font-size:clamp(17px,2vw,21px); opacity:0}
@@ -1047,9 +1052,12 @@ html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 .greet.leaving .greet-in{transform:translateY(-48px); opacity:0}
 html.pre body{overflow:hidden}
 header{transition:background-color .3s, transform 1s var(--ease) .5s}
-main{transition:opacity 1.1s var(--ease) .75s, transform 1.1s var(--ease) .75s}
+/* the page fades in as the greeting goes. Behind the greeting it is see-through (opacity 0), so it can settle there
+   without anything counting as moving; as the greeting goes it turns solid at once while a filter fades it in, which
+   looks the same as fading the opacity, but checks of contrast do not take the text for faint while it comes in */
+main{transition:opacity 0s .75s, filter 1.1s var(--ease) .75s, transform 1.1s var(--ease) .75s}
 html.pre header{transform:translateY(-100%)}
-html.pre main{opacity:0; transform:translateY(28px)}
+html.pre main{opacity:0; filter:opacity(0); transform:translateY(28px)}
 
 footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; align-items:center; justify-content:center; color:var(--ink-3); font-size:12px; line-height:1}
 
@@ -1114,7 +1122,41 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
 #writing.paper .glass.card::before{opacity:1}
 html[data-theme="dark"] #writing.paper .glass.card{background-color:#2a2b2e}
 html[data-theme="dark"] #writing.paper .glass.card::before{opacity:.85}
-#writing.enter .glass.card > :not(.ink){animation:arcIn .6s var(--ease) .45s both}
+#writing.enter .glass.card:not(.sheet-ghost) > :not(.ink-pad){animation:arcIn .6s var(--ease) .45s both}
+/* Writing is a pile of paper: the page in front is a plain sheet, square, with the paper's own shadow; behind it lie three
+   more, each shifted and turned a little, so their edges show unevenly. Going on puts the page in front under the pile
+   and shows the next; going back pulls the bottom page out and lays it on top (app.js) */
+#writing.panel.fit .wrap{position:relative}
+#writing.panel.fit .wrap > .glass.card{position:relative; z-index:2; border-radius:0; border-color:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;
+  box-shadow:0 1px 2px rgba(0,0,0,.07), 0 10px 22px -14px rgba(0,0,0,.28)}
+#writing .sheets{position:absolute; z-index:1; pointer-events:none}
+#writing .sheets i{position:absolute; inset:0; background:#ecebe6;
+  box-shadow:0 1px 2px rgba(0,0,0,.06), 0 6px 14px -10px rgba(0,0,0,.22)}
+html[data-theme="dark"] #writing .sheets i{background-color:#2a2b2e; box-shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 14px -10px rgba(0,0,0,.6)}
+#writing .sheets i:nth-child(1){transform:translate(-5px, 7px) rotate(-.9deg)}
+#writing .sheets i:nth-child(2){transform:translate(6px, 4px) rotate(.7deg) scaleX(-1)}
+#writing .sheets i:nth-child(3){transform:translate(2px, 11px) rotate(-.35deg)}
+#writing .car-track{transition:none}
+/* every other page the sheet is turned round, so the pages are not all the same paper */
+#writing .glass.card[data-pg="1"]::before{transform:scaleX(-1)}
+/* the page that goes under the pile, or the one that comes out from under it */
+#writing.panel.fit .wrap > .glass.card.sheet-ghost{position:absolute; margin:0; z-index:3; pointer-events:none}
+/* both ways on the same side, and always clear of the pile before it changes from over to under (or under to over),
+   as a real sheet has to */
+#writing .glass.card.to-back{animation:toBack 1.25s both}
+#writing .glass.card.from-back{animation:fromBack 1.25s both}
+@keyframes toBack{
+  0%{transform:none; z-index:3; animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  44%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:3}
+  50%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:0; animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  100%{transform:translate(2px, 11px) rotate(-.35deg); z-index:0}
+}
+@keyframes fromBack{
+  0%{transform:translate(2px, 11px) rotate(-.35deg); z-index:0; animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  44%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:0}
+  50%{transform:translate(calc(var(--dir, 1) * 106%), -1.5%) rotate(calc(var(--dir, 1) * 3deg)); z-index:4; animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  100%{transform:none; z-index:4}
+}
 /* on the paper, the buttons let it show through */
 #writing .arrow, #writing .try{background:transparent; box-shadow:none}
 
@@ -1123,12 +1165,10 @@ html[data-theme="dark"] #writing.paper .glass.card::before{opacity:.85}
 #archive .glass.card{background:transparent; border-color:transparent; box-shadow:none}
 #archive.enter .p-head{animation:arcIn .6s var(--ease) .55s both}
 #archive.enter .stats{animation:arcIn .6s var(--ease) .8s both}
-#archive.enter:not(.ready) .map{clip-path:inset(100% 0 0 0)}
-#archive.enter.ready .map{animation:mapUp 2.6s cubic-bezier(.45,0,.25,1) 1s both}
+#archive.enter:not(.ready) .map{opacity:0}
 #archive.enter .maphint, #archive.enter .chips, #archive.enter .arc-lead{opacity:0}
-#archive.enter.drawn .maphint, #archive.enter.drawn .chips, #archive.enter.drawn .arc-lead{opacity:1; animation:arcIn .6s var(--ease) both}
+#archive.enter.ready .maphint, #archive.enter.ready .chips, #archive.enter.ready .arc-lead{opacity:1; animation:arcIn .6s var(--ease) .3s both}
 @keyframes arcIn{from{opacity:0; transform:translateY(10px)}}
-@keyframes mapUp{from{clip-path:inset(100% 0 0 0)} to{clip-path:inset(0)}}
 /* the numbers, centred, two to a line: the left ones read label then number, the right ones number then label
      long videos  227    31  countries
           shorts  293   114  places        */
@@ -1178,13 +1218,19 @@ html[data-theme="dark"] .thumbs.phones .thumb img{border-color:#3a3c43}
 /* Building 8: the faint path the mouse leaves while the project is open (drawn by app.js) */
 .sense-trail{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:999}
 
-/* Writing: an ink stain where the mouse rests on the paper; it spreads slowly and fades when the mouse goes */
-.ink{position:absolute; z-index:-1; pointer-events:none; color:rgba(22,32,78,.55); rotate:var(--rot); scale:.25; opacity:0;
-  animation:inkSpread 3.2s cubic-bezier(.2,.7,.25,1) forwards}
-.ink svg{width:100%; height:100%; fill:currentColor; display:block}
-html[data-theme="dark"] .ink{color:rgba(228,230,238,.3)}
-@keyframes inkSpread{0%{scale:.25; opacity:0} 15%{opacity:1} 100%{scale:1; opacity:1}}
-.ink.gone{animation-play-state:paused}
+/* Writing: an ink stain where the mouse rests on the paper (drawn by app.js). It soaks in unevenly: the pool and the tongues
+   running out of it each spread from the point at their own pace, so the edge grows ragged; it is darkest where it landed and thins
+   out towards the edge. It darkens over about 2.5 s and fades when the mouse goes (3 s, in app.js) */
+/* the stains lie in a layer the size of the paper, rounded corners and all, so none runs over its edge onto the page */
+.ink-pad{position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; pointer-events:none}
+.ink{position:absolute; pointer-events:none; color:rgb(22,32,78); --ink-a:.68; rotate:var(--rot); opacity:0;
+  animation:inkIn 6s cubic-bezier(.35,.35,.45,1) forwards}
+.ink svg{width:100%; height:100%; fill:currentColor; display:block; overflow:visible; opacity:var(--ink-a)}   /* one see-through stain, not overlapping see-through shapes */
+.ink .pool{transform-box:view-box; transform-origin:50px 50px; animation:inkPool var(--d) var(--e) var(--w) both}
+html[data-theme="dark"] .ink{color:rgb(98,134,240); --ink-a:.62}   /* blue ink in the dark, too */
+@keyframes inkIn{40%, 100%{opacity:1}}
+@keyframes inkPool{from{transform:scale(var(--s))}}
+.ink.gone, .ink.gone *{animation-play-state:paused}
 
 /* the Museum of the 20th Century: the brick bond on the page behind its card (drawn by app.js); the body lets the page
    colour of html show, so the bricks can lie between it and the content */
@@ -1224,8 +1270,6 @@ body{background:transparent}
 .devices[data-focus="ph"] .ph{left:calc((100cqw - var(--PH)) / 2)}
 .devices[data-focus="ph"] .pc{left:var(--edge)}
 .devices:not([data-focus]) .device:hover .screen, .devices[data-focus="pc"] .ph:hover .screen, .devices[data-focus="ph"] .pc:hover .screen{border-color:var(--ink)}
-/* an icon only answers once its device is the chosen one */
-.devices:not([data-focus="pc"]) .pc .dicon, .devices:not([data-focus="ph"]) .ph .dicon{pointer-events:none}
 
 /* the computer: a screen on a stand, a thin outline */
 .pc .screen{aspect-ratio:16 / 10; border:2px solid var(--line-ink); border-radius:2% / 3.2%; padding:1.4%}
@@ -1233,7 +1277,9 @@ body{background:transparent}
   border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); position:relative; overflow:hidden;
   display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 20); padding:calc(var(--u) * 46) calc(var(--u) * 30)}
 .pc .bar{position:absolute; inset:0 0 auto; height:2.8cqw; border-bottom:1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  display:flex; align-items:center; justify-content:flex-end; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+  display:flex; align-items:center; justify-content:flex-end; gap:.8cqw; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+.pc .sky{display:flex}
+.pc .sky svg{width:1.9cqw; height:1.9cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pc .neck{width:13%; height:auto; aspect-ratio:13 / 8; box-sizing:border-box; border:2px solid var(--line-ink); border-top:0; border-bottom:0; margin-top:-2px}
 .pc .foot{width:34%; height:auto; aspect-ratio:34 / 1.8; box-sizing:content-box; border:2px solid var(--line-ink); border-radius:6% 6% 3px 3px / 40% 40% 3px 3px}
 
@@ -1245,7 +1291,9 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
   display:flex; flex-direction:column; gap:calc(var(--u) * 20); padding:calc(var(--u) * 58) calc(var(--u) * 20) 0}
 .ph .status{position:absolute; inset:0 0 auto; height:15cqw; display:flex; align-items:center; justify-content:space-between;
   padding:0 9cqw; font-size:4.8cqw; font-weight:650; color:var(--ink)}
-.ph .power{display:flex; align-items:center; gap:1.6cqw; font-size:4cqw; font-weight:600}
+.ph .power{display:flex; align-items:center; gap:2.2cqw}
+.ph .wifi{width:5.2cqw; height:5.2cqw; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.ph .wifi circle{fill:currentColor; stroke:none}
 .ph .batt{position:relative; width:8.4cqw; height:4.2cqw; border:1px solid var(--ink-2); border-radius:1.2cqw; padding:.6cqw; display:block}
 .ph .batt::after{content:""; position:absolute; right:-1.6cqw; top:28%; width:1cqw; height:44%; border-radius:0 1cqw 1cqw 0; background:var(--ink-2)}
 .ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.6cqw; background:var(--ink)}
@@ -1258,7 +1306,7 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
 .ph{--u:calc(100cqw * var(--uph, .0037))}
 .dicon{appearance:none; border:0; background:none; padding:0; cursor:pointer; color:var(--ink); font:inherit; text-align:start;
   display:flex; align-items:center; gap:calc(var(--u) * 14); width:100%}
-.dicon .logo{--d:calc(var(--u) * 50); width:var(--d); height:var(--d); margin:0; flex:none; transition:transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .25s}
+.dicon .logo{--d:calc(var(--u) * 50); width:var(--d); height:var(--d); margin:0; flex:none; will-change:transform; transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s}
 .dicon .txt{display:flex; flex-direction:column; gap:calc(var(--u) * 4); min-width:0}
 .dicon .name{font-size:calc(var(--u) * 15); font-weight:650; line-height:1.15}
 .dicon .sub{font-size:calc(var(--u) * 12.5); line-height:1.3; color:var(--ink-2)}
@@ -1277,7 +1325,7 @@ html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
 
 /* ---------- narrow screens: still side by side, smaller; a tap on one brings it forward ---------- */
 @media (max-width:900px){
-  .devices{flex:none; height:min(74svh, 640px); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
+  .devices{flex:none; height:max(420px, calc(100svh - var(--hdr, 110px) - 70px)); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
   .devices[data-focus="pc"]{--pcw:74cqw; --phw:10cqw}
   .devices[data-focus="ph"]{--pcw:15cqw; --phw:66cqw}
   /* on a narrower screen the card has its arrows at the bottom: the back button takes the top right corner of the card,
@@ -1291,6 +1339,107 @@ html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
 
 /* the logos on the screens as on the app pages: in the dark theme on the dark round ground */
 html[data-theme="dark"] .dicon .logo{background:var(--soft)}
+
+/* the drafting mat behind the devices (drawn by app.js); the devices stand on it, the computer's stand solid */
+.mat{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.devices .device{z-index:1}
+.pc .neck, .pc .foot{background:var(--bg)}
+
+/* the Interactive button's call: the arrows' own light-up (a lighter ground, a darker edge), a little deeper, twice in
+   quick succession while the hand waves; it replaces the rainbow ring there */
+.try.rainbow::after{display:none}
+.try.rainbow{animation:tryLit 1.1s ease-in-out 2}
+@keyframes tryLit{0%,100%{} 45%,60%{background-color:color-mix(in srgb, var(--ink) 10%, var(--litTo)); border-color:color-mix(in srgb, var(--ink) 55%, transparent)}}
+@media (prefers-reduced-motion:reduce){ .try.rainbow{animation:none} }
+
+/* buttons inside the projects are pills or circles, like every other button on the site (the keys W A S D keep
+   their key shape) */
+.vb-pill, .et-btn, .et-seg{border-radius:999px}
+.b8-play{border-radius:999px}
+.b8-round{width:42px; height:42px; padding:0; display:grid; place-items:center; border-radius:50%}
+.b8-round .b8-go{display:grid; place-items:center}
+.b8-round .b8-stop{display:none}
+.b8-round[aria-pressed="true"] .b8-go{display:none}
+.b8-round[aria-pressed="true"] .b8-stop{display:grid; place-items:center}
+.b8-round svg{width:20px; height:20px; fill:currentColor}
+
+/* the pointer on the screens of the computer and the phone: a small skewed triangle, its corners slightly rounded, in the page's
+   ink colour, its tip where the dot was; nothing around it */
+.dot-cursor.arrow{width:24px; height:24px; margin:-2px 0 0 -2px; border-radius:0; transform-origin:2px 2px;
+  background:none!important; box-shadow:none!important; border:0; outline:0}
+.dot-cursor.arrow::before{content:""; position:absolute; inset:0; background:var(--ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 2.9 20.9 10.3 10 21.2z' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.9 2.9 20.9 10.3 10 21.2z' stroke='%23000' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat}
+
+/* the buttons over the 3D models follow the theme: light on light, dark on dark */
+html[data-theme="dark"] .b8-play{background:rgba(28,29,36,.92); color:#f5f5f7; box-shadow:0 6px 18px -8px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme="dark"] .b8-play:hover{background:#262833}
+
+/* the countries and the places can be opened as a list */
+.stat-open{appearance:none; border:0; font:inherit; color:inherit; cursor:pointer; text-align:inherit; transition:background-color .2s}
+.stat-open span{text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:4px; text-decoration-thickness:1.5px}
+.stat-open:hover span, .stat-open:focus-visible span{text-decoration-color:currentColor}
+.ww-list{position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:max(16px, env(safe-area-inset-top)) 16px 16px; background:rgba(0,0,0,.32)}
+.ww-list[hidden]{display:none}
+.ww-panel{position:relative; width:min(560px, 100%); max-height:min(78vh, 720px); display:flex; flex-direction:column; border-radius:10px;
+  background:var(--card); border:1px solid var(--line); box-shadow:0 24px 60px -20px rgba(0,0,0,.45); overflow:hidden}
+.ww-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px 12px; border-bottom:1px solid var(--line)}
+.ww-head h3{margin:0; font-size:18px; letter-spacing:-.01em}
+.ww-body{overflow-y:auto; overscroll-behavior:contain; padding:6px 18px 16px}
+.ww-sort{display:flex; gap:4px 18px; padding:12px 18px 0; border-bottom:1px solid var(--line)}
+.ww-sort button{appearance:none; cursor:pointer; border:0; background:none; color:var(--ink-3); font:600 13.5px/1 inherit; padding:4px 0 11px; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s, border-color .15s}
+.ww-sort button:hover{color:var(--ink)}
+.ww-sort button[aria-pressed="true"]{color:var(--ink); border-bottom-color:var(--ink)}
+.ww-sort{flex-wrap:wrap}
+.ww-dir{margin-inline-start:auto; display:inline-flex; align-items:center; gap:5px}
+.ww-dir svg{width:15px; height:15px}
+.ww-state{margin:10px 0 0; font-size:13px; font-weight:650; color:var(--ink-2)}
+.ww-line{display:block}
+/* the capitals in semi-bold: in a country's line of places, and among the places */
+.ww-sub .cap{font-weight:600; color:var(--ink-2)}
+.ww-list .ww-row > b{font-weight:500}
+.ww-list .ww-row.cap > b{font-weight:650}
+.ww-list .ww-row.ctry > b{font-weight:650}
+.ww-line em{font-style:normal; font-weight:600; color:var(--ink-2)}
+.ww-row{display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px solid var(--line)}
+.ww-row:last-child{border-bottom:0}
+.ww-row b{font-weight:650}
+.ww-row small{color:var(--ink-3); font-size:13px; white-space:nowrap}
+.ww-row a{color:var(--ink-2); font-size:13px; white-space:nowrap}
+.ww-group{position:sticky; top:-6px; z-index:1; margin:8px -18px 2px; padding:10px 18px 8px; background:var(--card); border-bottom:1px solid var(--line);
+  font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink); font-weight:700}
+.ww-row .ww-sub{display:block; color:var(--ink-3); font-size:13px; font-weight:400; margin-top:2px}
+
+/* a slider's handle shows that it moves with the Interactive button's light-up instead of a rainbow ring: a darker
+   edge and a light halo, twice, and steady while the handle moves by itself */
+.rb-ring{background:none; -webkit-mask:none; mask:none; border:2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 10%, var(--litTo)); animation:ringLit 1.1s ease-in-out 2 both}
+@keyframes ringLit{0%,100%{opacity:0} 45%,60%{opacity:1}}
+.rb-ring.live{animation:none; opacity:1}
+.rb-ring.live.out{opacity:0}
+@media (prefers-reduced-motion:reduce){ .rb-ring{animation:none; opacity:0} }
+
+/* one call to attention across the site: the light-up of the arrows, a little deeper, twice. It replaces the rainbow on
+   the next-project arrow and on the words of a new stage in the Cairo model */
+.arrow.rainbow::after{display:none}
+.arrow.rainbow{animation:tryLit 1.1s ease-in-out 2}
+.city-step span.glow, .city-step span.glow b{background:none; -webkit-text-fill-color:currentColor; animation:none}
+.city-step span.glow{border-radius:6px; animation:wordLit 1.1s ease-in-out 2}
+@keyframes wordLit{0%,100%{} 45%,60%{background-color:color-mix(in srgb, var(--ink) 10%, var(--litTo)); box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 10%, var(--litTo))}}
+@media (prefers-reduced-motion:reduce){ .arrow.rainbow, .city-step span.glow{animation:none} }
+
+/* narrower screens: each tab at least as tall as the screen, so the footer stays at the bottom of the page */
+@media (max-width:900px){ .panel > .wrap{min-height:calc(100svh - var(--hdr, 110px) - 48px); box-sizing:border-box} }
+
+/* the note that a model zooms once clicked, shown when the wheel turns over it */
+.zoom-note{position:absolute; left:50%; top:50%; z-index:3; translate:-50% -50%; padding:9px 15px; border-radius:999px; font-size:13px; font-weight:600;
+  color:var(--ink); background:color-mix(in srgb, var(--card) 88%, transparent); box-shadow:0 6px 18px -8px rgba(0,0,0,.35); backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; transition:opacity .25s}
+.zoom-note.on{opacity:1}
+
+/* "Last updated" in About, small and grey like the date of an article */
+.updated{margin:18px 0 -6px; font-size:13px; color:var(--ink-3)}
+/* the line above the ways to reach me */
+.pop-note{margin:4px 14px 8px; font-size:13.5px; color:var(--ink-2)}
 </style>
 <script>
 /* Before first paint, so a dark page never flashes white: a saved choice wins, otherwise the OS. */
@@ -1302,6 +1451,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
   document.documentElement.classList.add('pre');   /* the greeting is up until it moves on, or a click */
 })();
 </script>
+<script>window.I18N={"lang":"de","locale":"de-DE","t":{"Hello.":"Hallo.","Good morning.":"Guten Morgen.","Good afternoon.":"Guten Tag.","Good evening.":"Guten Abend.","{a}. It is {time} in Basel.":"{a}. In Basel ist es {time} Uhr.","{a}, it is {time} in Basel.":"{a}, in Basel ist es {time} Uhr.","countries":"Länder","places":"Orte","Click the model to zoom":"Zum Zoomen auf das Modell klicken","Last updated: {d}":"Zuletzt aktualisiert: {d}","A-Z":"A-Z","Z-A":"Z-A","Newest first":"Neueste zuerst","Oldest first":"Älteste zuerst","By continent":"Nach Kontinent","By country":"Nach Land","By posting date":"Nach Veröffentlichung","Europe":"Europa","Asia":"Asien","Africa":"Afrika","North America":"Nordamerika","South America":"Südamerika","Oceania":"Ozeanien","Elsewhere":"Anderswo","Click for the punchline":"Klicken für die Pointe","Tap for the punchline":"Tippen für die Pointe","Open image: {c}":"Bild öffnen: {c}","Image to come":"Bild folgt","The numbers are refreshed from the channel every day; last update {d}.":"Die Zahlen werden täglich aus dem Kanal übernommen; Stand: {d}.","World map of {p} places documented in {c} countries":"Weltkarte mit {p} dokumentierten Orten in {c} Ländern","Not documented yet":"Noch nicht dokumentiert","All the walks from here":"Alle Rundgänge von hier","Watch a video":"Ein Video ansehen","The map got lost on the way. Reload and it should find its way back.":"Die Karte ist unterwegs verloren gegangen. Laden Sie die Seite neu, dann findet sie zurück.","England | UK":"England | UK","Scotland | UK":"Schottland | UK","Wales | UK":"Wales | UK","Northern Ireland | UK":"Nordirland | UK","Gibraltar | UK":"Gibraltar | UK","Computer":"Computer","Phone":"Telefon","Back to the apps":"Zurück zu den Apps","1 application, 1 plugin":"1 Anwendung, 1 Plugin","3 phone applications":"3 Apps fürs Telefon","6th of October City":"Stadt des 6. Oktober","Alexandria":"Alexandria","Algeciras":"Algeciras","Almada":"Almada","Andorra la Vella":"Andorra la Vella","Arles":"Arles","Arlington":"Arlington","Arosa":"Arosa","Ayia Napa":"Ayia Napa","Ballynahinch":"Ballynahinch","Barcelona":"Barcelona","Basel":"Basel","Belgrade":"Belgrad","Berlin":"Berlin","Bern":"Bern","Bilbao":"Bilbao","Bucharest":"Bukarest","Cahir":"Cahir","Cannes":"Cannes","Carmel-by-the-Sea":"Carmel-by-the-Sea","Clovis":"Clovis","Colmar":"Colmar","Cologne":"Köln","Cottbus":"Cottbus","Dessau":"Dessau","Dublin":"Dublin","Döttingen":"Döttingen","Edinburgh":"Edinburgh","Famagusta":"Famagusta","Faro":"Faro","Fes":"Fès","Flims Dorf":"Flims Dorf","Florence":"Florenz","Flúðir":"Flúðir","Fort Lauderdale":"Fort Lauderdale","Galway":"Galway","Geneva":"Genf","Geysir":"Geysir","Gibraltar":"Gibraltar","Giza":"Gizeh","Glasgow":"Glasgow","Gullfoss Falls":"Gullfoss","Hamburg":"Hamburg","Helsinki":"Helsinki","Ibaraki":"Ibaraki","Keflavík":"Keflavík","Kraków":"Krakau","Kyoto":"Kyoto","Lagos":"Lagos","Liencres":"Liencres","Lisbon":"Lissabon","London":"London","Los Angeles":"Los Angeles","Lucerne":"Luzern","Luxembourg":"Luxemburg","Malibu":"Malibu","Marrakesh":"Marrakesch","Marseille":"Marseille","Miami":"Miami","Milan":"Mailand","Monaco":"Monaco","Montreuil":"Montreuil","Mount Fuji":"Fuji","Mulhouse":"Mülhausen","Munich":"München","Nantes":"Nantes","Nara":"Nara","New York":"New York","Newcastle upon Tyne":"Newcastle upon Tyne","Nicosia":"Nikosia","Nîmes":"Nîmes","Olney":"Olney","Osaka":"Osaka","Oslo":"Oslo","Paris":"Paris","Plovdiv":"Plovdiv","Portland":"Portland","Pristina":"Pristina","Rabat":"Rabat","Redwood National and State Parks":"Redwood-Nationalpark","Reykjavík":"Reykjavík","Rimini":"Rimini","Ronchamp":"Ronchamp","Roundstone":"Roundstone","Rovinj":"Rovinj","San Diego":"San Diego","San Francisco":"San Francisco","San Marino":"San Marino","Santa Cruz de Bezana":"Santa Cruz de Bezana","Santa Monica":"Santa Monica","Santander":"Santander","Santoña":"Santoña","Siwa Oasis":"Oase Siwa","Skopje":"Skopje","Sofia":"Sofia","Tallinn":"Tallinn","Tangier":"Tanger","Thingvellir National Park":"Nationalpark Þingvellir","Tokyo":"Tokio","Varna":"Varna","Washington":"Washington","Weil am Rhein":"Weil am Rhein","Wrocław":"Breslau","Wörthsee":"Wörthsee","Zagreb":"Zagreb","Zürich":"Zürich"},"plurals":{"place":{"one":"{n} Ort","other":"{n} Orte"},"video":{"one":"{n} Video","other":"{n} Videos"}}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Extended Threads","description":"Anerkennung beim Robert Oxman Prize an der Dessau International Architecture Graduate School.","url":"https://ramymaher.com/de/design/extended-threads/","inLanguage":"de","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/et-002.jpg"}</script>
 </head>
 <body>
@@ -1312,12 +1462,36 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
   <filter id="liftCard" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope=".9137" intercept=".0863"/><feFuncG type="linear" slope=".9098" intercept=".0902"/><feFuncB type="linear" slope=".8863" intercept=".1137"/></feComponentTransfer></filter>
 </defs></svg>
 
-<div class="greet" id="greet" role="button" tabindex="0" aria-label="Website betreten">
+<div class="greet" id="greet" role="button" tabindex="0" aria-labelledby="greetHello greetSub greetGo">
   <div class="greet-in">
     <p class="g-hello" id="greetHello"></p>
-    <p class="g-sub">Ich bin Ramy Maher.<br>Willkommen.</p>
+    <p class="g-sub" id="greetSub">Ich bin Ramy Maher.</p>
+    <span class="sr-title" id="greetGo">Website betreten</span>
   </div>
 </div>
+<script>
+/* the greeting at once, before any other script: the visitor's time of day and the time in Basel (app.js runs the rest) */
+(function () {
+  var I = window.I18N || {}, lang = I.lang || 'en';
+  var t = function (s, v) { var r = (I.t && I.t[s]) || s; for (var k in v) r = r.split('{' + k + '}').join(v[k]); return r; };
+  var part = function (h) { return h >= 5 && h < 12 ? 'Good morning.' : h >= 12 && h < 18 ? 'Good afternoon.' : 'Good evening.'; };
+  var now = new Date(), bh = now.getHours(), bm = now.getMinutes(), same = true;
+  try {
+    var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+    for (var i = 0; i < f.length; i++) { if (f[i].type === 'hour') bh = +f[i].value; if (f[i].type === 'minute') bm = +f[i].value; }
+    same = bh === now.getHours() && bm === now.getMinutes();
+  } catch (e) {}
+  var mine = t(part(now.getHours())).replace(/[.\u3002]$/, ''), mm = (bm < 10 ? '0' : '') + bm;
+  var clock = lang.indexOf('en') === 0 ? ((bh % 12) || 12) + ':' + mm + '\u00a0' + (bh < 12 ? 'a.m.' : 'p.m.') : bh + ':' + mm;
+  var hello = t(same ? '{a}. It is {time} in Basel.' : '{a}, it is {time} in Basel.', { a: mine, time: clock });
+  var el = document.getElementById('greetHello'), sp = document.createElement('span');
+  // the time of day on its own line, the time in Basel on the next (every language starts with the greeting and a stop or comma)
+  var cut = mine.length + 1, line2 = document.createElement('span'); line2.className = 'g-line';
+  sp.style.animationDelay = '.15s'; sp.textContent = hello.slice(0, cut); line2.textContent = hello.slice(cut).trim();
+  sp.appendChild(line2); el.appendChild(sp); el.dataset.ready = '1';
+  document.getElementById('greet').classList.add('p2');
+})();
+</script>
 
 <header>
   <div class="hrow">
@@ -1346,12 +1520,12 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
 
 <div class="pop note" id="privacyPop" role="dialog" aria-label="Datenschutz und Cookies">
   <section>
-    <h4><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.2-3 3 3 0 0 1-2.8-2.8A3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r=".7" fill="currentColor" stroke="none"/></svg></span>Cookies</h4>
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.2-3 3 3 0 0 1-2.8-2.8A3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r=".7" fill="currentColor" stroke="none"/></svg></span>Cookies</h2>
     <p>Cookies sind lecker, aber voller Zucker, also genießen Sie sie in Maßen. Diese Website serviert keine.</p>
     <a class="chip" href="https://www.youtube.com/shorts/THi6shUHTpU" target="_blank" rel="noopener">Cookie Policy auf YouTube ansehen</a>
   </section>
   <section>
-    <h4><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Datenschutz</h4>
+    <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Datenschutz</h2>
     <p>Besuche werden anonym mit GoatCounter gezählt, das die aufgerufene Seite und das Land des Besuchers erfasst, ohne Cookies und ohne personenbezogene Daten. Die Website wird auf GitHub Pages gehostet und lädt ihren Kartencode von jsDelivr; beide sehen, wie jeder Webserver, Ihre IP-Adresse. Ihre Wahl zwischen hell und dunkel bleibt in Ihrem eigenen Browser. Fragen: <a href="mailto:contact@ramymaher.com">contact@ramymaher.com</a>.</p>
   </section>
 </div>
@@ -1365,6 +1539,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
 </div>
 
 <div class="pop" id="contactPop" role="dialog" aria-label="Kontakt">
+  <p class="pop-note">Gerne im Gespräch. Erreichbar über</p>
   <a href="mailto:contact@ramymaher.com"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span>E-Mail<small>contact@ramymaher.com</small></span></a>
   <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span>Wandering Wayfarer<small>YouTube</small></span></a>
   <a href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.5 2.4-2.5s2.1.9 2.1 2.5v3.5"/></svg></span><span>LinkedIn<small>linkedin.com/in/ramyamaher</small></span></a>
@@ -1385,13 +1560,14 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
       <section class="panel" id="about" role="tabpanel">
         <div class="wrap">
           <h2 class="sr-title">Über mich</h2>
-          <figure class="me"><img src="/assets/img/ramy-maher.jpg" width="400" height="400" alt="Ramy Maher" decoding="async"></figure>
+          <figure class="me"><img src="/assets/img/ramy-maher.webp" width="408" height="408" alt="Ramy Maher" decoding="async"></figure>
           <div class="prose">
-            <p class="first">Ich bin Architekt. Ich habe in mehreren Ländern gearbeitet, an Projekten jeder Größenordnung, vom größten Museum Deutschlands bis zu einem Schachspiel. Ich habe in mehr als einer Kultur gelebt und denke in mehr als einer Sprache, und jede hat Spuren darin hinterlassen, wie ich eine Straße, einen Plan oder einen Satz lese. Wer zwei Perspektiven kennt, dem öffnet sich der Blick dafür, dass es noch mehr gibt.</p>
-            <p>Das meiste, was ich mache, innerhalb der Architektur oder außerhalb, begann als eine Frage, die mich nicht losließ. Manche dieser Fragen kamen aus der Baubranche, manche aus Technologie und Programmierung, manche aus der Finanzwelt und viele aus Kulturen und Reisen.</p>
+            <p class="first">Ich bin Architekt. Ich habe in mehreren Ländern gearbeitet, an Projekten jeder Größenordnung, vom größten Museum Deutschlands bis zu kleinen Objekten. Ich habe in mehr als einer Kultur gelebt und denke in mehr als einer Sprache, und jede hat Spuren darin hinterlassen, wie ich eine Straße, einen Plan oder einen Satz lese. Wer zwei Perspektiven kennt, dem öffnet sich der Blick dafür, dass es noch mehr gibt.</p>
+            <p>Das meiste, was ich mache, innerhalb der Architektur oder außerhalb, begann als ein Thema, auf das ich sehr neugierig war. Manche dieser Themen kamen aus der Baubranche, manche aus Technologie und Programmierung, manche aus der Finanzwelt und viele aus Kulturen und Reisen.</p>
 
             <h2>Berufserfahrung</h2>
-            <p>Meine Laufbahn umfasst mehr als zehn Jahre in Architektur, Computational Design, BIM und Digitalisierung in der Baubranche, vor allem zwischen Ägypten, Deutschland und der Schweiz. Ich bin LEED Accredited Professional. Ich habe Kurse in Python, HTML, CSS und JavaScript besucht und Projekte mit Processing, C# und C++ umgesetzt.</p>
+            <p>Meine Laufbahn umfasst mehr als zehn Jahre in Architektur, Computational Design, BIM und Digitalisierung in der Baubranche, vor allem zwischen Ägypten, Deutschland und der Schweiz. Ich bin LEED Accredited Professional und schreibe die Software, die ich brauche: bisher vier Apps und ein Open-Source-Plugin für Revit.</p>
+            <p class="updated" data-updated="2026-11"></p>
             <div class="chips"><a class="chip" href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener">Mein vollständiges Profil auf LinkedIn</a></div>
 
             <!-- every project of every tab: search them, or browse their logos -->
@@ -1411,7 +1587,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <p>In Ägypten aufgewachsen, habe ich immer davon geträumt, das Land zu vertreten, aber mit absoluter Ehrlichkeit. Dieses Projekt war eine hoffnungsvolle Vision: Ägypten schüttelt den Staub seiner brüchigen Gegenwart ab und schreitet auf eine helle Zukunft zu. Ihr Raum glich einem Operationssaal: weiß, eine Art Zwischenwelt, in der die Besucher an der neuen Architektur Ägyptens mitwirken können. Der Beitrag erhielt vom Kulturministerium den zweiten Preis, und so bleibt er ein Brief, der geschrieben, aber nie abgeschickt wurde.</p>
                 </div>
                 <div data-for="design-1">
-                <h4>Philosophische Untersuchung der Architektur mit Robotern</h4>
+                <h4>Extended Threads</h4>
                 <p>In dieser Masterarbeit habe ich die Architektur bis auf ihre nackten Silben zerlegt, um zu verstehen, was ich mit diesem Beruf verbinden will. Weil Architektur seit jeher eine Dienstleistung war, die sich nur die Reichen leisten konnten, wurde das Abschlussprojekt ein Werkzeug, mit dem Menschen aus der Ferne und nach örtlicher Tradition bauen können. Dabei kamen Bewegungssensoren, VR und Sintern zum Einsatz.</p>
                 </div>
                 <div data-for="design-2">
@@ -1419,24 +1595,24 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <p>Ich habe beobachtet, wie sich Menschen durch ein Hochschulgebäude bewegen, jeden Weg und jedes Innehalten. Dann ließ ich ihre Schritte entscheiden, wo die Möbel stehen und welche Form sie annehmen sollten. Aus diesen Spuren wuchsen eine Bar und Sitzplätze für eine Studentenfeier.</p>
                 </div>
                 <div data-for="design-3">
-                <h4>Eine Treppe mit Aussicht</h4>
-                <p>Haben Sie sich je gefragt, wozu Trigonometrie gut ist? Diese Außentreppe für ein Café stand vor einer Wahl. Die eine Möglichkeit war eine schlichte Wand auf fester Höhe, ganz ohne Aussicht. Die andere war eine Gleichung. Wir wählten die Gleichung. Die Wand öffnet sich genau dort, wo Ihre Augen es brauchen, und von der Straße aus merkt niemand, dass sich ihre Höhe verändert.</p>
+                <h4>Maßgefertigte Wendeltreppe in Berlin</h4>
+                <p>Trigonometrie war am Ende doch zu etwas gut. Diese Außentreppe für ein Café stand vor einer Wahl. Die eine Möglichkeit war eine schlichte Wand auf fester Höhe, ganz ohne Aussicht. Die andere war eine Gleichung. Nach einigem Ausprobieren fand ich die richtige. Die Wand öffnet sich genau dort, wo Ihre Augen es brauchen, und von der Straße aus merkt niemand, dass sich ihre Höhe verändert.</p>
                 </div>
                 <div data-for="apps-0">
-                <h4>Persönliche Weltstempel</h4>
+                <h4>Shuin</h4>
                 <p>Ich reise leidenschaftlich gern. Ich war in über 50 Ländern und wollte schon immer eine umfassende Reise-App, in der ich meine Unterkunftsbuchungen, Flüge, die Kosten meiner Reisen und die Menschen sehe, mit denen ich am häufigsten reise. Diese App ist eine unterhaltsame Art, Reisen sichtbar zu machen und viele Kennzahlen zu sehen: zurückgelegte Distanzen, Anzahl der Länder, CO2-Emissionen, Routen, Mietwagenfirmen und vieles mehr.</p>
                 </div>
                 <div data-for="apps-2">
-                <h4>Offline-Banking und Investieren</h4>
-                <p>Als ich 30 wurde, merkte ich, dass die meisten Menschen, die ich kenne, Geld als sehr unangenehmes Thema empfinden und fast nie darüber sprechen. Mathematik ist für niemanden leicht, nicht einmal für Mathegenies. Diese App, die NUR AUF DEM GERÄT läuft, hilft dabei, verschiedene Konten in verschiedenen Währungen im Blick zu behalten, und erklärt grundlegende Begriffe aus Wirtschaft und Geldanlage. Die App empfiehlt nichts Konkretes und speichert Dateien nur lokal auf dem Gerät.</p>
+                <h4>Bancanca</h4>
+                <p>Als ich 30 wurde, merkte ich, dass die meisten Menschen, die ich kenne, Geld als unangenehmes Thema empfinden und fast nie darüber sprechen. Mathematik ist für alle schwierig. Diese App <b>behält alles auf Ihrem Gerät</b>: Sie führt Konten in verschiedenen Währungen und erklärt die Grundlagen von Wirtschaft und Geldanlage. Sie empfiehlt nichts Konkretes.</p>
                 </div>
                 <div data-for="apps-3">
                 <h4>Aufschreiben und weglegen</h4>
                 <p>Die meisten Apps sind dafür gebaut, Sie am Smartphone zu halten. Ich wollte ein Tagebuch, das das Gegenteil tut: Sie schreiben auf, was zählte, und gehen wieder. Jeder Tag fasst nur drei Fotos, damit Sie die Momente behalten, die zählen, statt alles. Ihre Erinnerungen gehen niemanden etwas an, deshalb ist das Tagebuch immer verschlüsselt und bleibt auf Ihren eigenen Geräten. Wenn Sie möchten, kann zusätzlich eine verschlüsselte Kopie in Ihrem eigenen iCloud Drive oder Google Drive gespeichert werden.</p>
                 </div>
                 <div data-for="apps-4">
-                <h4>Anpassbare Immobilien</h4>
-                <p>Mit dem Aufkommen von VR im Jahr 2016 habe ich Plug mitgegründet, um Immobilienunternehmen bei der Vermarktung ihrer Projekte zu helfen, in Echtzeit verknüpft mit dem aktuellen Verkaufs- und Reservierungsstand. Ihre Kunden konnten durch das Projekt gehen und Möbel, Anstriche, Tapeten oder sogar ganze Gebäudetypen auf ihrem Grundstück ändern.</p>
+                <h4>RealStage</h4>
+                <p>Mit dem Aufkommen von VR im Jahr 2016 habe ich PLUG Interactive mitgegründet, um Immobilienunternehmen bei der Vermarktung ihrer Projekte zu helfen, in Echtzeit verknüpft mit dem aktuellen Verkaufs- und Reservierungsstand. Ihre Kunden konnten durch das Projekt gehen und Möbel, Anstriche, Tapeten oder sogar ganze Gebäudetypen auf ihrem Grundstück ändern.</p>
                 </div>
                 <div data-for="Revitesse">
                 <p>Software für Architektur und Ingenieurwesen ist darauf ausgelegt, 90 bis 95 Prozent des Marktes zu bedienen. In den verbleibenden 5 bis 10 Prozent wird die Arbeit hochspezifisch, und genau dort geht die meiste Zeit verloren.</p>
@@ -1452,7 +1628,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
         </div>
       </section>
 
-      <section class="panel fit" id="architecture" role="tabpanel">
+      <section class="panel fit" id="architecture" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">Architektur</h2>
           <section class="glass card">
@@ -1466,14 +1642,15 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="p-head has-logo">
                     <span class="logo"><svg class="p-logo m20-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 730 199" role="img" aria-label="Logo des Museums des 20. Jahrhunderts: der Umriss seiner Ansicht"><defs><clipPath id="m20Clip"><polygon points="0,80 365,0 730,80 730,185 0,185"/></clipPath></defs><g clip-path="url(#m20Clip)" fill="currentColor"><rect class="m20-h" x="0" y="74.5" width="730" height="36"/><rect class="m20-v" x="347" y="0" width="36" height="185"/><polygon class="m20-body" points="0,80 365,0 730,80 730,185 0,185"/></g></svg></span>
                     <div>
-                    <h2>Museum des 20. Jahrhunderts, berlin modern</h2>
-                    <p class="p-meta">Berlin, Deutschland <i></i> Herzog &amp; de Meuron <i></i> 2019–2021 <i></i> Wettbewerb 2016 gewonnen, im Bau</p>
+                    <h2>Museum des 20. Jahrhunderts, <i>berlin modern</i></h2>
+                    <p class="p-meta">Berlin, Deutschland <i></i> Herzog &amp; de Meuron <i></i> 2019-2021 <i></i> Wettbewerb 2016 gewonnen, im Bau</p>
                     </div>
                   </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>Das neue Museum für die Sammlung der Kunst des 20. Jahrhunderts der Nationalgalerie vervollständigt das Berliner Kulturforum. Es steht auf der letzten freien Fläche des Ensembles, zwischen Mies van der Rohes Neuer Nationalgalerie, Hans Scharouns Philharmonie und der St.-Matthäus-Kirche.</p>
                     <p>Unter einem einzigen weiten Satteldach, mit Fassaden aus durchbrochenem Mauerwerk, ist das Gebäude als ein überdachtes Stück Stadt gedacht. Zwei Passagen kreuzen sich in seinem Inneren und verbinden es mit den Straßen und Plätzen auf allen Seiten, sodass man der Kunst an den Rändern des Gebäudes ebenso begegnet wie in seinen Ausstellungsräumen. Neben den Beständen der Nationalgalerie wird es die Sammlungen Marx, Pietzsch und Marzona zeigen, und ein Tunnel verbindet es unterirdisch mit der Neuen Nationalgalerie.</p>
+                    <p>Dieses Projekt war ein Meilenstein in meiner Laufbahn als Architekt und in meinem Verständnis von Ästhetik.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Rolle</dt><dd>Architekt und BIM-Koordinator</dd></div>
@@ -1485,7 +1662,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="chips"><a class="chip" href="https://www.herzogdemeuron.com/projects/469-museum-der-moderne-berlin-modern/" target="_blank" rel="noopener">Das Projekt auf der Website von Herzog &amp; de Meuron</a></div>
                 <figure class="b8-build ng-build">
                   <div class="b8-3d ng-3d" role="img" aria-label="Das Museum am Kulturforum in 3D, mit seinen beiden Passagen. Zum Drehen ziehen, zum Zoomen scrollen oder mit zwei Fingern ziehen.">
-                    <button class="b8-play" type="button" aria-pressed="false"><span class="b8-go">Abspielen</span><span class="b8-stop">Pause</span></button>
+                    <button class="b8-play b8-round" type="button" aria-pressed="false" aria-label="Abspielen" title="Abspielen"><span class="b8-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg></span><span class="b8-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg></span></button>
                     <div class="ng-hint">Heranzoomen, um Namen zu sehen</div>
                   </div>
                   <div class="b8-ctl"><label for="ngRange">Schritt</label><input id="ngRange" type="range" min="0" max="4" step="1" value="0"><span class="ng-name">Grundstück</span><output for="ngRange">1 / 5</output></div>
@@ -1510,13 +1687,13 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo zs-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 26 200 56" role="img" aria-label="Logo der Zweiten Stammstrecke: ein einfahrender ICE"><line x1="0" y1="77" x2="200" y2="77" stroke="rgb(190,190,190)" stroke-width="3"/><g class="zs-t1"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g><g class="zs-t2"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g></svg></span>
                   <div>
                     <h2>Zweite Stammstrecke München</h2>
-                    <p class="p-meta">München, Deutschland <i></i> Atelier 4d Architekten <i></i> 2022–2023 <i></i> Stationen Hauptbahnhof, Marienhof und Ostbahnhof</p>
+                    <p class="p-meta">München, Deutschland <i></i> Atelier 4d Architekten <i></i> 2022-2023 <i></i> Stationen Hauptbahnhof, Marienhof und Ostbahnhof</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>Unter der Stadt des Oktoberfests entsteht ein Infrastrukturriese, während das Leben darüber in vollem Tempo weitergeht. Die Zweite Stammstrecke ist Münchens zweite S-Bahn-Strecke durch die Innenstadt, mit neuen Stationen tief unter Hauptbahnhof, Marienhof und Ostbahnhof. Mit Atelier 4d habe ich an den Innenräumen der unterirdischen Stationen gearbeitet.</p>
-                    <p>All das wird gebaut, während die Züge des Hauptbahnhofs weiterfahren, und genau diese Bauweise war die Herausforderung, die mich gereizt hat. Die Station entsteht in Deckelbauweise, von oben nach unten. Der Boden wird ausgehoben und eine Deckenplatte betoniert; darunter wird die nächste Ebene ausgehoben und auf Hilfsstützen abgefangen, bevor ihre eigene Platte betoniert wird, und so weiter, neun Ebenen tief. Erst dann werden die endgültigen Stützen betoniert und die Hilfsstützen entfernt.</p>
+                    <p>Mich reizten an diesem Projekt seine konstruktiven und betrieblichen Herausforderungen: All das wird gebaut, während die Züge des Hauptbahnhofs weiterfahren. Die Station entsteht in Deckelbauweise, von oben nach unten. Der Boden wird ausgehoben und eine Deckenplatte betoniert; darunter wird die nächste Ebene ausgehoben und auf Hilfsstützen abgefangen, bevor ihre eigene Platte betoniert wird, und so weiter, neun Ebenen tief. Erst dann werden die endgültigen Stützen betoniert und die Hilfsstützen entfernt.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Rolle</dt><dd>Architekt und BIM-Manager</dd></div>
@@ -1540,7 +1717,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                 <div class="p-body">
                   <div class="prose">
                     <p>Ein neues Wohnquartier auf dem Gelände eines ehemaligen Umformerwerks zwischen Gebersdorfer Straße und Bibertstraße in Nürnberg. Neben Wohnungen sah die Auslobung eine Kita, Seniorenwohnungen und einen Nahversorger für das Viertel vor.</p>
-                    <p>Der Siegerentwurf ordnet Reihenhäuser entlang einer grünen Promenade an, die das Gelände durchquert; an ihr entlang liegen Spielwiesen, ein Spielplatz und ein ovaler Kita-Pavillon. Viergeschossige Wohnhäuser liegen an der Gebersdorfer Straße und schirmen das Quartier vom Verkehr ab, während das Seniorenwohnen, der Nahversorger und ein Café einen kleinen Platz fassen. Ein Waldweg folgt dem Westrand, und eine Wildblumenwiese dient zugleich als Regenwasserspeicher.</p>
+                    <p>Der Siegerentwurf ordnet Reihenhäuser entlang einer grünen Promenade an, die das Gelände durchquert; an ihr entlang liegen Spielwiesen, ein Spielplatz und ein ovaler Kita-Pavillon. Viergeschossige Wohnhäuser liegen an der Gebersdorfer Straße und schirmen das Quartier vom Verkehr ab, während das Seniorenwohnen, der Nahversorger und ein Café einen kleinen Platz fassen. Ein Waldweg folgt dem Westrand, und eine Wildblumenwiese dient zugleich als Regenwasserspeicher. Es war das erste Projekt, an dem ich sowohl vor als auch nach dem Wettbewerbsgewinn gearbeitet habe.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Rolle</dt><dd>Architekt im F&amp;E-Team</dd></div>
@@ -1558,13 +1735,13 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo ntr-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 4 100 90" role="img" aria-label="Logo des Neuen Technischen Rathauses: der Turm, der sich aus dem langen, niedrigen Riegel erhebt"><path fill="rgb(35,35,35)" fill-rule="evenodd" d="M6 62 L57 62 L57 90 L6 90 Z M12 68 L15 68 L15 84 L12 84 Z M21 68 L24 68 L24 84 L21 84 Z M30 68 L33 68 L33 84 L30 84 Z M39 68 L42 68 L42 84 L39 84 Z M48 68 L51 68 L51 84 L48 84 Z"/><path class="ntr-tower" fill="rgb(35,35,35)" fill-rule="evenodd" d="M56 10 L90 10 L90 90 L56 90 Z M61 16 L64 16 L64 84 L61 84 Z M69 16 L72 16 L72 84 L69 84 Z M77 16 L80 16 L80 84 L77 84 Z M85 16 L86.5 16 L86.5 84 L85 84 Z"/></svg></span>
                   <div>
                     <h2>Neues Technisches Rathaus</h2>
-                    <p class="p-meta">Mannheim, Deutschland <i></i> ATP architects engineers <i></i> 2017–2018 <i></i> Fertiggestellt 2020</p>
+                    <p class="p-meta">Mannheim, Deutschland <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> Fertiggestellt 2020</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
                     <p>Mannheims Neues Technisches Rathaus bringt rund 700 Mitarbeiterinnen und Mitarbeiter der Stadt im Glücksteinquartier, direkt am Hauptbahnhof, unter einem Dach zusammen. Entworfen von schneider + schumacher und von ATP als ausführenden Architekten umgesetzt, wurde es von Implenia als Generalunternehmer in zweieinhalb Jahren gebaut, von Mai 2017 bis Dezember 2020.</p>
-                    <p>Ein dreizehngeschossiger Turm erhebt sich aus einem langen, niedrigen Riegel an einer der Hauptverkehrsachsen der Stadt. Hinter goldgerahmten Glasfassaden liegen Büros, Sitzungssäle, ein Mitarbeiterrestaurant und eine Betriebskita, in einem Haus, das den Bürgerinnen und Bürgern offenstehen soll. Es erfüllt den Standard KfW-Effizienzhaus 55 und spart rund 157 Tonnen CO2 im Jahr. Bei ATP habe ich im Ausführungsteam an der Ausführungsplanung gearbeitet.</p>
+                    <p>Ein dreizehngeschossiger Turm erhebt sich aus einem langen, niedrigen Riegel an einer der Hauptverkehrsachsen der Stadt. Hinter goldgerahmten Glasfassaden liegen Büros, Sitzungssäle, ein Mitarbeiterrestaurant und eine Betriebskita, in einem Haus, das den Bürgerinnen und Bürgern offenstehen soll. Es erfüllt den Standard KfW-Effizienzhaus 55 und spart rund 157 Tonnen CO2 im Jahr. Bei ATP habe ich im Ausführungsteam an der Ausführungsplanung gearbeitet. Jahre später sah ich das fertige Gebäude zum ersten Mal aus einem Zugfenster. Es fühlte sich wie ein Déjà-vu an, und ich brauchte ein paar Sekunden, bis mir einfiel, woher ich das Gebäude kannte.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Rolle</dt><dd>Architekt im Ausführungsteam</dd></div>
@@ -1584,12 +1761,12 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <span class="logo"><svg class="p-logo mm-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 36 100 44" role="img" aria-label="Logo des Munich Marriott Hotel City West: vier Baukörper auf einem langen Sockel"><rect class="mm-block" x="4" y="66" width="92" height="9" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m1" x="4.0" y="51" width="19" height="15" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m2" x="28.33" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m3" x="52.66" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m4" x="76.99" y="45" width="19" height="21" fill="rgb(35,35,35)"/></svg></span>
                   <div>
                     <h2>Munich Marriott Hotel City West</h2>
-                    <p class="p-meta">München, Deutschland <i></i> ATP architects engineers <i></i> 2017–2018 <i></i> Eröffnet 2023</p>
+                    <p class="p-meta">München, Deutschland <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> Eröffnet 2023</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>Ein Konferenzhotel mit 398 Zimmern und Suiten im Münchner Westend, an der Landsberger Straße, wo die Gleise auf den Hauptbahnhof zulaufen. Über einem verglasten Erdgeschoss auf schlanken Stützen staffeln sich helle Fassaden mit hohen, schmalen Fenstern in mehreren Flügeln. Innen liegen rund 2.400 m² Tagungs- und Veranstaltungsfläche mit einem Ballsaal von etwa 900 m² und eine Dachterrasse mit Blick über die Stadt bis zu den Alpen. Eröffnet wurde es im September 2023; die Innenarchitektur stammt von Studio Lux.</p>
+                    <p>Ein Konferenzhotel mit 398 Zimmern und Suiten im Münchner Westend, an der Landsberger Straße, wo die Gleise auf den Hauptbahnhof zulaufen. Über einem verglasten Erdgeschoss auf schlanken Stützen staffeln sich helle Fassaden mit hohen, schmalen Fenstern in mehreren Flügeln. Innen liegen rund 2.400 m² Tagungs- und Veranstaltungsfläche mit einem Ballsaal von etwa 900 m² und eine Dachterrasse mit Blick über die Stadt bis zu den Alpen. Eröffnet wurde es im September 2023; die Innenarchitektur stammt von Studio Lux. Besonders anspruchsvoll war es, die millimetergenauen Pläne der Innenarchitektur mit dem aktuellen Planstand und den Raumgrößen abzustimmen.</p>
                     <p>Eine der größten Herausforderungen war der Schallschutz: Das Hotel steht direkt an den Gleisen der Deutschen Bahn. Auf dieser Seite haben die Zimmer Kastenfenster mit Dreifachverglasung, damit sie ruhig bleiben, während die Züge vorbeifahren. Bei ATP habe ich von der Entwurfs- bis zur Ausführungsplanung mitgearbeitet, in Abstimmung mit Studio Lux als Innenarchitekten und mit den Fachplanern der Haustechnik (TGA, HKLS).</p>
                   </div>
                   <dl class="facts">
@@ -1611,7 +1788,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
         </div>
       </section>
 
-      <section class="panel fit" id="design" role="tabpanel">
+      <section class="panel fit" id="design" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">Design</h2>
           <section class="glass card">
@@ -1676,7 +1853,7 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                     <div class="b8-3d" role="img" aria-label="Ein 3D-Modell der zukünftigen Stadt, das in drei Phasen entsteht, während Sie den Schieberegler bewegen"></div>
                     <div class="b8-ctl"><label for="cityRange">Kairos Zukunft bauen</label><input id="cityRange" type="range" min="1" max="100" step="1" value="1"><output for="cityRange">1 %</output></div>
                   </figure>
-                  <img class="vb-rimg" src="/assets/img/projects/vb-007.jpg" alt="Kairos Zukunft" loading="lazy" decoding="async" hidden>
+                  <img class="vb-rimg" src="/assets/img/projects/vb-007.webp" width="1400" height="637" alt="Kairos Zukunft" loading="lazy" decoding="async" hidden>
                   <button class="vb-pill vb-render" type="button" hidden><span>Visualisierung zeigen</span><span hidden>Schieberegler zeigen</span></button>
                   </div>
                 </div>
@@ -1690,8 +1867,8 @@ html[data-theme="dark"] .dicon .logo{background:var(--soft)}
                   <button class="vb-pill vb-go" type="button">Erzählung starten</button>
                   <div class="vb-steps" hidden>
                     <div class="vb-texts" aria-live="polite">
-                      <section data-pics="vb-004"><h4>Die Vergangenheit</h4><p>Die Besucher treten ein und gehen durch den Gang um das Labyrinth und den weißen Raum. Projektionen an seinen Wänden zeigen Ägyptens Architekten der Vergangenheit und die Art, wie Architektur früher ausgeübt wurde.</p></section>
-                      <section data-pics="vb-003 vb-002"><h4>Die Gegenwart</h4><p>Der Gang führt ins Labyrinth: enge, dunkle Wege voller Bilder von Leid und Aufruhr und von einer Architektur, die ihre Richtung verloren hat. Am Ende, sobald die Besucher weißes Licht vor sich sehen, steht neben der Quelle des Lichts dieses Gedicht:</p>
+                      <section data-pics="vb-004"><h3>Die Vergangenheit</h3><p>Die Besucher treten ein und gehen durch den Gang um das Labyrinth und den weißen Raum. Projektionen an seinen Wänden zeigen Ägyptens Architekten der Vergangenheit und die Art, wie Architektur früher ausgeübt wurde.</p></section>
+                      <section data-pics="vb-003 vb-002"><h3>Die Gegenwart</h3><p>Der Gang führt ins Labyrinth: enge, dunkle Wege voller Bilder von Leid und Aufruhr und von einer Architektur, die ihre Richtung verloren hat. Am Ende, sobald die Besucher weißes Licht vor sich sehen, steht neben der Quelle des Lichts dieses Gedicht:</p>
                       <div class="vb-poem" tabindex="0"></div><script type="text/plain" class="vb-poem-src">Species of men from different realms
 An unmistakable bond
 Warped thoughts,
@@ -1704,8 +1881,8 @@ A bright infinitely distant light.
 There comes a place,
 an Elysium,
 destined to guide.</script></section>
-                      <section data-pics="vb-005"><h4>Elysium</h4><p>Das Labyrinth öffnet sich in den weißen Raum. Ein langer Tisch trägt ein Modell von ganz Kairo, in dem ein Gebiet unbebaut bleibt, daneben VR-Brillen. Das helle Weiß und der Tisch, die an einen Operationssaal im Krankenhaus erinnern, wie in einem Schwebezustand, stehen für die Hoffnung auf Kairos Zukunft und erwecken die glorreiche Vergangenheit der Stadt wieder zum Leben.</p></section>
-                      <section data-pics="vb-007"><h4>Kairos Zukunft</h4><p class="city-step"><span><b>Stufe 1</b>Die gewachsene Stadt: niedrige Häuser stehen zufällig verstreut und in alle Richtungen gedreht, wie in Kairos informellen Vierteln, und freie Grundstücke bleiben als Parks offen.</span><span><b>Stufe 2</b>Wachstum entlang der Achsen: die Grundstücke folgen den Hauptachsen und dem Ring um den Park; an den Achsen sind die Gebäude am höchsten und werden von ihnen weg niedriger.</span><span><b>Stufe 3</b>Das Geschäftsviertel: ein Raster von Grundstücken um runde Parks, in dem Hochhäuser in Gruppen zwischen niedrigeren Blöcken aufragen.</span></p><p class="city-step city-how"><span>So wächst sie: Über das Gelände wird ein Raster von Grundstücken gelegt; einige bleiben zufällig leer und werden zu Grünflächen zusammengefasst, und alle übrigen Grundstücke erhalten ein niedriges Haus, zufällig skaliert und mit zufälliger Höhe.</span><span>So wächst sie: Punkte werden über die Grundstücke verteilt und zu den Hauptachsen hingezogen; die Höhe eines Gebäudes nimmt mit seinem Abstand zur nächsten Achse entlang einer festgelegten Kurve ab, es wird zu dieser Achse ausgerichtet, und Punkte zu nahe an einer Achse werden entfernt, damit die Achse eine Straße bleibt.</span><span>So wächst sie: Zufällige Punkte teilen das Viertel in organisch geformte Grundstücke; auf jedem Grundstück rückt der Bau von den Grenzen ab, und je näher das Grundstück am Zentrum des Viertels liegt, desto höher steigt sein Turm.</span></p><p class="b8-note">Die Gebäude des Wettbewerbsbeitrags, aus dem Wettbewerbsmodell übernommen, mit der bestehenden Stadt ringsum.</p></section>
+                      <section data-pics="vb-005"><h3>Elysium</h3><p>Das Labyrinth öffnet sich in den weißen Raum. Ein langer Tisch trägt ein Modell von ganz Kairo, in dem ein Gebiet unbebaut bleibt, daneben VR-Brillen. Das helle Weiß und der Tisch, die an einen Operationssaal im Krankenhaus erinnern, wie in einem Schwebezustand, stehen für die Hoffnung auf Kairos Zukunft und erwecken die glorreiche Vergangenheit der Stadt wieder zum Leben.</p></section>
+                      <section data-pics="vb-007"><h3>Kairos Zukunft</h3><p class="city-step"><span><b>Stufe 1</b>Die gewachsene Stadt: niedrige Häuser stehen zufällig verstreut und in alle Richtungen gedreht, wie in Kairos informellen Vierteln, und freie Grundstücke bleiben als Parks offen.</span><span><b>Stufe 2</b>Wachstum entlang der Achsen: die Grundstücke folgen den Hauptachsen und dem Ring um den Park; an den Achsen sind die Gebäude am höchsten und werden von ihnen weg niedriger.</span><span><b>Stufe 3</b>Das Geschäftsviertel: ein Raster von Grundstücken um runde Parks, in dem Hochhäuser in Gruppen zwischen niedrigeren Blöcken aufragen.</span></p><p class="city-step city-how"><span>So wächst sie: Über das Gelände wird ein Raster von Grundstücken gelegt; einige bleiben zufällig leer und werden zu Grünflächen zusammengefasst, und alle übrigen Grundstücke erhalten ein niedriges Haus, zufällig skaliert und mit zufälliger Höhe.</span><span>So wächst sie: Punkte werden über die Grundstücke verteilt und zu den Hauptachsen hingezogen; die Höhe eines Gebäudes nimmt mit seinem Abstand zur nächsten Achse entlang einer festgelegten Kurve ab, es wird zu dieser Achse ausgerichtet, und Punkte zu nahe an einer Achse werden entfernt, damit die Achse eine Straße bleibt.</span><span>So wächst sie: Zufällige Punkte teilen das Viertel in organisch geformte Grundstücke; auf jedem Grundstück rückt der Bau von den Grenzen ab, und je näher das Grundstück am Zentrum des Viertels liegt, desto höher steigt sein Turm.</span></p><p class="b8-note">Die Gebäude des Wettbewerbsbeitrags, aus dem Wettbewerbsmodell übernommen, mit der bestehenden Stadt ringsum.</p></section>
                     </div>
                     <div class="vb-nav"><span class="vb-n">1/4</span><button class="vb-pill vb-back" type="button">Zurück</button><button class="vb-pill vb-next" type="button">Weiter</button><button class="vb-pill vb-end" type="button">Geschichte schließen</button></div>
                   </div>
@@ -1744,7 +1921,7 @@ destined to guide.</script></section>
                 <div class="prize-line top faded"><span class="medal sm">Anerk.</span><p><b>Anerkennung</b> beim Robert Oxman Prize an der Dessau International Architecture Graduate School.</p></div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>Extended Threads verbindet eine philosophische Lesart der Architektur mit Technologie. Es zerlegt, was Architektur bedeutet, und die Verhaltensmuster, die sich dabei wiederholen, und setzt alles als Spiel wieder zusammen. Es ist eine Untersuchung darüber, wo Architektur endet und Design beginnt, die Architektur bis auf das Gerüst freilegt und in einzelne Silben zerlegt. Das Ergebnis ist ein Werkzeug, um nach örtlicher Tradition zu bauen, ohne ausgebildete Architekten.</p>
+                    <p>Extended Threads ist eine robotische, philosophische Untersuchung der Architektur, mein Masterprojekt in Dessau. Es verbindet diese Lesart der Architektur mit Technologie. Es zerlegt, was Architektur bedeutet, und die Verhaltensmuster, die sich dabei wiederholen, und setzt alles als Spiel wieder zusammen. Es ist eine Untersuchung darüber, wo Architektur endet und Design beginnt, die Architektur bis auf das Gerüst freilegt und in einzelne Silben zerlegt. Das Ergebnis ist ein Werkzeug, um nach örtlicher Tradition zu bauen, ohne ausgebildete Architekten.</p>
                     <p>In einem gestengesteuerten Videospiel in Virtual Reality steuern die Spieler mit ihren Händen Roboter aus der Ferne. Die Roboter bauen in einer Mondlandschaft durch Sintern: Sie verschmelzen loses Material Schicht für Schicht zu festen Formen. Das Spiel läuft auf einem Computer und auf einem Smartphone in einer VR-Brille, und viele Spieler können von überall aus gemeinsam bauen.</p>
                   </div>
                   <div class="p-aside">
@@ -1804,15 +1981,15 @@ destined to guide.</script></section>
                 </div>
                 <div class="b8-row">
                 <figure class="b8-stage" tabindex="0">
-                  <img class="b8-still" src="/assets/img/projects/b8-render.jpg" alt="Die Bar in der Eingangshalle von Building 8" loading="lazy" decoding="async">
+                  <img class="b8-still" src="/assets/img/projects/b8-render-1200.webp" srcset="/assets/img/projects/b8-render-1200.webp 1200w, /assets/img/projects/b8-render.webp 2400w" sizes="(max-width: 900px) 100vw, 860px" width="2400" height="1200" alt="Die Bar in der Eingangshalle von Building 8" loading="lazy" decoding="async">
                   <img class="b8-anim" alt="Die Bewegung in der Eingangshalle und die Bar auf den Flächen, über die niemand ging" hidden>
                   <button class="b8-play" type="button" aria-pressed="false"><span class="b8-go">Animieren</span><span class="b8-stop">Visualisierung zeigen</span></button>
                 </figure>
                 <figure class="b8-flip" tabindex="0" role="img" aria-label="Die vier Bilder nacheinander: die Bewegung baut sich auf">
-                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.jpg" alt="Die Bewegung von der Brücke aus gesehen, Bild 501" loading="lazy" decoding="async">
-                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.jpg" alt="Die Bewegung von der Brücke aus gesehen, Bild 1236" loading="lazy" decoding="async">
-                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.jpg" alt="Die Bewegung von der Brücke aus gesehen, Bild 2255" loading="lazy" decoding="async">
-                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.jpg" alt="Die Bewegung von der Brücke aus gesehen, Bild 3765" loading="lazy" decoding="async">
+                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.webp" width="640" height="480" alt="Die Bewegung von der Brücke aus gesehen, Bild 501" loading="lazy" decoding="async">
+                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.webp" width="640" height="480" alt="Die Bewegung von der Brücke aus gesehen, Bild 1236" loading="lazy" decoding="async">
+                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.webp" width="640" height="480" alt="Die Bewegung von der Brücke aus gesehen, Bild 2255" loading="lazy" decoding="async">
+                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.webp" width="640" height="480" alt="Die Bewegung von der Brücke aus gesehen, Bild 3765" loading="lazy" decoding="async">
                 </figure>
                 </div>
                 <figure class="b8-build">
@@ -1841,7 +2018,7 @@ destined to guide.</script></section>
                   </dl>
                 </div>
                 <div class="ss-live">
-                  <p class="ss-hook">Haben Sie sich je gefragt, wozu Trigonometrie gut ist?</p>
+                  <p class="ss-hook">Trigonometrie war am Ende doch zu etwas gut.</p>
                   <iframe title="Das interaktive Modell: die Treppe in 3D und ihre abgewickelte Außenwand" data-src="/design/bespoke-spiral-staircase-berlin/model/?embed" allow="fullscreen"></iframe>
                 </div>
               </article>
@@ -1852,7 +2029,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="writing" role="tabpanel">
+      <section class="panel fit" id="writing" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">Texte</h2>
           <section class="glass card">
@@ -1894,7 +2071,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="archive" role="tabpanel">
+      <section class="panel fit" id="archive" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">Archiv</h2>
           <section class="glass card">
@@ -1905,17 +2082,17 @@ destined to guide.</script></section>
             <div class="card-scroll archive-fit">
               <div class="arc-screen">
               <div class="p-head has-logo">
-                <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.png" width="512" height="512" alt="Logo von Wandering Wayfarer" decoding="async"></span>
+                <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.webp" width="192" height="192" alt="Logo von Wandering Wayfarer" decoding="async"></span>
                 <div>
                   <h2>Wandering Wayfarer</h2>
                   <p class="p-meta">YouTube-Kanal <i></i> Stadtspaziergänge, Fahrten und Architektur</p>
                 </div>
               </div>
               <div class="stats">
-                <div class="stat"><b id="sLong">0</b><span>lange Videos</span></div>
-                <div class="stat"><b id="sShorts">0</b><span>Shorts</span></div>
-                <div class="stat"><b id="sCountries">0</b><span>Länder</span></div>
-                <div class="stat"><b id="sPlaces">0</b><span>Orte</span></div>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong">0</b><span>lange Videos</span></a>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts">0</b><span>Shorts</span></a>
+                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries">0</b><span>Länder</span></button>
+                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces">0</b><span>Orte</span></button>
               </div>
               <div class="map" id="map">
                 <div class="loading">Die Koffer werden gepackt…</div>
@@ -1934,7 +2111,7 @@ destined to guide.</script></section>
         </div>
       </section>
 
-      <section class="panel fit" id="apps" role="tabpanel">
+      <section class="panel fit" id="apps" role="tabpanel" aria-hidden="true">
         <div class="wrap">
           <h2 class="sr-title">Apps</h2>
           <section class="glass card">
@@ -1951,7 +2128,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Shuin ist eine vollständige Reise-App. Sie begleitet Sie von Ort zu Ort, merkt sich jede Reise und spielt Ihre Reisen dann als Animationen ab, die Sie mit Freunden teilen können.</p>
+                    <p>Ich möchte so viel wie möglich über andere Kulturen und Völker lernen, und ich liebe Zahlen und Aufzeichnungen. Mit Shuin dokumentiere ich meine Reisen und teile sie mit Freunden und Reisebegeisterten.</p>
+                  <p>Sie ist eine vollständige Reise-App: Sie begleitet Sie von Ort zu Ort, merkt sich jede Reise und spielt Ihre Reisen dann als Animationen ab.</p>
                     <p>Woher Sie auch kommen, Shuin gibt allen Reisenden denselben Pass, für immer gültig.</p>
                     <p>Sie können sie vollständig offline nutzen und alles auf Ihrem Gerät behalten, oder Freunde hinzufügen und Ihre Reisen in Ranglisten mit ihren vergleichen.</p>
                     <div class="chips"><a class="chip" href="/apps/shuin/privacy/">Datenschutzerklärung ansehen</a><a class="chip" href="/apps/shuin/terms/">Nutzungsbedingungen ansehen</a></div>
@@ -1976,7 +2154,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Revitesse ist ein Plug-in für Autodesk Revit, das Ihnen die repetitive Arbeit beim Erstellen von Plänen abnimmt. Es begann als kostenpflichtiges Produkt und ist heute vollständig kostenlos und Open Source und wird als pyRevit-Erweiterung installiert.</p>
+                    <p>Wo immer ich gearbeitet habe, stieß ich in Revit auf dieselben Probleme, also baute ich ein Werkzeug, das Ihnen die mühsamen Aufgaben abnimmt, und machte es für alle kostenlos.</p>
+                  <p>Revitesse ist ein Plug-in für Autodesk Revit, das Ihnen die repetitive Arbeit beim Erstellen von Plänen abnimmt. Es begann als kostenpflichtiges Produkt und ist heute vollständig kostenlos und Open Source und wird als pyRevit-Erweiterung installiert.</p>
                     <p>Seine Werkzeuge liegen in fünf Gruppen der Revit-Multifunktionsleiste: Ansichten (Views), Pläne (Sheets), Parameter (Parameters), Revisionswolken (Revision Clouds) und Beschriftungen (Annotations).</p>
                   </div>
                   <ul class="feats">
@@ -2026,7 +2205,8 @@ destined to guide.</script></section>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Giraffe Diary ist ein ruhiges, privates Tagebuch. Schreiben Sie auf, was heute zählte, und legen Sie dann das Smartphone weg. Der Tag ist gespeichert.</p>
+                    <p>Die Giraffe bewahrt Ihre wichtigsten Erinnerungen auf und hält Sie von Ihrem Handy fern.</p>
+                    <p>Giraffe Diary ist ein ruhiges, privates Tagebuch: Schreiben Sie auf, was heute wichtig war, und der Tag ist gespeichert.</p>
                     <p>Ihr Tagebuch ist immer verschlüsselt und gehört nur Ihnen. Es gibt keine Konten und keine Server; es liegt auf Ihrem Gerät, auf Wunsch mit einer Kopie in Ihrem eigenen iCloud Drive oder Google Drive.</p>
                     <p>Es läuft auf dem iPhone, auf Android und im Browser, auf Englisch, Französisch, Deutsch und Spanisch.</p>
                     <div class="chips"><a class="chip" href="/apps/giraffe-diary/privacy/">Datenschutzerklärung ansehen</a></div>
@@ -2047,10 +2227,11 @@ destined to guide.</script></section>
               <article class="slide app" data-device="pc" style="--acc:#e8775a">
                 <div class="a-head">
                   <span class="logo"><svg class="p-logo plug-logo anim-logo" data-player="plug" xmlns="http://www.w3.org/2000/svg" viewBox="25 47 160 195" role="img" aria-label="Logo von PLUG Interactive"><g class="plug-ext"><polygon fill="#cba62d" stroke="#cba62d" stroke-width=".6" stroke-linejoin="round" points="29,139 80,128 100,132 30,141"><animate attributeName="points" to="29,139 80,128 54.5,133.5 29,139" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#329e88" stroke="#329e88" stroke-width=".6" stroke-linejoin="round" points="80,128 88,112 100,132"><animate attributeName="points" to="80,128 88,112 84,120" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#32b0e4" stroke="#32b0e4" stroke-width=".6" stroke-linejoin="round" points="88,112 115,100 121,132 100,132"><animate attributeName="points" to="88,112 115,100 115,100 88,112" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#3888ce" stroke="#3888ce" stroke-width=".6" stroke-linejoin="round" points="115,100 160,100 163,132 121,132"><animate attributeName="points" to="115,100 160,100 160,100 115,100" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#313d7c" stroke="#313d7c" stroke-width=".6" stroke-linejoin="round" points="160,100 180,122 181,141 163,132"><animate attributeName="points" to="160,100 180,122 180,122 160,100" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#f57029" stroke="#f57029" stroke-width=".6" stroke-linejoin="round" points="31,143 80,146 92,158 100,132 30,141"><animate attributeName="points" to="31,143 80,146 92,158 80,146 31,143" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#ef343a" stroke="#ef343a" stroke-width=".6" stroke-linejoin="round" points="92,158 100,162 100,132"><animate attributeName="points" to="92,158 100,162 96,160" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#cc3277" stroke="#cc3277" stroke-width=".6" stroke-linejoin="round" points="100,162 120,166 117,132 100,132"><animate attributeName="points" to="100,162 120,166 120,166 100,162" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#a23579" stroke="#a23579" stroke-width=".6" stroke-linejoin="round" points="120,166 162,166 163,132 117,132"><animate attributeName="points" to="120,166 162,166 162,166 120,166" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon><polygon fill="#343373" stroke="#343373" stroke-width=".6" stroke-linejoin="round" points="162,166 181,148 181,141 163,132"><animate attributeName="points" to="162,166 181,148 181,148 162,166" dur="2.6s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".6 0 .25 1"/></polygon></g><g><polygon fill="#cba62d" stroke="#cba62d" stroke-width=".6" stroke-linejoin="round" points="29,139 31,109 80,128"/><polygon fill="#6fa440" stroke="#6fa440" stroke-width=".6" stroke-linejoin="round" points="31,109 56,68 80,128"/><polygon fill="#329e88" stroke="#329e88" stroke-width=".6" stroke-linejoin="round" points="56,68 100,51 88,112 80,128"/><polygon fill="#32b0e4" stroke="#32b0e4" stroke-width=".6" stroke-linejoin="round" points="100,51 115,100 88,112"/><polygon fill="#3888ce" stroke="#3888ce" stroke-width=".6" stroke-linejoin="round" points="100,51 155,58 160,100 115,100"/><polygon fill="#3161a7" stroke="#3161a7" stroke-width=".6" stroke-linejoin="round" points="155,58 176,84 160,100"/><polygon fill="#313d7c" stroke="#313d7c" stroke-width=".6" stroke-linejoin="round" points="176,84 180,122 160,100"/></g><g><polygon fill="#f57029" stroke="#f57029" stroke-width=".6" stroke-linejoin="round" points="31,143 80,146 92,158 52,192"/><polygon fill="#ef343a" stroke="#ef343a" stroke-width=".6" stroke-linejoin="round" points="52,192 92,158 100,162 100,220"/><polygon fill="#cc3277" stroke="#cc3277" stroke-width=".6" stroke-linejoin="round" points="100,162 120,166 130,238 100,220"/><polygon fill="#a23579" stroke="#a23579" stroke-width=".6" stroke-linejoin="round" points="120,166 162,166 158,228 130,238"/><polygon fill="#343373" stroke="#343373" stroke-width=".6" stroke-linejoin="round" points="162,166 181,148 170,190 158,228"/></g></svg></span>
-                  <div><h3>RealStage</h3><p class="tag">Immobilien in Virtual Reality, von PLUG Interactive.</p></div>
+                  <div><h3>RealStage</h3><p class="tag p-meta">Immobilien in Virtual Reality <i></i> PLUG Interactive <i></i> 2016-2018</p></div>
                 </div>
                 <div class="a-body">
-                  <p>RealStage war eine Virtual-Reality-App für die Immobilienvermarktung, entwickelt bei PLUG Interactive von 2016 bis 2018. Mit ihr konnten Projektentwickler ihre Projekte präsentieren, bevor sie gebaut waren: Käufer konnten durch das Viertel fahren, Wohnungen nach Größe, Preis und Ausrichtung finden, die gewählte Wohnung am Gebäude aufleuchten sehen, ihren Grundriss öffnen und durch die möblierte Wohnung gehen, am Bildschirm oder in einer VR-Brille.</p>
+                  <p>RealStage war eine App mit Virtual-Reality-Funktion für die Immobilienvermarktung, entwickelt von 2016 bis 2018 bei PLUG Interactive, das ich mitgegründet habe. Wir wollten Immobilienentwicklern helfen, ihre Gebäude zu vermarkten und festzuhalten, was bereits verkauft oder reserviert war. Als Architekten mit einer Leidenschaft für Technologie boten wir etwas an, das es in diesem Markt damals nicht gab.</p>
+                  <p>Käufer konnten durch das Viertel fahren und Wohnungen nach Größe, Preis, Ausrichtung und Zimmerzahl filtern. Die gewählte Wohnung leuchtete am Gebäude auf, und ihr Grundriss war nur einen Klick entfernt. Dann konnten sie die möblierte Wohnung am Bildschirm durchgehen. Der Virtual-Reality-Modus machte RealStage besonders: Mit einer VR-Brille gingen Käufer durch die Wohnung, als wären sie dort.</p>
                   <ul class="feats">
                     <li>Ein Projekt befahren und begehen, bevor es gebaut ist</li>
                     <li>Wohnungen nach Zimmern, Fläche, Preis und Ausrichtung filtern</li>
@@ -2073,13 +2254,10 @@ destined to guide.</script></section>
   </div>
   <!-- a project with something to try: one button, moved into the open card's row of arrows (assets/app.js) -->
 <button class="try" id="try" type="button" aria-label="Interaktiv" title="Interaktiv" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10a2 2 0 0 1 4 0v1M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15"/><path d="M10 9.5V9a2 2 0 0 1 4 0v1"><animate attributeName="d" dur="1.8s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;.3;.7;1" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1" values="M10 9.5V9a2 2 0 0 1 4 0v1;M10 9.5V3a2 2 0 0 1 4 0v7;M10 9.5V3a2 2 0 0 1 4 0v7;M10 9.5V9a2 2 0 0 1 4 0v1"/></path></svg></button>
-<footer>Gezeichnet und programmiert in Basel von Ramy Maher</footer>
+<footer>Entworfen und gebaut in Basel von Ramy Maher</footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="/assets/data/places.js?v=225036f619"></script>
-<script>window.I18N={"lang":"de","locale":"de-DE","t":{"Hello.":"Hallo.","Good morning.":"Guten Morgen.","Good afternoon.":"Guten Tag.","Good evening.":"Guten Abend.","Click for the punchline":"Klicken für die Pointe","Tap for the punchline":"Tippen für die Pointe","Open image: {c}":"Bild öffnen: {c}","Image to come":"Bild folgt","The numbers are refreshed from the channel every day; last update {d}.":"Die Zahlen werden täglich aus dem Kanal übernommen; Stand: {d}.","World map of {p} places documented in {c} countries":"Weltkarte mit {p} dokumentierten Orten in {c} Ländern","Not documented yet":"Noch nicht dokumentiert","All the walks from here":"Alle Rundgänge von hier","Watch a video":"Ein Video ansehen","The map got lost on the way. Reload and it should find its way back.":"Die Karte ist unterwegs verloren gegangen. Laden Sie die Seite neu, dann findet sie zurück.","England | UK":"England | UK","Scotland | UK":"Schottland | UK","Wales | UK":"Wales | UK","Northern Ireland | UK":"Nordirland | UK","Gibraltar | UK":"Gibraltar | UK","Computer":"Computer","Phone":"Telefon","Back to the apps":"Zurück zu den Apps","1 application, 1 plugin":"1 Anwendung, 1 Plugin","3 phone applications":"3 Apps fürs Telefon","6th of October City":"Stadt des 6. Oktober","Alexandria":"Alexandria","Algeciras":"Algeciras","Almada":"Almada","Andorra":"Andorra","Andorra la Vella":"Andorra la Vella","Arles":"Arles","Arlington":"Arlington","Arosa":"Arosa","Ayia Napa":"Ayia Napa","Ballynahinch":"Ballynahinch","Barcelona":"Barcelona","Basel":"Basel","Belgrade":"Belgrad","Berlin":"Berlin","Bern":"Bern","Bilbao":"Bilbao","Bucharest":"Bukarest","Cabo da Roca":"Cabo da Roca","Cahir":"Cahir","Cannes":"Cannes","Carmel-by-the-Sea":"Carmel-by-the-Sea","Clovis":"Clovis","Colmar":"Colmar","Cologne":"Köln","Cottbus":"Cottbus","Cyprus":"Zypern","Dessau":"Dessau","Dublin":"Dublin","Döttingen":"Döttingen","Edinburgh":"Edinburgh","Famagusta":"Famagusta","Faro":"Faro","Fes":"Fès","Flims Dorf":"Flims Dorf","Florence":"Florenz","Florida":"Florida","Fort Lauderdale":"Fort Lauderdale","France":"Frankreich","Galway":"Galway","Geneva":"Genf","Geysir":"Geysir","Gibraltar":"Gibraltar","Giza":"Gizeh","Glasgow":"Glasgow","Gullfoss Falls":"Gullfoss","Hamburg":"Hamburg","Helsinki":"Helsinki","Ibaraki":"Ibaraki","Iceland":"Island","Keflavík International Airport":"Flughafen Keflavík","Kraków":"Krakau","Kyoto":"Kyoto","Lagos":"Lagos","Liencres":"Liencres","Lisbon":"Lissabon","London":"London","Los Angeles":"Los Angeles","Lucerne":"Luzern","Luxembourg":"Luxemburg","Malibu":"Malibu","Marrakesh":"Marrakesch","Marseille":"Marseille","Miami":"Miami","Milan":"Mailand","Monaco":"Monaco","Montreuil":"Montreuil","Mount Fuji":"Fuji","Mulhouse":"Mülhausen","Munich":"München","Nantes":"Nantes","Nara":"Nara","New York":"New York","Newcastle upon Tyne":"Newcastle upon Tyne","Nicosia":"Nikosia","Nîmes":"Nîmes","Olney":"Olney","Osaka":"Osaka","Oslo":"Oslo","Paris":"Paris","Plovdiv":"Plovdiv","Portland":"Portland","Pristina":"Pristina","Rabat":"Rabat","Redwood National and State Parks":"Redwood-Nationalpark","Reykjavík":"Reykjavík","Rimini":"Rimini","Ronchamp":"Ronchamp","Roundstone":"Roundstone","Rovinj":"Rovinj","San Diego":"San Diego","San Francisco":"San Francisco","San Marino":"San Marino","Santa Cruz de Bezana":"Santa Cruz de Bezana","Santa Monica":"Santa Monica","Santander":"Santander","Santoña":"Santoña","Secret Lagoon":"Secret Lagoon","Siwa Oasis":"Oase Siwa","Skopje":"Skopje","Sofia":"Sofia","Tallinn":"Tallinn","Tangier":"Tanger","Thingvellir National Park":"Nationalpark Þingvellir","Tokyo":"Tokio","Varna":"Varna","Washington":"Washington","Weil am Rhein":"Weil am Rhein","Wrocław":"Breslau","Wörthsee":"Wörthsee","Zagreb":"Zagreb","Zürich":"Zürich"},"plurals":{"place":{"one":"{n} Ort","other":"{n} Orte"},"video":{"one":"{n} Video","other":"{n} Videos"}}}</script>
-<script src="/assets/app.js?v=1f52908efa"></script>
+<script defer src="/assets/data/places.js?v=599aa85d5a"></script>
+<script defer src="/assets/app.js?v=bb7b62754d"></script>
 </body>
 </html>

@@ -1,4 +1,12 @@
-(() => {
+// The page paints first (the greeting is already written), then everything here starts, one frame later;
+// straight away after a change of language, when there is no greeting to show.
+((start) => { try { if (sessionStorage.getItem('langSwitch')) return start(true); } catch (_) {} requestAnimationFrame(() => setTimeout(start, 0)); })(async (quick) => {
+// between its parts the start-up lets the browser draw and answer, so no part holds the page up for long
+// (after a change of language it runs straight through, so the page opens on its tab without a frame in between)
+// (a message, not a timer: timers slow down to one a second in a tab out of sight)
+const pause = () => (quick ? 0 : new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); }));
+// the greeting hands over to the page only once all of it has started
+let booted; const ready = new Promise((r) => { booted = r; });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,6 +41,7 @@ if (LANG === 'ar') {
     .observe(document.body, { subtree: true, childList: true, characterData: true });
 }
 
+await pause();
 /* ================= categories: pills on top, panels slide sideways ================= */
 const ORDER = ['about', 'architecture', 'design', 'writing', 'archive', 'apps'];
 const ALIASES = { documentation: 'archive' };   // old links keep working
@@ -42,6 +51,10 @@ const DEFAULT = 'about';
 const header = $('header');
 new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', header.offsetHeight + 'px')).observe(header);
 const track = $('#track'), viewport = $('#viewport');
+// the tabs move only by sliding the track: a link to a tab (#architecture) would otherwise make the browser scroll the strip
+// sideways to it as well, and the page would open a tab too far
+const unscroll = () => { if (viewport.scrollLeft) viewport.scrollLeft = 0; };
+viewport.addEventListener('scroll', unscroll); unscroll();
 const panels = ORDER.map(id => document.getElementById(id));
 const tabs = $$('.tab');
 const firstShow = {};
@@ -79,17 +92,12 @@ function go(id, { push = true } = {}) {
   // Writing: the card comes in first, then turns to paper, crumpled differently each time
   const writing = $('#writing');
   if (writing && id === 'writing') {
-    writing.dataset.seed = Math.floor(Math.random() * 1e9); writingSheet(); writing.classList.add('paper');
+    writing.dataset.seed = 12345; writingSheet(); writing.classList.add('paper');   // always the same sheet, the one chosen
     writing.classList.remove('enter'); void writing.offsetWidth; writing.classList.add('enter');
   }
-  // Archive: its title, then its map drawn from the bottom up, every time it is opened
+  // Archive: its title comes in, the map is there at once (as soon as it has loaded, the first time)
   const archive = $('#archive');
-  if (archive && id === 'archive') {
-    archive.classList.remove('enter', 'drawn'); void archive.offsetWidth; archive.classList.add('enter');
-    const map = $('.map', archive), done = () => archive.classList.add('drawn');
-    if (reduced) done();
-    else map.addEventListener('animationend', function f(e) { if (e.animationName === 'mapUp') { map.removeEventListener('animationend', f); done(); } });
-  }
+  if (archive && id === 'archive') { archive.classList.remove('enter'); void archive.offsetWidth; archive.classList.add('enter'); }
   panels[i].querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
 
   if (changed) countView(id);
@@ -488,25 +496,67 @@ function placePill(still) {
   pill.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
 }
 addEventListener('resize', () => placePill(true));
-// a sheet of paper that was crumpled and smoothed out again: soft wrinkles, a few facets a shade lighter or darker, and a
-// fine grain; drawn at the sheet's own proportions (w by h) so nothing is stretched, and the same sheet for one seed
-function paperImage(w = 1000, h = 1000, seed = Math.random() * 1e9) {
-  let a = seed >>> 0;
-  const R = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const f = (v) => v.toFixed(1), H = Math.round(1000 * h / w);
-  let facets = '';
-  for (let k = 0, n = Math.max(7, Math.round(7 * H / 1000)); k < n; k++) {
-    const pts = Array.from({ length: 4 }, () => `${f(R() * 1100 - 50)},${f(R() * (H + 100) - 50)}`).join(' ');
-    facets += `<polygon points='${pts}' fill='${R() < .5 ? '#fff' : '#000'}' fill-opacity='${(.008 + R() * .012).toFixed(3)}'/>`;
+// A sheet of paper that was crumpled and smoothed out again. Short creases at random, each a ridge or a valley that runs
+// out at its ends and bends a little, are summed into one surface over a few soft bulges; lit from the top left, that
+// gives flat facets meeting at creases. Drawn once per visit at half size, in a worker so the page never waits for it,
+// and the same sheet for one seed. Along the top (to calm, in px) the creases are fainter, so the buttons there stand clear.
+// It returns the pixels; the caller turns them into a picture. It is self-contained, so it can run in a worker as it is.
+function crumpleSheet(W, H, seed, calm) {
+  let s0 = seed >>> 0;
+  const R = () => { s0 = (s0 + 0x6D2B79F5) >>> 0; let t = s0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const k = 2, w = Math.ceil(W / k), h = Math.ceil(H / k), hm = new Float32Array(w * h);
+  const area = (w * h) / (500 * 500), depth = .6, light = .32;
+  for (let c = 0, n = Math.round(45 * area); c < n; c++) {
+    const big = R() < .3, L = big ? 60 + R() * 80 : 18 + R() * 40, Rw = L * (.45 + R() * .45), bend = (R() - .5) * .35 / L;
+    const cx = R() * w, cy = R() * h, a = R() * Math.PI, ux = Math.cos(a), uy = Math.sin(a);
+    const amp = (R() < .5 ? -1 : 1) * (big ? 5 + R() * 6 : 2 + R() * 4) * depth;
+    const ex = Math.abs(ux) * L + Math.abs(uy) * Rw + .2 * L, ey = Math.abs(uy) * L + Math.abs(ux) * Rw + .2 * L;
+    const x0 = Math.max(0, Math.floor(cx - ex)), x1 = Math.min(w - 1, Math.ceil(cx + ex)), y0 = Math.max(0, Math.floor(cy - ey)), y1 = Math.min(h - 1, Math.ceil(cy + ey));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dx = x - cx, dy = y - cy, t = dx * ux + dy * uy, d = Math.abs(-dx * uy + dy * ux - bend * t * t);
+      if (d >= Rw || Math.abs(t) >= L) continue;
+      hm[y * w + x] += amp * (1 - d / Rw) * (1 - (t / L) * (t / L));   // a tent: two flat sides meeting at the crease
+    }
   }
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='${H}' viewBox='0 0 1000 ${H}' preserveAspectRatio='none'>`
-    + `<filter id='u' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='2' seed='${Math.floor(R() * 1e4)}'/>`
-    + `<feDiffuseLighting lighting-color='#fff' surfaceScale='3.2'><feDistantLight azimuth='225' elevation='46'/></feDiffuseLighting></filter>`
-    + `<filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='1' seed='${Math.floor(R() * 1e4)}'/>`
-    + `<feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 -2.2 1.35'/></filter>`
-    + `<rect width='100%' height='100%' filter='url(#u)' opacity='.27'/>${facets}`
-    + `<rect width='100%' height='100%' filter='url(#g)' opacity='.08'/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  for (let b = 0, nb = Math.round(6 * area); b < nb; b++) {          // the sheet never lies quite flat
+    const bx = R() * w, by = R() * h, br = 80 + R() * 160, ba = (R() - .5) * 14 * depth;
+    const xa = Math.max(0, Math.floor(bx - br)), xb = Math.min(w - 1, Math.ceil(bx + br)), ya = Math.max(0, Math.floor(by - br)), yb = Math.min(h - 1, Math.ceil(by + br));
+    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) { const q = ((x - bx) ** 2 + (y - by) ** 2) / (br * br); if (q < 1) hm[y * w + x] += ba * (1 - q) * (1 - q); }
+  }
+  const px = new Uint8ClampedArray(w * h * 4), lx = -.45, ly = -.5, lz = .74, top = calm / k, ramp = 20 / k;
+  for (let y = 0; y < h; y++) {
+    const quiet = y < top ? .5 : y < top + ramp ? .5 + .5 * (y - top) / ramp : 1;   // fainter along the top
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, gx = hm[y * w + Math.min(w - 1, x + 1)] - hm[y * w + Math.max(0, x - 1)], gy = hm[Math.min(h - 1, y + 1) * w + x] - hm[Math.max(0, y - 1) * w + x];
+      const nx = -gx * .5, ny = -gy * .5;
+      const v = ((nx * lx + ny * ly + lz) / Math.hypot(nx, ny, 1) - lz) * quiet + (R() - .5) * .035;   // lighter or darker than flat, and grain
+      const o = i * 4;
+      if (v >= 0) { px[o] = px[o + 1] = px[o + 2] = 255; px[o + 3] = Math.min(255, v * 255 * light * 1.3); }
+      else px[o + 3] = Math.min(255, -v * 255 * light);
+    }
+  }
+  return { w, h, px };
+}
+// the sheet as a picture (a blob address): in a worker where the browser has one, otherwise here
+let paperWorker = null, paperJob = 0;
+function paperPicture(W, H, seed, calm) {
+  const job = ++paperJob;
+  const here = () => {
+    const { w, h, px } = crumpleSheet(W, H, seed, calm), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+    return new Promise((ok) => cv.toBlob(ok, 'image/webp', .85));
+  };
+  let made;
+  if (window.Worker && window.OffscreenCanvas) {
+    try {
+      paperWorker = paperWorker || new Worker(URL.createObjectURL(new Blob([`${crumpleSheet};
+onmessage = async (e) => { const { W, H, seed, calm, job } = e.data, { w, h, px } = crumpleSheet(W, H, seed, calm), cv = new OffscreenCanvas(w, h);
+  cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0); postMessage({ job, blob: await cv.convertToBlob({ type: 'image/webp', quality: .85 }) }); };`], { type: 'text/javascript' })));
+      made = new Promise((ok) => { const on = (e) => { if (e.data.job === job) { paperWorker.removeEventListener('message', on); ok(e.data.blob); } }; paperWorker.addEventListener('message', on); });
+      paperWorker.postMessage({ W, H, seed, calm, job });
+    } catch (_) { made = here(); }
+  } else made = here();
+  return made.then((blob) => (job === paperJob && blob ? URL.createObjectURL(blob) : null));
 }
 // Writing is one sheet: as tall as the card plus the longest scroll of its pieces. As a piece scrolls, the sheet moves
 // up with the text, so the wrinkles travel with the words
@@ -517,7 +567,15 @@ function writingSheet() {
   const w = card.clientWidth, ph = card.clientHeight + extra;
   if (!w || !ph || (writing._sheet === `${w}x${ph}x${writing.dataset.seed}`)) return;
   writing._sheet = `${w}x${ph}x${writing.dataset.seed}`;
-  writing.style.setProperty('--paper', paperImage(w, ph, +writing.dataset.seed)); writing.style.setProperty('--ph', ph + 'px');
+  // the band along the top with the buttons (the card's own head, not the pieces' inner ones): down to just below them
+  const cr = card.getBoundingClientRect(), head = card.querySelector(':scope > .card-head');
+  const btns = head ? [...head.querySelectorAll('button, .arrow, .try')].map((b) => b.getBoundingClientRect().bottom - cr.top).filter((v) => v > 0) : [];
+  const calm = (btns.length ? Math.max(...btns) : 60) + 4;
+  paperPicture(w, ph, +writing.dataset.seed, calm).then((url) => {
+    if (!url) return;   // a newer sheet is on its way
+    if (writing._paperUrl) URL.revokeObjectURL(writing._paperUrl);
+    writing._paperUrl = url; writing.style.setProperty('--paper', `url("${url}")`); writing.style.setProperty('--ph', ph + 'px');
+  });
 }
 (() => {
   const writing = $('#writing'), card = writing && $('.glass.card', writing); if (!card) return;
@@ -612,6 +670,8 @@ function sliderHint(input, stops, { every = 5000, thumb = 24 } = {}) {
   let done = false, busy = false, seen = false, timer = 0;
   const stop = () => { done = true; clearTimeout(timer); };
   for (const t of ['pointerdown', 'keydown', 'input']) input.addEventListener(t, (e) => { if (e.isTrusted) stop(); }, { passive: true });
+  // pressing the model's play button counts as touching it: the hint must not pull the slider back while it plays
+  const own = input.closest('figure') && input.closest('figure').querySelector('.b8-play'); if (own) own.addEventListener('click', stop);
   const queue = (ms) => { clearTimeout(timer); if (!done) timer = setTimeout(cycle, ms); };
   new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen && !busy) queue(1200); }, { threshold: .9 }).observe(input);
   const span = () => (+input.max - +input.min) || 1, step = () => +input.step || 1;
@@ -649,6 +709,7 @@ sliderHint($('#cityRange'), [10]);          // 1 % to 10 % and back
 sliderHint($('#b8Range'), [3, 10]);         // 6 to 3 to 10 and back to 6 of 40 layers
 sliderHint($('#ngRange'), [1]);             // the museum: step 1 to 2 and back
 
+await pause();
 /* ================= project images and the viewer ================= */
 // Each .thumbs lists its images as "file|caption;file|caption". Thumbnails load small;
 // the click opens the full image. An entry with no file is an empty slot for a later image.
@@ -663,7 +724,7 @@ $$('.thumbs').forEach(box => {
   // A row keeps each image's proportions; capped so two phone screenshots do not grow huge.
   if (row) box.style.maxWidth = Math.round(set.reduce((t, s) => t + (s.ar || 1), 0) * 420) + 'px';
   box.innerHTML = set.map((s, k) => s.f
-    ? `<button class="thumb" type="button" data-k="${k}"${row ? ` style="flex:${s.ar || 1} 1 0"` : ''} aria-label="${t('Open image: {c}', { c: s.c })}"><img src="/assets/img/projects/thumbs/${themed(s)}.jpg"${dark ? ` data-f="${s.f}"` : ''} alt="${s.c}" loading="lazy" decoding="async"></button>`
+    ? `<button class="thumb" type="button" data-k="${k}"${row ? ` style="flex:${s.ar || 1} 1 0"` : ''} aria-label="${t('Open image: {c}', { c: s.c })}"><img src="/assets/img/projects/thumbs/${themed(s)}.webp"${row ? ` width="${Math.round(600 * (s.ar || 1))}" height="600"` : ''}${dark ? ` data-f="${s.f}"` : ''} alt="${s.c}" loading="lazy" decoding="async"></button>`
     : `<div class="thumb" aria-hidden="true"><span class="slot">${t('Image to come')}</span></div>`).join('');
   box.addEventListener('click', e => {
     const b = e.target.closest('button.thumb'); if (!b) return;
@@ -719,22 +780,49 @@ addEventListener('keydown', e => {
   });
 }
 
+await pause();
+/* ================= About: last updated ================= */
+// The month the site was last changed, written in the page's language; the build sets it each time it runs
+{
+  const el = $('.updated[data-updated]');
+  if (el) {
+    const [y, m] = el.dataset.updated.split('-').map(Number);
+    el.textContent = t('Last updated: {d}', { d: new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }) });
+  }
+}
+
+await pause();
 /* ================= the greeting ================= */
 // Shown on every arrival. The first click, tap or key fades it out and the page rises in.
 const greet = $('#greet');
 let entered = false;
 {
-  const h = new Date().getHours();
-  const hello = t(h >= 5 && h < 12 ? 'Good morning.' : h >= 12 && h < 18 ? 'Good afternoon.' : 'Good evening.');
-  // One screen: the greeting for the visitor's time of day, word by word, then the name and the welcome under it.
+  // The visitor's time of day and the time in Basel: in Basel's own time zone "Good morning. It is 10:14 a.m. in Basel.",
+  // anywhere else "Good evening, it is 10:08 a.m. in Basel."
+  const part = (h) => (h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 18 ? 'afternoon' : 'evening');
+  const now = new Date(), lang = document.documentElement.lang || 'en';
+  let sameZone = true, bh = now.getHours(), bm = now.getMinutes();
+  try {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now);
+    bh = +f.find((x) => x.type === 'hour').value; bm = +f.find((x) => x.type === 'minute').value;
+    sameZone = bh === now.getHours() && bm === now.getMinutes();
+  } catch (e) {}
+  const mine = t({ morning: 'Good morning.', afternoon: 'Good afternoon.', evening: 'Good evening.' }[part(now.getHours())]).replace(/[.。]$/, '');
+  // the time in Basel the way each language writes it: 10:08 a.m. in English, 10:08 in the others
+  const mm = String(bm).padStart(2, '0');
+  const clock = lang.startsWith('en') ? `${(bh % 12) || 12}:${mm}\u00a0${bh < 12 ? 'a.m.' : 'p.m.'}` : `${bh}:${mm}`;
+  const hello = t(sameZone ? '{a}. It is {time} in Basel.' : '{a}, it is {time} in Basel.', { a: mine, time: clock });
+  // One screen: the greeting, word by word, then the name under it.
   // A click at any moment still enters.
   const el = $('#greetHello');
-  const words = (t) => t.split(' ').map((w, k) => `<span style="animation-delay:${.15 + k * .22}s">${w}</span>`).join(' ');
+  // the whole greeting at once (it is a sentence now, too long to come word by word), then the name under it
+  // the time of day on its own line, the time in Basel on the next
+  const words = (t) => `<span style="animation-delay:.15s">${t.slice(0, mine.length + 1)}<span class="g-line">${t.slice(mine.length + 1).trim()}</span></span>`;
   // The greeting appears at its own slow pace; once all of it is there (and the page has loaded), it moves on.
   const loaded = new Promise(r => { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); setTimeout(r, 3000); });
   const second = () => {
-    el.classList.remove('out'); el.innerHTML = words(hello); greet.classList.add('p2');
-    Promise.all([loaded, new Promise(r => setTimeout(r, reduced ? 0 : 1700))]).then(() => setTimeout(enter, 150));
+    el.classList.remove('out'); if (!el.dataset.ready) el.innerHTML = words(hello); greet.classList.add('p2');
+    Promise.all([loaded, new Promise(r => setTimeout(r, reduced ? 0 : 1600))]).then(() => setTimeout(enter, 150));
   };
   second();
 }
@@ -743,7 +831,7 @@ function enter() {
   entered = true;
   greet.classList.add('leaving');
   document.documentElement.classList.remove('pre');
-  setTimeout(() => { greet.remove(); go(current, { push: false }); }, reduced ? 0 : 900);
+  setTimeout(() => ready.then(() => { greet.remove(); go(current, { push: false }); }), reduced ? 0 : 900);
 }
 greet.addEventListener('click', enter);
 addEventListener('keydown', e => { if (!entered && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); enter(); } });
@@ -755,6 +843,7 @@ try {
   }
 } catch (_) {}
 
+await pause();
 /* ================= the pointer ================= */
 // On a computer with a mouse, a soft round dot follows the pointer, as on an iPad: it grows a little over what can be
 // clicked and shrinks while pressed. In text fields the usual text cursor comes back; on touch screens nothing changes
@@ -769,12 +858,15 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
     const el = e.target.closest ? e.target : null;
     dot.classList.toggle('text', !!(el && el.closest('input, textarea, [contenteditable]')));
     dot.classList.toggle('over', !!(el && el.closest('a, button, [role="button"], [role="tab"], label, select, .thumb, .dex-item, input[type="range"]')));
+    // on the screens of the drawn computer and phone, a computer's arrow
+    dot.classList.toggle('arrow', !!(el && el.closest('#apps .device .screen')));
   }, { passive: true });
   addEventListener('pointerdown', () => dot.classList.add('down'));
   addEventListener('pointerup', () => dot.classList.remove('down'));
   document.addEventListener('mouseleave', () => dot.classList.add('gone'));
 }
 
+await pause();
 /* ================= Building 8: the mouse is sensed ================= */
 // While the Building 8 project is open, the mouse is watched the way the project watched the people in the hall: it
 // draws one continuous path, faint and in the project's red, which fades from its tail within about a second and a half.
@@ -845,6 +937,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
   }
 }
 
+await pause();
 /* ================= Writing: ink ================= */
 // A mouse that rests on the paper for three seconds leaves an ink stain under it, each one of its own shape, spreading
 // slowly; when the mouse moves away, the stain fades away over three seconds
@@ -852,23 +945,42 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
   const card = $('#writing .glass.card');
   if (card) {
     let timer = 0, stain = null, ox = 0, oy = 0;
-    const blob = () => {
-      // a rough round outline: a ring of points at random distances, joined by smooth curves
-      const n = 11, pts = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = 34 + Math.random() * 14; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // a rough closed outline round (cx, cy), r long and q wide, turned by rot: points at uneven distances, joined by smooth curves
+    const outline = (cx, cy, r, n, rough, q = r, rot = 0) => {
+      const turn = Math.random() * Math.PI * 2, c = Math.cos(rot), si = Math.sin(rot);
+      const pts = Array.from({ length: n }, (_, i) => {
+        const a = turn + i / n * Math.PI * 2 + rnd(-.25, .25), k = rnd(1 - rough, 1 + rough), u = r * k * Math.cos(a), v = q * k * Math.sin(a);
+        return [cx + u * c - v * si, cy + u * si + v * c];
+      });
       let d = '';
       for (let i = 0; i < n; i++) {
         const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
         d += (i ? 'Q' : `M${((pts[n - 1][0] + x0) / 2).toFixed(1)} ${((pts[n - 1][1] + y0) / 2).toFixed(1)}Q`) + `${x0.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
       }
-      // a few drops thrown off round it
-      let drops = '';
-      for (let k = 0, m = 2 + Math.floor(Math.random() * 4); k < m; k++) {
-        const a = Math.random() * Math.PI * 2, r = 46 + Math.random() * 14;
-        drops += `<circle cx="${(50 + r * Math.cos(a)).toFixed(1)}" cy="${(50 + r * Math.sin(a)).toFixed(1)}" r="${(1.2 + Math.random() * 2.6).toFixed(1)}"/>`;
+      return d + 'Z';
+    };
+    const blob = () => {
+      // the pool, round the point, and tongues that run out from it in a few directions, each spreading from the
+      // point at its own pace (--s where it starts, --d how long, --w how late, --e how it slows), so the edge is ragged
+      // all the way and the stain never grows as one shape
+      const pool = (d, sc, dur, wait) => `<path class="pool" style="--s:${sc.toFixed(2)}; --d:${dur.toFixed(2)}s; --w:${wait.toFixed(2)}s; --e:cubic-bezier(${rnd(.2, .45).toFixed(2)},${rnd(.3, .6).toFixed(2)},${rnd(.35, .55).toFixed(2)},1)" d="${d}"/>`;
+      const main = pool(outline(50, 50, rnd(20, 27), 13, .22), rnd(.15, .3), rnd(4.5, 6.5), 0);
+      let g = main;
+      const lobes = 3 + Math.floor(Math.random() * 4);
+      for (let k = 0; k < lobes; k++) {
+        // a tongue from the point outwards: it reaches back over the point, so it is joined to the pool at every moment and
+        // nothing ever comes loose and drifts
+        const a = Math.random() * Math.PI * 2, reach = rnd(26, 38), half = reach / 2;
+        g += pool(outline(50 + half * Math.cos(a), 50 + half * Math.sin(a), half + 3, 11, .2, rnd(7, 13), a), rnd(.15, .3), rnd(3.5, 7), rnd(0, 1.2));
       }
       const id = 'ink' + Math.floor(Math.random() * 1e9);
-      return `<svg viewBox="0 0 100 100" aria-hidden="true"><filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="${Math.floor(Math.random() * 999)}"/>`
-        + `<feDisplacementMap in="SourceGraphic" scale="7"/></filter><g filter="url(#${id})"><path d="${d}Z"/>${drops}</g></svg>`;
+      return `<svg viewBox="0 0 100 100" aria-hidden="true"><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="${rnd(.07, .12).toFixed(3)}" numOctaves="3" seed="${Math.floor(Math.random() * 999)}"/>`
+        + `<feDisplacementMap in="SourceGraphic" scale="${rnd(7, 11).toFixed(1)}"/></filter><radialGradient id="${id}t" cx="50" cy="50" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor"/>`
+        + `<stop offset=".35" stop-color="currentColor" stop-opacity=".8"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>`
+        // the ink lies thickest where it landed and thins out towards the edge: the pool once more over the stain, filled
+        // with a gradient from the point, spreading with it
+        + `<g filter="url(#${id})"><g opacity=".7">${g}</g><g fill="url(#${id}t)">${main}</g></g></svg>`;
     };
     const fade = () => {
       if (!stain) return;
@@ -889,13 +1001,16 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
         const r = card.getBoundingClientRect(), size = 70 + Math.random() * 60;
         stain = document.createElement('span'); stain.className = 'ink'; stain.innerHTML = blob();
         stain.style.cssText = `left:${ox - r.left - size / 2}px; top:${oy - r.top - size / 2}px; width:${size}px; height:${size}px; --rot:${Math.floor(Math.random() * 360)}deg`;
-        card.append(stain);
+        let pad = card.querySelector(':scope > .ink-pad');
+        if (!pad) { pad = document.createElement('span'); pad.className = 'ink-pad'; pad.setAttribute('aria-hidden', 'true'); card.append(pad); }
+        pad.append(stain);
       }, 3000);
     });
     card.addEventListener('pointerleave', () => { clearTimeout(timer); rest = false; fade(); });
   }
 }
 
+await pause();
 /* ================= the Museum of the 20th Century: open brickwork ================= */
 // While the museum is open, a faint brick bond in grey lies on the page behind its card, like the museum's façade.
 // Around the mouse the bond is laid again as a perforated wall: each brick narrows in its place, still resting on the
@@ -991,53 +1106,8 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
   }
 }
 
-/* ================= Wandering Wayfarer: footsteps ================= */
-// While the map of the Archive rolls up, someone walks along its top from left to right, not in a straight line: footprints, left and right in
-// turn, each fading over a few seconds. The mouse leaves none
-if (!reduced) {
-  const panel = $('#archive'), map = panel && $('.map', panel);
-  if (map) {
-    const cv = document.createElement('canvas'); cv.className = 'sense-trail'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
-    const ctx = cv.getContext('2d'), STRIDE = 34, SIDE = 7, LIFE = 2000, WALK = 1200, steps = [];
-    let raf = 0;
-    const size = () => { const k = devicePixelRatio || 1; cv.width = innerWidth * k; cv.height = innerHeight * k; ctx.setTransform(k, 0, 0, k, 0, 0); };
-    size(); addEventListener('resize', size);
-    // one footprint: a sole and a heel, turned the way of walking
-    const foot = (x, y, ang, alpha, ink) => {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.fillStyle = `rgba(${ink},${alpha.toFixed(3)})`;
-      ctx.beginPath(); ctx.ellipse(0, -3.2, 3.4, 5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, 5.2, 2.6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    };
-    const draw = (now) => {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      const ink = document.documentElement.dataset.theme === 'dark' ? '235,235,242' : '35,35,40';
-      while (steps.length && now - steps[0][3] > LIFE) steps.shift();
-      for (const [x, y, ang, t] of steps) if (now >= t) { const k = 1 - (now - t) / LIFE; foot(x, y, ang, .22 * k * k, ink); }
-      raf = steps.length ? requestAnimationFrame(draw) : 0;
-    };
-    // the walk: along the top of the map, wandering up and down, from left to right; done in 1.2 seconds, well before the
-    // rolling up of the map (2.6 seconds, slow at the end) reaches the top
-    map.addEventListener('animationstart', (e) => {
-      if (e.animationName !== 'mapUp') return;
-      const r = map.getBoundingClientRect(), x0 = Math.max(16, r.left + 14), x1 = Math.min(innerWidth - 16, r.right - 14);
-      const yc = r.top + Math.min(46, r.height * .12), p1 = Math.random() * 6, p2 = Math.random() * 6, L = x1 - x0;
-      // a path that wanders: two waves of different lengths, gently up and down
-      const path = (x) => yc + 16 * Math.sin(p1 + (x - x0) / L * Math.PI * 2.2) + 7 * Math.sin(p2 + (x - x0) / L * Math.PI * 6.5);
-      // footprints at equal steps along it
-      const pts = [];
-      for (let x = x0, run = STRIDE, px = x0, py = path(x0); x <= x1; x += 2) {
-        const y = path(x); run += Math.hypot(x - px, y - py); px = x; py = y;
-        if (run >= STRIDE) { run = 0; pts.push([x, y, Math.atan2(path(x + 2) - y, 2)]); }
-      }
-      const t0 = performance.now(), n = pts.length;
-      steps.length = 0;
-      pts.forEach(([x, y, ang], i) => { const sd = i % 2 ? 1 : -1; steps.push([x + Math.cos(ang + Math.PI / 2) * SIDE * sd, y + Math.sin(ang + Math.PI / 2) * SIDE * sd, ang, t0 + WALK * i / Math.max(1, n - 1)]); });
-      if (!raf) raf = requestAnimationFrame(draw);
-    });
-  }
-}
-
+await pause();
+await pause();
 /* ================= light and dark ================= */
 // The OS decides until the visitor presses the button; that choice is then remembered.
 const darkOS = matchMedia('(prefers-color-scheme: dark)');
@@ -1045,7 +1115,7 @@ const savedTheme = () => { try { return localStorage.getItem('theme'); } catch (
 // the app screenshots that have a dark copy change with the theme, in the row and in the open viewer
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
-  $$('.thumbs img[data-f]').forEach(img => { img.src = `/assets/img/projects/thumbs/${themed({ f: img.dataset.f, dark: true })}.jpg`; });
+  $$('.thumbs img[data-f]').forEach(img => { img.src = `/assets/img/projects/thumbs/${themed({ f: img.dataset.f, dark: true })}.webp`; });
   if (lb.classList.contains('open') && lbSet[lbAt]?.dark) lbImg.src = `/assets/img/projects/${themed(lbSet[lbAt])}.jpg`;
 }
 $('#themeBtn').addEventListener('click', () => {
@@ -1062,6 +1132,7 @@ darkOS.addEventListener('change', e => { if (!['light', 'dark'].includes(savedTh
   applyTheme(document.documentElement.dataset.theme || 'light');
 }
 
+await pause();
 /* ================= contact, privacy and cookies: one popover open at a time ================= */
 const pops = [[$('#contactBtn'), $('#contactPop')], [$('#cookieBtn'), $('#privacyPop')], [$('#langBtn'), $('#langPop')]];
 // a flag keeps the tab you are on, and the next page skips the greeting: you are already here
@@ -1090,6 +1161,7 @@ pops.forEach(([b, p], k) => b.addEventListener('click', e => { e.stopPropagation
 document.addEventListener('click', e => { if (!pops.some(([, p]) => p.contains(e.target))) setPop(-1, false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setPop(-1, false); });
 
+await pause();
 /* ================= visitor counts (GoatCounter: no cookies, no personal data) ================= */
 // Set GOATCOUNTER to the code chosen at goatcounter.com, e.g. 'ramymaher', to switch counting on.
 // Each tab is counted as its own page (/about, /archive ...), so the dashboard shows which
@@ -1107,8 +1179,9 @@ function countView(id) {
   if (window.goatcounter && window.goatcounter.count && id) window.goatcounter.count({ path: (LANG === 'en' ? '/' : '/' + LANG + '/') + id, title: id });
 }
 
+await pause();
 /* ================= carousel with swipe ================= */
-function carousel({ car, trackEl, prev, next, count, dots, onChange }) {
+function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true }) {
   const slides = [...trackEl.children];
   const n = slides.length;
   const rtl = isRtl(car), S = rtl ? 1 : -1;
@@ -1121,7 +1194,7 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange }) {
     count.textContent = `${i + 1}/${n}`;
     prev.disabled = i === 0; next.disabled = i === n - 1;
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
-    slides.forEach((s, j) => s.setAttribute('aria-hidden', j !== i));
+    slides.forEach((s, j) => { s.setAttribute('aria-hidden', j !== i); s.inert = j !== i; });   // out of sight is out of reach
     car.style.height = slides[i].offsetHeight + 'px';
     if (i !== old) playLogos(car, (i < old ? 1 : -1) * (rtl ? -1 : 1));
     onChange && onChange(i, old, fromUser);
@@ -1152,7 +1225,7 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange }) {
     }
     const dn = rtl ? -dx : dx;   // as if left to right
     const edge = (i === 0 && dn > 0) || (i === n - 1 && dn < 0);
-    trackEl.style.transform = `translateX(calc(${S * i * 100}% + ${edge ? dx / 3 : dx}px))`;
+    if (live) trackEl.style.transform = `translateX(calc(${S * i * 100}% + ${edge ? dx / 3 : dx}px))`;
   });
   const end = () => {
     if (!down) return;
@@ -1174,6 +1247,7 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange }) {
   return { show, get index() { return i; } };
 }
 
+await pause();
 /* ================= typewriter ================= */
 // Types a limerick up to its last line, then waits: a click or tap on the poem types the fifth.
 function typer(host, text, { speed = 30, lineGap = 240 } = {}) {
@@ -1225,6 +1299,7 @@ function typer(host, text, { speed = 30, lineGap = 240 } = {}) {
   return tw;
 }
 
+await pause();
 /* ================= writing ================= */
 const LIMERICKS = [
 `I took a myriad of endless trips,
@@ -1267,11 +1342,50 @@ const poems = carousel({
   },
 });
 
+await pause();
 /* ================= architecture and design ================= */
 const CARS = {};
+/* Writing: a pile of paper. Three sheets lie under the page in front, each a little out of line. Going on, a copy of the
+   page in front lifts off to the side and slides under the pile, while the next page is already in front; going back,
+   the page is pulled out from under the pile and laid on top of the one that was there */
+const writingCard = $('#writing .glass.card');
+let turnPage = () => {};
+if (writingCard) {
+  const pile = document.createElement('div'); pile.className = 'sheets'; pile.setAttribute('aria-hidden', 'true');
+  pile.innerHTML = '<i></i><i></i><i></i>'; writingCard.before(pile);
+  const fit = () => { Object.assign(pile.style, { left: writingCard.offsetLeft + 'px', top: writingCard.offsetTop + 'px', width: writingCard.offsetWidth + 'px', height: writingCard.offsetHeight + 'px' }); };
+  new ResizeObserver(fit).observe(writingCard); fit();
+  const dir = isRtl(writingCard) ? -1 : 1;
+  let ghost = null;
+  turnPage = (i, old) => {
+    writingCard.dataset.pg = i % 2;
+    if (i === old) return;
+    const pad = $('.ink-pad', writingCard);
+    if (ghost) { ghost.remove(); ghost = null; writingCard.classList.remove('from-back'); }
+    if (reduced || !writingCard.offsetWidth) { if (pad) pad.replaceChildren(); return; }
+    // the page as it was, with its own words, scroll and ink
+    const g = writingCard.cloneNode(true);
+    g.classList.remove('to-back', 'from-back'); g.classList.add('sheet-ghost'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    g.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+    g.dataset.pg = old % 2;
+    const tr = $('.car-track', g), n = tr.children.length;
+    tr.style.transform = `translateX(${-dir * old * 100}%)`;
+    [...tr.children].forEach((sl, j) => sl.setAttribute('aria-hidden', j !== old));
+    const num = $('.card-head .num', g); if (num) num.textContent = `${old + 1}/${n}`;
+    Object.assign(g.style, { left: writingCard.offsetLeft + 'px', top: writingCard.offsetTop + 'px', width: writingCard.offsetWidth + 'px', height: writingCard.offsetHeight + 'px', '--dir': dir });
+    writingCard.after(g);
+    const from = $$('.car-track > .slide', writingCard)[old], to = tr.children[old];
+    if (from && to) to.scrollTop = from.scrollTop;
+    if (pad) pad.replaceChildren();   // the ink stays on the page it fell on
+    ghost = g;
+    const done = () => { if (ghost === g) { g.remove(); ghost = null; } writingCard.classList.remove('from-back'); };
+    if (i > old) { g.classList.add('to-back'); g.addEventListener('animationend', done, { once: true }); }
+    else { writingCard.style.setProperty('--dir', dir); writingCard.classList.remove('from-back'); void writingCard.offsetWidth; writingCard.classList.add('from-back'); writingCard.addEventListener('animationend', (e) => { if (e.target === writingCard) done(); }, { once: true }); }
+  };
+}
 CARS.architecture = carousel({ car: $('#archCar'), trackEl: $('#archTrack'), prev: $('#archPrev'), next: $('#archNext'), count: $('#archCount'), dots: $('#archDots') });
 CARS.design = carousel({ car: $('#desCar'), trackEl: $('#desTrack'), prev: $('#desPrev'), next: $('#desNext'), count: $('#desCount'), dots: $('#desDots') });
-CARS.writing = carousel({ car: $('#writCar'), trackEl: $('#writTrack'), prev: $('#writPrev'), next: $('#writNext'), count: $('#writCount'), dots: $('#writDots') });
+CARS.writing = carousel({ car: $('#writCar'), trackEl: $('#writTrack'), prev: $('#writPrev'), next: $('#writNext'), count: $('#writCount'), dots: $('#writDots'), live: false, onChange: (i, old) => turnPage(i, old) });
 
 // Building 8: the button swaps the render for the animation of the motion (3.5 MB, loaded only
 // when asked for) and back
@@ -1293,13 +1407,22 @@ $$('.b8-stage').forEach(st => {
   flip.addEventListener('click', () => openLb(set(), 1, flip));
 });
 
-// A model zooms with the wheel only when the wheel starts on it. A scroll that began beside it goes on scrolling the
-// page when the model slides under the pointer, instead of turning into a zoom (a pause of a third of a second ends one
-// turn of the wheel, a trackpad's glide included)
+// A model zooms with the wheel only once it has been clicked (or touched, or a trackpad pinched on it): until then the
+// wheel scrolls the page past it, and a short note says how to zoom. Moving the pointer out of the model, or clicking
+// elsewhere, hands the wheel back to the page
 const wheelOnly = (() => {
-  let last = -1e9, owner = null;
-  addEventListener('wheel', (e) => { if (e.timeStamp - last > 330) owner = e.target.closest ? e.target.closest('.b8-3d') : null; last = e.timeStamp; }, { capture: true, passive: true });
-  return (box) => box.addEventListener('wheel', (e) => { if (owner !== box) e.stopPropagation(); }, { capture: true });
+  let active = null;
+  addEventListener('pointerdown', (e) => { active = e.target.closest ? e.target.closest('.b8-3d') : null; }, { capture: true, passive: true });
+  return (box) => {
+    const note = document.createElement('div'); note.className = 'zoom-note'; note.textContent = t('Click the model to zoom'); box.append(note);
+    let hide = 0;
+    box.addEventListener('pointerleave', () => { if (active === box) active = null; });
+    box.addEventListener('wheel', (e) => {
+      if (active === box || e.ctrlKey) return;   // in use, or a pinch on a trackpad: the model zooms
+      e.stopPropagation();                         // otherwise the page scrolls on
+      note.classList.add('on'); clearTimeout(hide); hide = setTimeout(() => note.classList.remove('on'), 1400);
+    }, { capture: true });
+  };
 })();
 
 const framed = matchMedia('(min-width: 901px)');   // the width from which the cards fill the screen (as in the CSS)
@@ -1934,11 +2057,14 @@ $$('.ng-build').forEach(fig => {
     }
     range.addEventListener('input', () => { stop(); set(+range.value); });
     let timer = 0;
-    function stop() { clearTimeout(timer); timer = 0; playBtn.setAttribute('aria-pressed', 'false'); }
+    function stop() { if (timer > 0) clearTimeout(timer); timer = 0; playBtn.setAttribute('aria-pressed', 'false'); }
     function play() {
       playBtn.setAttribute('aria-pressed', 'true');
-      let s = step >= 4 ? 0 : step + 1;
-      const next = () => { set(s); if (s < 4) { s++; timer = setTimeout(next, s === 4 ? 15000 : 3400); } else timer = setTimeout(stop, 18000); };
+      // from the first step to the fifth, one every two seconds; on the fifth it stays, the two paths running through
+      // the building, and the button stays pressed until the visitor stops it. Pressed again there, it does not start
+      // over: the slider takes the model back
+      let s = step;
+      const next = () => { set(s); if (s < 4) { s++; timer = setTimeout(next, 2000); } else timer = -1; };
       next();
     }
     playBtn.addEventListener('click', (e) => { e.stopPropagation(); timer ? stop() : play(); });
@@ -2411,7 +2537,7 @@ $$('.vb-story').forEach(st => {
   }
   if (slide) new ResizeObserver(fit).observe(slide);
   wide.addEventListener('change', fit);
-  const cap = f => { const d = $(`.vb-dot[data-f="${f}"]`, plan); return d ? d.getAttribute('aria-label') : $('h4', secs[st.k]).textContent; };
+  const cap = f => { const d = $(`.vb-dot[data-f="${f}"]`, plan); return d ? d.getAttribute('aria-label') : $('h3', secs[st.k]).textContent; };
   const pics = () => secs[st.k].dataset.pics.split(' ');
   function showPic(j) {
     const list = pics(); st.p = (j + list.length) % list.length;
@@ -2574,12 +2700,14 @@ $$('.ss-live iframe').forEach(fr => {
   io.observe(fr);
 });
 
+await pause();
 /* ================= apps ================= */
 CARS.apps = carousel({
   car: $('#appCar'), trackEl: $('#appTrack'), prev: $('#appPrev'), next: $('#appNext'),
   count: $('#appCount'), dots: $('#appDots'),
 });
 
+await pause();
 /* ================= apps: a computer and a phone ================= */
 // The Apps tab as two screens, a computer and a phone, side by side. The computer holds the desktop software
 // (Revitesse, RealStage), the phone the three phone apps (the slides marked data-device="pc" go on the computer).
@@ -2598,23 +2726,26 @@ CARS.apps = carousel({
 
   // the two devices
   const devices = el('div', 'devices');
-  const pc = el('div', 'device pc', '<div class="screen"><div class="glass-in"><div class="bar"><span class="clock"></span></div></div></div><div class="neck"></div><div class="foot"></div>');
-  const ph = el('div', 'device ph', '<div class="screen"><div class="glass-in"><div class="status"><span class="clock"></span><span class="power"><span class="pct"></span><span class="batt"><i></i></span></span></div></div></div>');
+  const pc = el('div', 'device pc', '<div class="screen"><div class="glass-in"><div class="bar"><span class="sky"></span><span class="clock"></span></div></div></div><div class="neck"></div><div class="foot"></div>');
+  const ph = el('div', 'device ph', '<div class="screen"><div class="glass-in"><div class="status"><span class="clock"></span><span class="power"><svg class="wifi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.4a9.3 9.3 0 0 1 12.4 0"/><path d="M9 15.7a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19" r="1.4"/></svg><span class="batt"><i></i></span></span></div></div></div>');
   devices.append(pc, ph);
   pc.setAttribute('aria-label', t('Computer')); ph.setAttribute('aria-label', t('Phone'));
   const icons = slides.map((s, k) => {
     const b = el('button', 'dicon'); b.type = 'button';
     // the logo as it ends up: the animated ones as their finished drawing
-    const STILL = { Revitesse: 'revitesse.png', RealStage: 'plug.svg', Bancanca: 'bancanca.svg' };
+    const STILL = { Revitesse: 'revitesse.webp', RealStage: 'plug.svg', Bancanca: 'bancanca.svg' };
     let logo;
-    if (STILL[name(s)]) { logo = el('span', 'logo', `<img src="/assets/img/logos/${STILL[name(s)]}" alt="">`); }
+    if (STILL[name(s)]) { logo = el('span', 'logo', `<img src="/assets/img/logos/${STILL[name(s)]}" alt="" width="180" height="180" loading="lazy">`); }
     else { logo = s.querySelector('.a-head .logo, .p-head .logo').cloneNode(true); logo.classList.remove('anim-logo'); logo.removeAttribute('data-player'); }
     logo.setAttribute('aria-hidden', 'true');
-    const tag = (s.querySelector('.a-head .tag, .p-head .tag') || {}).textContent || '';
+    // the line under the app's name; its dots (as in RealStage's) become middle dots
+    const tEl = s.querySelector('.a-head .tag, .p-head .tag');
+    const tag = tEl ? [...tEl.childNodes].map((n) => (n.nodeName === 'I' ? ' · ' : n.textContent)).join('').replace(/\s+/g, ' ') : '';
     const txt = el('span', 'txt'); txt.append(el('span', 'name', name(s)), el('span', 'sub', tag.trim()));
     b.append(logo, txt);
     (s.dataset.device === 'pc' ? pc : ph).querySelector('.glass-in').append(b);
-    b.addEventListener('click', () => open(k));
+    // a click on an app of the device not yet chosen brings that device forward first; the next click opens the app
+    b.addEventListener('click', (e) => { const d = s.dataset.device === 'pc' ? 'pc' : 'ph'; if (devices.dataset.focus !== d) { e.stopPropagation(); turn(d); return; } open(k); });
     return b;
   });
   card.before(devices);
@@ -2643,13 +2774,20 @@ CARS.apps = carousel({
     const d = new Date(), hm = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
     ph.querySelector('.clock').textContent = hm;
     pc.querySelector('.clock').textContent = d.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + hm;
+    // a sun by day, a moon by night, beside the date
+    const day = d.getHours() >= 7 && d.getHours() < 19, sky = pc.querySelector('.sky');
+    if (sky.dataset.day !== String(day)) {
+      sky.dataset.day = day;
+      sky.innerHTML = day
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    }
   };
   tick(); setInterval(tick, 15000);
 
   // a battery that runs down slowly while the visitor stays, and never quite runs out
   let charge = 87;
   const battery = () => {
-    ph.querySelector('.pct').textContent = charge + '%';
     ph.querySelector('.batt i').style.setProperty('--b', charge / 100);
     ph.querySelector('.batt').classList.toggle('low', charge <= 20);
   };
@@ -2699,10 +2837,13 @@ CARS.apps = carousel({
   const T = { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)' };
   const FULL = 'inset(0px 0px 0px 0px round 10px)', ZOOM = [{ transform: 'scale(1.25)', opacity: 0 }, { transform: 'none', opacity: 1 }];
   const play = (k, dir, done) => {
-    origin(k); const icon = clipFor(k);
-    const a = card.animate([{ clipPath: FULL }, { clipPath: icon }], { ...T, direction: dir, fill: 'both' });
-    const rest = [...parts().map((p) => p.animate([{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0 }], { duration: T.duration, direction: dir, fill: 'both' })),
-      devices.animate(ZOOM, { ...T, direction: dir, fill: 'both' })];
+    origin(k); const icon = clipFor(k), opening = dir === 'reverse';
+    // the same path both ways, with the same easing, so opening settles into the card as gently as closing settles
+    // into the logo
+    const path = (f) => (opening ? [...f].reverse().map((x) => ({ ...x, offset: x.offset === undefined ? undefined : 1 - x.offset })) : f);
+    const a = card.animate(path([{ clipPath: FULL }, { clipPath: icon }]), { ...T, fill: 'both' });
+    const rest = [...parts().map((p) => p.animate(path([{ opacity: 1, offset: 0 }, { opacity: 0, offset: .4 }, { opacity: 0, offset: 1 }]), { duration: T.duration, fill: 'both' })),
+      devices.animate(path(ZOOM), { ...T, fill: 'both' })];
     a.onfinish = () => { done(); [a, ...rest].forEach((x) => x.cancel()); busy = false; };
   };
 
@@ -2753,6 +2894,61 @@ CARS.apps = carousel({
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen && panel.getAttribute('aria-hidden') !== 'true') home.click(); });
 })();
 
+await pause();
+/* ================= apps: the drafting mat ================= */
+// Behind the computer and the phone lies a grid of dots, fading out towards the edges, like a cutting mat. Around the
+// mouse the dots give way, pushed outwards like points under an attractor: the nearer the mouse, the further they move
+// and the darker they are; ten dots away nothing moves. They glide into the new shape over about half a second, and
+// settle back when the mouse leaves
+(() => {
+  const devices = document.querySelector('#apps .devices'); if (!devices) return;
+  const cv = document.createElement('canvas'); cv.className = 'mat'; cv.setAttribute('aria-hidden', 'true'); devices.prepend(cv);
+  const ctx = cv.getContext('2d'), GAP = 22, R = GAP * 10.5, PUSH = 18;
+  let w = 0, h = 0, raf = 0, mouse = null, sm = null, s = 0, last = 0;
+  const size = () => {
+    const k = devicePixelRatio || 1; w = devices.clientWidth; h = devices.clientHeight;
+    cv.width = w * k; cv.height = h * k; ctx.setTransform(k, 0, 0, k, 0, 0); draw();
+  };
+  const ink = () => (document.documentElement.dataset.theme === 'dark' ? '245,245,247' : '35,35,35');
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2, rx = .7 * w, ry = .75 * h, col = ink();
+    const x0 = cx - Math.ceil(cx / GAP) * GAP, y0 = cy - Math.ceil(cy / GAP) * GAP;
+    for (let y = y0; y <= h; y += GAP) for (let x = x0; x <= w; x += GAP) {
+      // how far out towards the fading edge (as the earlier mask: full up to 40%, nothing at 100%)
+      const e = Math.hypot((x - cx) / rx, (y - cy) / ry), fade = Math.max(0, Math.min(1, (1 - e) / .6));
+      if (fade <= 0) continue;
+      let px = x, py = y, near = 0;
+      if (sm && s > .001) {
+        const dx = x - sm[0], dy = y - sm[1], d = Math.hypot(dx, dy);
+        if (d < R && d > .01) { const f = 1 - d / R, push = PUSH * f * Math.sqrt(f) * s; px += dx / d * push; py += dy / d * push; near = f * s; }
+      }
+      // darker the nearer the mouse, fainter further away (but always visible), and fading towards the edges too
+      ctx.fillStyle = `rgba(${col},${((.15 + .075 * near) * fade).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(px, py, 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+  };
+  // each frame the push follows the mouse a little, so the dots glide rather than jump
+  const tick = (now) => {
+    const dt = last ? Math.min(50, now - last) : 16; last = now; const a = 1 - Math.exp(-dt / 165);   // about half a second to reach the new shape
+    const target = mouse ? 1 : 0;
+    if (mouse) sm = sm ? [sm[0] + (mouse[0] - sm[0]) * a, sm[1] + (mouse[1] - sm[1]) * a] : [...mouse];
+    s += (target - s) * a;
+    draw();
+    const still = Math.abs(target - s) < .002 && (!mouse || (Math.abs(mouse[0] - sm[0]) < .1 && Math.abs(mouse[1] - sm[1]) < .1));
+    if (still && !mouse) sm = null;
+    raf = still ? 0 : requestAnimationFrame(tick); if (!raf) last = 0;
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const at = (e) => { const b = devices.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; wake(); };
+  // with reduced motion the dots stay where they are
+  if (!reduced) { devices.addEventListener('pointermove', at); devices.addEventListener('pointerdown', at); }
+  devices.addEventListener('pointerleave', () => { mouse = null; wake(); });
+  new ResizeObserver(size).observe(devices); size();
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
+await pause();
 /* ================= archive: the map ================= */
 // Take me somewhere: one of the places on the map at random, and its newest video
 {
@@ -2764,7 +2960,11 @@ CARS.apps = carousel({
   else if (take) take.hidden = true;
 }
 const W = window.WW;
-const byCountry = d3.group(W.places, p => p.country);
+// small helpers in place of the map library's, for the numbers and the lists (the library itself comes with the map)
+const groupBy = (list, key) => list.reduce((m, x) => { const k = key(x); (m.get(k) || m.set(k, []).get(k)).push(x); return m; }, new Map());
+const sumOf = (list, f) => list.reduce((a, x) => a + (+f(x) || 0), 0);
+const maxOf = (list, f) => list.reduce((a, x) => Math.max(a, f(x)), -Infinity);
+const byCountry = groupBy(W.places, p => p.country);
 $('#sPlaces').textContent = W.places.length;
 $('#sCountries').textContent = byCountry.size;
 // Long videos and shorts are counted apart; data from before that split only has the total.
@@ -2807,7 +3007,124 @@ const regionName = (() => {
 })();
 const placeName = (n) => (I.t && I.t[n]) || n;
 
+// The countries and the places as lists: a click on either number opens it. Countries by name or by continent; places
+// by name or under their countries, the American ones under their states. Everything comes from the channel's data,
+// so the lists grow with the daily update
+{
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // the continent of each country, by its name in the data (a country not listed here is filed under "Elsewhere")
+  const CONT = {};
+  const add = (k, names) => names.split('|').forEach((n) => { CONT[n.trim()] = k; });
+  add('Europe', 'Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herzegovina|Bulgaria|Croatia|Cyprus|Czech Republic|Denmark|Estonia|Faroe Islands|Finland|France|Germany|Greece|Hungary|Iceland|Ireland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Malta|Moldova|Monaco|Montenegro|Netherlands|North Macedonia|Norway|Poland|Portugal|Romania|Russia|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|Vatican City|Greenland');
+  ['England | UK', 'Scotland | UK', 'Wales | UK', 'Northern Ireland | UK', 'Gibraltar | UK'].forEach((n) => { CONT[n] = 'Europe'; });
+  add('Asia', 'Afghanistan|Armenia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Georgia|Hong Kong|India|Indonesia|Iran|Iraq|Japan|Jordan|Kazakhstan|Kuwait|Kyrgyzstan|Laos|Lebanon|Macau|Malaysia|Maldives|Mongolia|Myanmar|Nepal|North Korea|Oman|Pakistan|Palestine|Philippines|Qatar|Saudi Arabia|Singapore|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Turkey|Turkmenistan|United Arab Emirates|Uzbekistan|Vietnam|Yemen');
+  add('Africa', 'Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cameroon|Cape Verde|Central African Republic|Chad|Comoros|Democratic Republic of the Congo|Congo|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Guinea-Bissau|Ivory Coast|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Niger|Nigeria|Rwanda|Senegal|Seychelles|Sierra Leone|Somalia|South Africa|South Sudan|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe');
+  add('North America', 'United States|Canada|Mexico|Guatemala|Belize|Honduras|El Salvador|Nicaragua|Costa Rica|Panama|Cuba|Jamaica|Haiti|Dominican Republic|Bahamas|Barbados|Trinidad and Tobago|Puerto Rico|Bermuda');
+  add('South America', 'Argentina|Bolivia|Brazil|Chile|Colombia|Ecuador|Guyana|Paraguay|Peru|Suriname|Uruguay|Venezuela');
+  add('Oceania', 'Australia|New Zealand|Fiji|Papua New Guinea|Samoa|Tonga|Vanuatu|Solomon Islands|French Polynesia');
+  const ORDER = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Elsewhere'];
+  const cmp = new Intl.Collator(LOCALE).compare;
+
+  const box = document.createElement('div'); box.className = 'ww-list'; box.hidden = true;
+  box.innerHTML = `<div class="ww-panel" role="dialog" aria-modal="true" aria-labelledby="wwTitle"><div class="ww-head"><h3 id="wwTitle"></h3>
+    <button class="arrow ww-close" type="button" aria-label="${esc(t('Close'))}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="ww-sort" role="group"></div><div class="ww-body"></div></div>`;
+  document.body.append(box);
+  const sep = LANG === 'ar' ? '، ' : ', ';
+  const walks = (c) => ((W.playlists || {})[c] ? `<a href="https://www.youtube.com/playlist?list=${esc(W.playlists[c])}" target="_blank" rel="noopener">${esc(t('All the walks from here'))}</a>` : '');
+  const watch = (p) => (p.v ? `<a href="https://www.youtube.com/watch?v=${esc(p.v)}" target="_blank" rel="noopener">${esc(t('Watch a video'))}</a>` : '');
+  // the places of one country, by name; the American ones by state, then by name
+  const placesOf = (ps) => [...ps].sort((a, b) => cmp(a.state || '', b.state || '') || cmp(placeName(a.name), placeName(b.name)));
+  const countries = () => [...byCountry].map(([c, ps]) => ({ c, name: regionName(c), ps: placesOf(ps), n: sumOf(ps, (p) => p.n) }));
+  const shown = (p) => placeName(p.name);
+  // the capitals, by country as the data names them, so they can be set in semi-bold
+  const CAP = { Albania: 'Tirana', Andorra: 'Andorra la Vella', Austria: 'Vienna', Belgium: 'Brussels', 'Bosnia and Herzegovina': 'Sarajevo', Bulgaria: 'Sofia',
+    Croatia: 'Zagreb', Cyprus: 'Nicosia', 'Czech Republic': 'Prague', Denmark: 'Copenhagen', Estonia: 'Tallinn', Finland: 'Helsinki', France: 'Paris',
+    Germany: 'Berlin', Greece: 'Athens', Hungary: 'Budapest', Iceland: 'Reykjavík', Ireland: 'Dublin', Italy: 'Rome', Kosovo: 'Pristina', Latvia: 'Riga',
+    Liechtenstein: 'Vaduz', Lithuania: 'Vilnius', Luxembourg: 'Luxembourg', Malta: 'Valletta', Moldova: 'Chișinău', Monaco: 'Monaco', Montenegro: 'Podgorica',
+    Netherlands: 'Amsterdam', 'North Macedonia': 'Skopje', Norway: 'Oslo', Poland: 'Warsaw', Portugal: 'Lisbon', Romania: 'Bucharest', 'San Marino': 'San Marino',
+    Serbia: 'Belgrade', Slovakia: 'Bratislava', Slovenia: 'Ljubljana', Spain: 'Madrid', Sweden: 'Stockholm', Switzerland: 'Bern', Ukraine: 'Kyiv',
+    'England | UK': 'London', 'Scotland | UK': 'Edinburgh', 'Wales | UK': 'Cardiff', 'Northern Ireland | UK': 'Belfast', 'Gibraltar | UK': 'Gibraltar',
+    Egypt: 'Cairo', Morocco: 'Rabat', Tunisia: 'Tunis', Algeria: 'Algiers', 'South Africa': 'Pretoria', Kenya: 'Nairobi', Japan: 'Tokyo', China: 'Beijing',
+    'South Korea': 'Seoul', India: 'New Delhi', Thailand: 'Bangkok', Vietnam: 'Hanoi', Turkey: 'Ankara', Jordan: 'Amman', Lebanon: 'Beirut',
+    'United Arab Emirates': 'Abu Dhabi', 'Saudi Arabia': 'Riyadh', Qatar: 'Doha', 'United States': 'Washington', Canada: 'Ottawa', Mexico: 'Mexico City',
+    Brazil: 'Brasília', Argentina: 'Buenos Aires', Chile: 'Santiago', Peru: 'Lima', Colombia: 'Bogotá', Australia: 'Canberra', 'New Zealand': 'Wellington' };
+  const isCap = (p) => CAP[p.country] === p.name;
+  const named = (p) => (isCap(p) ? `<strong class="cap">${esc(shown(p))}</strong>` : esc(shown(p)));
+  // a country's places; the American ones one state to a line, the state first
+  const subOf = (x) => {
+    if (!x.ps.some((p) => p.state)) return x.ps.map(named).join(' · ');
+    const st = [...groupBy(x.ps, (p) => p.state || '')];
+    return st.map(([s, ps]) => `<span class="ww-line">${s ? `<em>${esc(s)}</em> ` : ''}${ps.map(named).join(' · ')}</span>`).join('');
+  };
+  const countryRow = (x) => `<div class="ww-row ctry"><b>${esc(x.name)}<span class="ww-sub">${subOf(x)}</span></b><small>${esc(plural(x.ps.length, 'place') + sep + plural(x.n, 'video'))}</small></div>`;
+  const placeRow = (p, withCountry) => `<div class="ww-row${isCap(p) ? ' cap' : ''}"><b>${esc(shown(p))}<span class="ww-sub">${esc((withCountry ? regionName(p.country) + ' · ' : '') + plural(p.n, 'video'))}</span></b>${watch(p)}</div>`;
+  const group = (title) => `<div class="ww-group">${esc(title)}</div>`;
+
+  // the lists, each sortable by continent, by country or by posting date (when a place, or a country, first appeared
+  // on the channel); the direction button turns every order round: A–Z or Z–A, newest or oldest first
+  const byName = (a, b) => cmp(a.name, b.name);
+  // when a place first appeared on the channel (its first video), and a country (the first video of any of its places)
+  const first = (p) => p.f ?? p.r ?? 1e9;
+  const recent = (x) => maxOf(x.ps, first);
+  const conts = (dir) => (dir > 0 ? ORDER : [...ORDER].reverse());
+  const inCont = (c) => CONT[c] || 'Elsewhere';
+  const placesUnder = (ps, dir) => {
+    // the places of one country by name; the American ones by state first
+    const list = [...ps].sort((a, b) => dir * (cmp(a.state || '', b.state || '') || cmp(placeName(a.name), placeName(b.name))));
+    let st = null;
+    return list.map((p) => { const head = p.state && p.state !== st ? `<div class="ww-state">${esc(p.state)}</div>` : ''; st = p.state; return head + placeRow(p); }).join('');
+  };
+  const VIEWS = {
+    countries: {
+      title: () => `${byCountry.size} ${t('countries')}`, def: 'country',
+      continent: (dir) => { const cs = countries(); return conts(dir).map((k) => { const mine = cs.filter((x) => inCont(x.c) === k).sort((a, b) => dir * byName(a, b)); return mine.length ? group(t(k)) + mine.map(countryRow).join('') : ''; }).join(''); },
+      country: (dir) => countries().sort((a, b) => dir * byName(a, b)).map(countryRow).join(''),
+      date: (dir) => countries().sort((a, b) => dir * (recent(a) - recent(b))).map(countryRow).join(''),
+    },
+    places: {
+      title: () => `${W.places.length} ${t('places')}`, def: 'country',
+      continent: (dir) => conts(dir).map((k) => {
+        const mine = W.places.filter((p) => inCont(p.country) === k).sort((a, b) => dir * cmp(placeName(a.name), placeName(b.name)));
+        return mine.length ? group(t(k)) + mine.map((p) => placeRow(p, true)).join('') : '';
+      }).join(''),
+      country: (dir) => countries().sort((a, b) => dir * byName(a, b)).map((x) => group(x.name) + placesUnder(x.ps, dir)).join(''),
+      date: (dir) => [...W.places].sort((a, b) => dir * (first(a) - first(b))).map((p) => placeRow(p, true)).join(''),
+    },
+  };
+  const SORTS = [['continent', t('By continent')], ['country', t('By country')], ['date', t('By posting date')]];
+  let back = null, kind = null;
+  const pick = {}, dirs = {};   // the order and direction chosen for each list, kept while the page is open
+  const render = () => {
+    const v = VIEWS[kind], how = pick[kind] || v.def, dir = dirs[kind] || 1;
+    $('#wwTitle', box).textContent = v.title();
+    const turn = how === 'date' ? t(dir > 0 ? 'Newest first' : 'Oldest first') : t(dir > 0 ? 'A-Z' : 'Z-A');
+    $('.ww-sort', box).innerHTML = SORTS.map(([k, label]) => `<button type="button" data-sort="${k}" aria-pressed="${k === how}">${esc(label)}</button>`).join('')
+      + `<button type="button" class="ww-dir" data-dir aria-label="${esc(turn)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 20l-3.5-3.5M8 20l3.5-3.5M16 20V4M16 4l-3.5 3.5M16 4l3.5 3.5"/></svg>${esc(turn)}</button>`;
+    $('.ww-body', box).innerHTML = v[how](dir);
+    $('.ww-body', box).scrollTop = 0;
+  };
+  $('.ww-sort', box).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-dir')) dirs[kind] = -(dirs[kind] || 1); else pick[kind] = b.dataset.sort;
+    render();
+  });
+  const open = (k, from) => { back = from; kind = k; render(); box.hidden = false; $('.ww-close', box).focus(); };
+  const close = () => { if (box.hidden) return; box.hidden = true; if (back) back.focus(); };
+  $$('.stat-open[data-list]').forEach((b) => b.addEventListener('click', () => open(b.dataset.list, b)));
+  $('.ww-close', box).addEventListener('click', close);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+}
+
+// the map library and its helper, loaded once, when the Archive first opens
+const mapLibs = () => (window.d3 && window.topojson ? Promise.resolve() : Promise.all(
+  ['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js', 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js']
+    .map((src) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.crossOrigin = 'anonymous'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }))));
 function initMap() {
+  mapLibs().then(drawMap, () => { $('.loading', $('#map')).textContent = t('The map got lost on the way. Reload and it should find its way back.'); $('#archive').classList.add('ready'); });
+}
+function drawMap() {
   const host = $('#map'), tip = $('#mapTip');
   Promise.all([d3.json('/assets/data/countries-50m.json'), d3.json('/assets/data/uk-countries.json')]).then(([world, ukParts]) => {
     const geoms = world.objects.countries.geometries;
@@ -2940,6 +3257,7 @@ function initMap() {
   }).catch(() => { $('.loading', host).textContent = t('The map got lost on the way. Reload and it should find its way back.'); $('#archive').classList.add('ready'); });
 }
 
+await pause();
 /* ================= first visits ================= */
 const onFirstShow = {
   writing() {
@@ -2952,9 +3270,15 @@ const onFirstShow = {
 };
 // Slides sit off-screen inside the slider, where lazy loading never fires.
 function loadAppImages() { $$('#apps img[loading="lazy"]').forEach(img => { img.loading = 'eager'; }); }
-addEventListener('load', () => setTimeout(loadAppImages, 1500));
+if (document.readyState === 'complete') setTimeout(loadAppImages, 1500); else addEventListener('load', () => setTimeout(loadAppImages, 1500));
+// the map library fetched quietly once the page has loaded, so the Archive's map is quick when it is opened
+const fetchMapLibs = () => ['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js', 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js']
+  .forEach((href) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.crossOrigin = 'anonymous'; l.href = href; document.head.append(l); });
+// (once the greeting has long gone: nothing else then is still arriving while the page is first looked at)
+if (document.readyState === 'complete') setTimeout(fetchMapLibs, 6000); else addEventListener('load', () => setTimeout(fetchMapLibs, 6000));
 
 const [startTab, startSlide] = (document.documentElement.dataset.start || '').split('/');
+await pause();
 /* ================= About: the project browser ================= */
 // Every project of every tab as its own logo tile on a slowly drifting strip, turned like cards in a fan; drag it
 // through, click one to stop on it and read about it, or search all the projects' words. Built from the page itself,
@@ -2997,7 +3321,7 @@ const [startTab, startSlide] = (document.documentElement.dataset.start || '').sp
       // its own words for the strip, found by its place in the tab (or by name); an h4 there is the grey line under the title
       const note = $(`.dex-words [data-for="${tab}-${k}"], .dex-words [data-for="${title}"]`, box), sub = note && note.querySelector('h4');
       const own = note ? [...note.querySelectorAll('p')].map((p) => p.textContent.trim()) : [];
-      const words = [...s.querySelectorAll('p, dt, dd, li, figcaption, h4, .city-step span, .prize-line')].map(said);
+      const words = [...s.querySelectorAll('p, dt, dd, li, figcaption, h4, .vb-texts h3, .city-step span, .prize-line')].map(said);
       const caps = [...s.querySelectorAll('[data-imgs]')].flatMap((e) => e.dataset.imgs.split(';').map((x) => (x.split('|')[1] || '').trim()));
       const labels = [...s.querySelectorAll('.vb-dot[aria-label]')].map((e) => e.getAttribute('aria-label'));
       const desc = own.length ? own : [((s.querySelector('.prose p, .a-body p, .lead') || {}).textContent || '').trim()].filter(Boolean);
@@ -3006,7 +3330,7 @@ const [startTab, startSlide] = (document.documentElement.dataset.start || '').sp
   }
   { // the Archive: the Wandering Wayfarer channel's own logo on a tile, its words from the About page
     const tile = document.createElement('span'); tile.className = 'logo dex-archive';
-    tile.innerHTML = '<img src="/assets/img/logos/wandering-wayfarer.png" width="512" height="512" alt="" decoding="async">';
+    tile.innerHTML = '<img src="/assets/img/logos/wandering-wayfarer.webp" width="192" height="192" alt="" decoding="async">';
     const note = $('.dex-words [data-for="archive"]', box), own = [...note.querySelectorAll('p')].map((p) => p.textContent.trim());
     const lead = (($('#archive .lead') || {}).textContent || '').trim();
     items.push({ tab: 'archive', k: -1, title: W('archive'), meta: W('archive-meta'), logo: tile, desc: own, texts: [...own, lead] });
@@ -3183,4 +3507,7 @@ const [startTab, startSlide] = (document.documentElement.dataset.start || '').sp
 
 if (!location.hash && startTab) { go(startTab, { push: false }); if (CARS[startTab] && +startSlide) CARS[startTab].show(+startSlide, false); }
 else go(location.hash.slice(1) || DEFAULT, { push: false });
-})();
+booted();
+// for anything that builds on the page (the previews): all of it has started
+document.dispatchEvent(new Event('site-ready'));
+});
