@@ -2796,7 +2796,10 @@ await pause();
   // turning to a device: the mouse on its way over it, a tap on it, or the keyboard on one of its icons
   const turn = (d) => { if (d) devices.dataset.focus = d; else delete devices.dataset.focus; };
   // a click beside both devices puts them side by side again
-  devices.addEventListener('click', (e) => { if (!e.target.closest('.device')) turn(null); });
+  document.addEventListener('click', (e) => {
+    if (isOpen || busy || !devices.dataset.focus || panel.getAttribute('aria-hidden') === 'true') return;
+    if (!e.target.closest('#apps .device')) turn(null);
+  });
   pc.addEventListener('click', (e) => { if (!e.target.closest('.dicon')) turn('pc'); });
   ph.addEventListener('click', (e) => { if (!e.target.closest('.dicon')) turn('ph'); });
   devices.addEventListener('focusin', (e) => { const d = e.target.closest('.device'); if (d) turn(d === pc ? 'pc' : 'ph'); });
@@ -2860,13 +2863,13 @@ await pause();
     if (push) history.pushState({ devApp: k }, '', location.href);
     if (reduced) { turn(d); panel.classList.add('app-open'); return; }
     busy = true;
-    const done = [];
+    const done = []; let splash = null;
     try {
       // 1. the device forward
       if (devices.dataset.focus !== d) { turn(d); await wait(620); }
       // 2. the app opens on the screen, out of its icon
       const glass = dev.querySelector('.glass-in'), logo = icons[k].querySelector('.logo');
-      const splash = el('div', 'dev-splash'), sLogo = logo.cloneNode(true);
+      splash = el('div', 'dev-splash'); const sLogo = logo.cloneNode(true);
       splash.append(sLogo, el('span', 'name', name(slides[k])));
       const acc = slides[k].style.getPropertyValue('--acc'); if (acc) splash.style.setProperty('--acc', acc);
       glass.append(splash);
@@ -2876,25 +2879,27 @@ await pause();
       done.push(sLogo.animate([{ transform: `translate(${l.left - s.left}px, ${l.top - s.top}px) scale(${l.width / s.width})` }, { transform: 'none' }], T2));
       done.push(splash.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], T2));
       await done[0].finished; await wait(180);
-      // 3. the screen grows until it fills the page; the frame, the other device and the mat fade
-      const D = devices.getBoundingClientRect(), G = glass.getBoundingClientRect();
-      const z = Math.max(D.width / G.width, D.height / G.height);
-      const x = D.width / 2 - (G.left + G.width / 2 - D.left) * z, y = D.height / 2 - (G.top + G.height / 2 - D.top) * z;
-      panel.classList.add('app-growing'); devices.style.transformOrigin = '0 0';
-      const T3 = { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'both' };
-      const grow = devices.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${z})` }], T3); done.push(grow);
-      for (const o of [devices.querySelector('.mat'), d === 'pc' ? ph : pc, ...dev.querySelectorAll(':scope > :not(.screen)')]) if (o) done.push(o.animate([{ opacity: getComputedStyle(o).opacity }, { opacity: 0 }], { duration: 280, fill: 'both' }));
-      done.push(dev.querySelector('.screen').animate([{ borderColor: 'transparent' }], { duration: 280, fill: 'both' }));
+      // 3. the screen grows into the app's page: its edges move out to the page's own edges (the page waits unseen
+      //    beneath), so it never grows past them; the logo and the name keep their size; the devices and the mat fade
+      const G = glass.getBoundingClientRect(), fromR = getComputedStyle(dev.querySelector('.screen')).borderRadius;
+      sLogo.style.setProperty('--d', sLogo.getBoundingClientRect().width + 'px');
+      splash.lastChild.style.fontSize = getComputedStyle(splash.lastChild).fontSize; splash.style.gap = getComputedStyle(splash).rowGap;
+      panel.classList.add('app-moving'); place(); card.style.opacity = '0';
+      const C = card.getBoundingClientRect(), Wr = wrap.getBoundingClientRect(), toR = getComputedStyle(card).borderRadius;
+      const box = (r, rad) => ({ left: r.left - Wr.left + 'px', top: r.top - Wr.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad });
+      splash.classList.add('free'); wrap.append(splash);
+      const grow = splash.animate([box(G, fromR), box(C, toR)], { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'both' }); done.push(grow);
+      done.push(devices.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'both' }));
       await grow.finished;
-      // 4. the app's page takes over from the screen
-      panel.classList.add('app-moving'); place();
+      // 4. the app's page shows through
+      card.style.opacity = '';
       const show = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' }); done.push(show);
+      done.push(splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'both' }));
       await show.finished;
       panel.classList.remove('app-moving'); panel.classList.add('app-open'); unplace();
-      splash.remove();
       if (!framed()) scrollTo({ top: card.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 14, behavior: 'instant' });
     } finally {
-      done.forEach((a) => a.cancel()); devices.style.transformOrigin = ''; panel.classList.remove('app-growing', 'app-moving');
+      done.forEach((a) => a.cancel()); if (splash) splash.remove(); card.style.opacity = ''; panel.classList.remove('app-moving');
       if (isOpen) panel.classList.add('app-open');
       busy = false;
     }

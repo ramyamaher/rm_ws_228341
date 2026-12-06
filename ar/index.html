@@ -1275,19 +1275,19 @@ body{background:transparent}
 .devices{flex:1; min-height:0; position:relative; container-type:size; --line-ink:color-mix(in srgb, var(--ink) 78%, transparent);
   --pcw:54cqw; --phw:20cqw; --gap:4cqw; --edge:1.5cqw;
   transform-origin:var(--ox,50%) var(--oy,50%); transition:transform .36s cubic-bezier(.2,.8,.2,1), opacity .3s ease}
-.devices[data-focus="pc"]{--pcw:90cqw; --pcmax:137cqh; --phw:11cqw}
+/* the computer chosen takes the width but for a small phone at its side, so the phone can still be chosen */
+.devices[data-focus="pc"]{--edge:.5cqw; --sgap:1.5cqw; --phw:8cqw; --pcw:calc(100cqw - var(--phw) - 2 * var(--edge) - var(--sgap)); --pcmax:137cqh}
 .devices[data-focus="ph"]{--pcw:30cqw; --phw:90cqw; --phmax:42.6cqh}
 .device{position:absolute; top:50%; translate:0 -50%; display:flex; flex-direction:column; align-items:center; color:var(--ink); cursor:pointer;
   --PC:min(var(--pcw), var(--pcmax, 128cqh)); --PH:min(var(--phw), var(--phmax, 44cqh));
   transition:width .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), opacity .35s ease}
-/* the computer chosen takes nine tenths of the width: the phone steps out of its way until a click beside it */
-.devices[data-focus="pc"] .ph{opacity:0; pointer-events:none}
+
 .device .screen{container-type:inline-size; position:relative; width:100%; background:var(--bg)}
 /* side by side, the pair centred */
 .pc{width:var(--PC); left:calc((100cqw - var(--PC) - var(--gap) - var(--PH)) / 2)}
 .ph{width:var(--PH); left:calc((100cqw - var(--PC) - var(--gap) - var(--PH)) / 2 + var(--PC) + var(--gap))}
 /* one chosen: it in the middle, the other at its edge */
-.devices[data-focus="pc"] .pc{left:calc((100cqw - var(--PC)) / 2)}
+.devices[data-focus="pc"] .pc{left:calc((100cqw - var(--PH) - var(--edge) - var(--sgap) - var(--PC)) / 2)}
 .devices[data-focus="pc"] .ph{left:calc(100cqw - var(--PH) - var(--edge))}
 .devices[data-focus="ph"] .ph{left:calc((100cqw - var(--PH)) / 2)}
 .devices[data-focus="ph"] .pc{left:var(--edge)}
@@ -1347,6 +1347,8 @@ html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
   background:color-mix(in srgb, var(--acc, var(--ink)) 7%, var(--bg)); pointer-events:none}
 .dev-splash .logo{--d:calc(var(--u) * 104); width:var(--d); height:var(--d); margin:0; flex:none; transform-origin:0 0}
 .dev-splash .name{font-size:calc(var(--u) * 22); font-weight:650; color:var(--ink)}
+/* then out of the screen, its edges moving out to those of the app's page */
+.dev-splash.free{position:absolute; inset:auto; z-index:6; overflow:hidden}
 html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
 /* while the screen grows to fill the page, nothing of it shows past the tab */
 #apps.app-growing{overflow:clip}
@@ -1356,7 +1358,7 @@ html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
 /* ---------- narrow screens: still side by side, smaller; a tap on one brings it forward ---------- */
 @media (max-width:900px){
   .devices{flex:none; height:max(420px, calc(100svh - var(--hdr, 110px) - 70px)); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
-  .devices[data-focus="pc"]{--pcw:90cqw; --phw:10cqw}
+  .devices[data-focus="pc"]{--phw:10cqw}
   .devices[data-focus="ph"]{--pcw:15cqw; --phw:90cqw}
   .devices[data-focus="ph"] .pc{opacity:0; pointer-events:none}
   /* on a narrower screen the card has its arrows at the bottom: the back button takes the top right corner of the card,
@@ -2288,6 +2290,6 @@ destined to guide.</script></section>
 </main>
 
 <script defer src="/assets/data/places.js?v=e06ffa0812"></script>
-<script defer src="/assets/app.js?v=e80392428d"></script>
+<script defer src="/assets/app.js?v=229c53e198"></script>
 </body>
 </html>
