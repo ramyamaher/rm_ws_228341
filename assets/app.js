@@ -2745,7 +2745,7 @@ await pause();
     b.append(logo, txt);
     (s.dataset.device === 'pc' ? pc : ph).querySelector('.glass-in').append(b);
     // a click on an app of the device not yet chosen brings that device forward first; the next click opens the app
-    b.addEventListener('click', (e) => { const d = s.dataset.device === 'pc' ? 'pc' : 'ph'; if (devices.dataset.focus !== d) { e.stopPropagation(); turn(d); return; } open(k); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); open(k); });
     return b;
   });
   card.before(devices);
@@ -2847,19 +2847,57 @@ await pause();
     a.onfinish = () => { done(); [a, ...rest].forEach((x) => x.cancel()); busy = false; };
   };
 
-  function open(k, push = true) {
+  // Opening an app, as on a real device: the device comes forward and grows (if it was not the chosen one yet); the app
+  // opens on its screen out of its icon, its logo and name on its own ground; the screen then grows until it fills the
+  // page, while the frame, the other device and the mat fade; and the app's page takes over from it
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function open(k, push = true) {
     if (isOpen || busy) return;
+    const d = deviceOf(k), dev = d === 'pc' ? pc : ph;
     // the project, without the slide sideways
     track.classList.add('drag'); showApp(k); void track.offsetWidth; track.classList.remove('drag');
     isOpen = true;
     if (push) history.pushState({ devApp: k }, '', location.href);
-    if (reduced) { panel.classList.add('app-open'); return; }
+    if (reduced) { turn(d); panel.classList.add('app-open'); return; }
     busy = true;
-    panel.classList.add('app-moving'); place();
-    play(k, 'reverse', () => {
+    const done = [];
+    try {
+      // 1. the device forward
+      if (devices.dataset.focus !== d) { turn(d); await wait(620); }
+      // 2. the app opens on the screen, out of its icon
+      const glass = dev.querySelector('.glass-in'), logo = icons[k].querySelector('.logo');
+      const splash = el('div', 'dev-splash'), sLogo = logo.cloneNode(true);
+      splash.append(sLogo, el('span', 'name', name(slides[k])));
+      const acc = slides[k].style.getPropertyValue('--acc'); if (acc) splash.style.setProperty('--acc', acc);
+      glass.append(splash);
+      const g = glass.getBoundingClientRect(), l = logo.getBoundingClientRect(), s = sLogo.getBoundingClientRect();
+      const T2 = { duration: 460, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' };
+      done.push(splash.animate([{ clipPath: `inset(${l.top - g.top}px ${g.right - l.right}px ${g.bottom - l.bottom}px ${l.left - g.left}px round ${l.width / 2}px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], T2));
+      done.push(sLogo.animate([{ transform: `translate(${l.left - s.left}px, ${l.top - s.top}px) scale(${l.width / s.width})` }, { transform: 'none' }], T2));
+      done.push(splash.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }], T2));
+      await done[0].finished; await wait(180);
+      // 3. the screen grows until it fills the page; the frame, the other device and the mat fade
+      const D = devices.getBoundingClientRect(), G = glass.getBoundingClientRect();
+      const z = Math.max(D.width / G.width, D.height / G.height);
+      const x = D.width / 2 - (G.left + G.width / 2 - D.left) * z, y = D.height / 2 - (G.top + G.height / 2 - D.top) * z;
+      panel.classList.add('app-growing'); devices.style.transformOrigin = '0 0';
+      const T3 = { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'both' };
+      const grow = devices.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${z})` }], T3); done.push(grow);
+      for (const o of [devices.querySelector('.mat'), d === 'pc' ? ph : pc, ...dev.querySelectorAll(':scope > :not(.screen)')]) if (o) done.push(o.animate([{ opacity: getComputedStyle(o).opacity }, { opacity: 0 }], { duration: 280, fill: 'both' }));
+      done.push(dev.querySelector('.screen').animate([{ borderColor: 'transparent' }], { duration: 280, fill: 'both' }));
+      await grow.finished;
+      // 4. the app's page takes over from the screen
+      panel.classList.add('app-moving'); place();
+      const show = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' }); done.push(show);
+      await show.finished;
       panel.classList.remove('app-moving'); panel.classList.add('app-open'); unplace();
+      splash.remove();
       if (!framed()) scrollTo({ top: card.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 14, behavior: 'instant' });
-    });
+    } finally {
+      done.forEach((a) => a.cancel()); devices.style.transformOrigin = ''; panel.classList.remove('app-growing', 'app-moving');
+      if (isOpen) panel.classList.add('app-open');
+      busy = false;
+    }
   }
 
   function close() {
@@ -2891,7 +2929,10 @@ await pause();
 
   home.addEventListener('click', () => { if (history.state && history.state.devApp != null) history.back(); else close(); });
   addEventListener('popstate', () => { if (isOpen) close(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen && panel.getAttribute('aria-hidden') !== 'true') home.click(); });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.getAttribute('aria-hidden') === 'true') return;
+    if (isOpen) home.click(); else if (!busy && devices.dataset.focus) turn(null);
+  });
 })();
 
 await pause();
