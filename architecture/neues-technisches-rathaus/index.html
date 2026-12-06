@@ -99,7 +99,7 @@
 :root{
   color-scheme:light;
   --bg:#fff; --card:#fff; --soft:#f6f7f9; --trough:#eef0f3; --pill:#fff;
-  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.64);
+  --ink:rgb(35,35,35); --ink-2:rgba(35,35,35,.7); --ink-3:rgba(35,35,35,.64); --faint:rgba(35,35,35,.42);
   --line:rgba(35,35,35,.09);
   --shadow:0 18px 44px -18px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.04);
   --btn-bg:#fff; --btn-border:rgba(0,0,0,.1); --btn-hover:#f5f5f7;
@@ -111,7 +111,7 @@
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0d0e12; --card:#16171d; --soft:#1c1d24; --trough:#1c1d24; --pill:#2a2c36;
-  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#9c9ca1;
+  --ink:#f5f5f7; --ink-2:rgba(245,245,247,.72); --ink-3:#9c9ca1; --faint:rgba(245,245,247,.4);
   --line:rgba(255,255,255,.08);
   --shadow:0 12px 40px rgba(0,0,0,.3);
   --btn-bg:#1c1d24; --btn-border:rgba(255,255,255,.08); --btn-hover:#252732;
@@ -1114,6 +1114,24 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
 .tab-ind.still{transition:none}
 @media (max-width:760px){ .tabs .tab{transition:color .3s} .tabs .tab .lbl{transition:opacity .3s .15s} }
 
+/* ---------- the category bar without the pill: the words, faint; the open one in ink, with its icon beside it.
+   On a phone every tab is its icon, faint, and the open one adds its word ---------- */
+.tabs{background:none; box-shadow:none; padding:0; gap:clamp(18px,2.6vw,30px)}
+.tab-ind{display:none}
+.tab, .tabs .tab.on{background:none; box-shadow:none; font-weight:600; padding:0 2px; gap:0; color:var(--faint); transition:color .3s}
+.tabs .tab.on{color:var(--ink)}
+.tab:hover{color:var(--ink-2)}
+.tab svg{display:block; width:20px; height:20px; max-width:0; margin-inline-end:0; opacity:0; transition:max-width .4s var(--ease), margin .4s var(--ease), opacity .3s}
+.tab.on svg{max-width:20px; margin-inline-end:7px; opacity:1}
+.tab .lbl{min-width:0; max-width:none}
+@media (max-width:760px){
+  .tabs{gap:6px; width:100%; justify-content:space-between}
+  .tab, .tabs .tab.on{width:auto; height:40px; padding:0 6px}
+  .tab svg, .tab.on svg{max-width:22px; width:22px; height:22px; opacity:1; margin-inline-end:0}
+  .tabs .tab .lbl{max-width:0; width:auto; opacity:0; transition:max-width .4s var(--ease), opacity .3s .1s, margin .4s var(--ease)}
+  .tabs .tab.on .lbl{max-width:var(--lw,140px); opacity:1; margin-inline-start:7px}
+}
+
 /* ---------- Writing: the card comes in, then turns to paper, crumpled a little differently on every visit ---------- */
 #writing .glass.card{isolation:isolate}
 #writing .glass.card::before{content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
@@ -1255,11 +1273,13 @@ body{background:transparent}
 .devices{flex:1; min-height:0; position:relative; container-type:size; --line-ink:color-mix(in srgb, var(--ink) 78%, transparent);
   --pcw:54cqw; --phw:20cqw; --gap:4cqw; --edge:1.5cqw;
   transform-origin:var(--ox,50%) var(--oy,50%); transition:transform .36s cubic-bezier(.2,.8,.2,1), opacity .3s ease}
-.devices[data-focus="pc"]{--pcw:72cqw; --phw:11cqw}
-.devices[data-focus="ph"]{--pcw:30cqw; --phw:44cqw}
+.devices[data-focus="pc"]{--pcw:90cqw; --pcmax:137cqh; --phw:11cqw}
+.devices[data-focus="ph"]{--pcw:30cqw; --phw:90cqw; --phmax:42.6cqh}
 .device{position:absolute; top:50%; translate:0 -50%; display:flex; flex-direction:column; align-items:center; color:var(--ink); cursor:pointer;
-  --PC:min(var(--pcw), 128cqh); --PH:min(var(--phw), 44cqh);
-  transition:width .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1)}
+  --PC:min(var(--pcw), var(--pcmax, 128cqh)); --PH:min(var(--phw), var(--phmax, 44cqh));
+  transition:width .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), opacity .35s ease}
+/* the computer chosen takes nine tenths of the width: the phone steps out of its way until a click beside it */
+.devices[data-focus="pc"] .ph{opacity:0; pointer-events:none}
 .device .screen{container-type:inline-size; position:relative; width:100%; background:var(--bg)}
 /* side by side, the pair centred */
 .pc{width:var(--PC); left:calc((100cqw - var(--PC) - var(--gap) - var(--PH)) / 2)}
@@ -1320,14 +1340,23 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
 .dev-top{display:none}
 .dev-back svg{width:21px; height:21px}
 html[dir="rtl"] .dev-back svg{transform:scaleX(-1)}
+/* an app opening on its screen: its logo and name on the app's own ground, grown out of the icon (app.js) */
+.dev-splash{position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--u) * 16);
+  background:color-mix(in srgb, var(--acc, var(--ink)) 7%, var(--bg)); pointer-events:none}
+.dev-splash .logo{--d:calc(var(--u) * 104); width:var(--d); height:var(--d); margin:0; flex:none; transform-origin:0 0}
+.dev-splash .name{font-size:calc(var(--u) * 22); font-weight:650; color:var(--ink)}
+html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
+/* while the screen grows to fill the page, nothing of it shows past the tab */
+#apps.app-growing{overflow:clip}
 /* switching to a device without the growing, when an app closes into it */
 .devices.instant .device{transition:none}
 
 /* ---------- narrow screens: still side by side, smaller; a tap on one brings it forward ---------- */
 @media (max-width:900px){
   .devices{flex:none; height:max(420px, calc(100svh - var(--hdr, 110px) - 70px)); --pcw:58cqw; --phw:25cqw; --gap:5cqw; --edge:1cqw; margin-bottom:10px}
-  .devices[data-focus="pc"]{--pcw:74cqw; --phw:10cqw}
-  .devices[data-focus="ph"]{--pcw:15cqw; --phw:66cqw}
+  .devices[data-focus="pc"]{--pcw:90cqw; --phw:10cqw}
+  .devices[data-focus="ph"]{--pcw:15cqw; --phw:90cqw}
+  .devices[data-focus="ph"] .pc{opacity:0; pointer-events:none}
   /* on a narrower screen the card has its arrows at the bottom: the back button takes the top right corner of the card,
      beside the app's name */
   .dev-top{display:block; position:absolute; top:14px; right:14px; z-index:3}
@@ -1566,7 +1595,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 
             <h2>Professional Experience</h2>
             <p>My career spans more than ten years in architecture, computational design, BIM and digitalization in the AEC industry, mainly between Egypt, Germany and Switzerland. I hold the LEED Accredited Professional credential, and I write the software I need: four apps and an open-source Revit plugin so far.</p>
-            <p class="updated" data-updated="2026-11"></p>
+            <p class="updated" data-updated="2026-12"></p>
             <div class="chips"><a class="chip" href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener">My full profile on LinkedIn</a></div>
 
             <!-- every project of every tab: search them, or browse their logos -->
@@ -2256,7 +2285,7 @@ destined to guide.</script></section>
 <footer>Designed and built in Basel by Ramy Maher</footer>
 </main>
 
-<script defer src="/assets/data/places.js?v=599aa85d5a"></script>
-<script defer src="/assets/app.js?v=bb7b62754d"></script>
+<script defer src="/assets/data/places.js?v=e06ffa0812"></script>
+<script defer src="/assets/app.js?v=e80392428d"></script>
 </body>
 </html>
