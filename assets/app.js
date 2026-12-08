@@ -1,6 +1,6 @@
 // The page paints first (the greeting is already written), then everything here starts, one frame later;
 // straight away after a change of language, when there is no greeting to show.
-((start) => { try { if (sessionStorage.getItem('langSwitch')) return start(true); } catch (_) {} requestAnimationFrame(() => setTimeout(start, 0)); })(async (quick) => {
+((start) => { if (window.GREETING === false) return start(true); try { if (sessionStorage.getItem('langSwitch')) return start(true); } catch (_) {} requestAnimationFrame(() => setTimeout(start, 0)); })(async (quick) => {
 // between its parts the start-up lets the browser draw and answer, so no part holds the page up for long
 // (after a change of language it runs straight through, so the page opens on its tab without a frame in between)
 // (a message, not a timer: timers slow down to one a second in a tab out of sight)
@@ -714,6 +714,22 @@ await pause();
 // Each .thumbs lists its images as "file|caption;file|caption". Thumbnails load small;
 // the click opens the full image. An entry with no file is an empty slot for a later image.
 // A box marked data-dark has a "-dark" copy of each image, shown when the site is in dark mode.
+$$('.p-meta i, .tag i').forEach((i) => {
+  const p = i.previousSibling; if (!p || p.nodeType !== 3) return;
+  const m = p.data.match(/(\S+)\s*$/); if (!m) return;
+  const keep = document.createElement('span'); keep.className = 'nobr';
+  p.data = p.data.slice(0, m.index); i.before(keep); keep.append(m[1] + '\u00a0', i);
+});
+// a card that scrolls inside fades at its bottom edge while there is more below; at the end, the fade goes
+{
+  const SC = '.panel.fit .car-track > .slide, .panel.fit .card-scroll';
+  const upd = (el) => el.classList.toggle('fade-end', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+  const all = () => $$(SC).forEach(upd);
+  addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches(SC)) upd(e.target); }, true);
+  const ro = new ResizeObserver(all);
+  $$(SC).forEach((el) => { ro.observe(el); [...el.children].forEach((c) => ro.observe(c)); });
+  addEventListener('load', all); all();
+}
 const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
 let lbSet = [], lbAt = 0, lbFrom = null;
 const themed = (s) => s.f + (s.dark && document.documentElement.dataset.theme === 'dark' ? '-dark' : '');
@@ -836,12 +852,11 @@ function enter() {
 greet.addEventListener('click', enter);
 addEventListener('keydown', e => { if (!entered && ['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); enter(); } });
 greet.focus();
+let skipGreet = window.GREETING === false;   // the greeting switched off (see the top of index.html)
 try {
-  if (sessionStorage.getItem('langSwitch')) {
-    sessionStorage.removeItem('langSwitch');
-    entered = true; greet.remove(); document.documentElement.classList.remove('pre');
-  }
+  if (sessionStorage.getItem('langSwitch')) { sessionStorage.removeItem('langSwitch'); skipGreet = true; }
 } catch (_) {}
+if (skipGreet) { entered = true; greet.remove(); document.documentElement.classList.remove('pre'); }
 
 await pause();
 /* ================= the pointer ================= */
@@ -857,7 +872,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
     tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(move);
     const el = e.target.closest ? e.target : null;
     dot.classList.toggle('text', !!(el && el.closest('input, textarea, [contenteditable]')));
-    dot.classList.toggle('over', !!(el && el.closest('a, button, [role="button"], [role="tab"], label, select, .thumb, .dex-item, input[type="range"]')));
+    dot.classList.toggle('over', !!(el && el.closest('a[href], button:not(:disabled), [role="button"], [role="tab"], label, select, summary, .thumb, .dex-item, .country.doc, .city, .device, .tw.waiting, .num.pips i:not(.on), .dots i:not(.on), input[type="range"]')));   // over anything clickable the dot grows
     // on the screens of the drawn computer and phone, a computer's arrow
     dot.classList.toggle('arrow', !!(el && el.closest('#apps .device .screen')));
   }, { passive: true });
@@ -1181,6 +1196,18 @@ function countView(id) {
 
 await pause();
 /* ================= carousel with swipe ================= */
+// a counter as dots, the page one is on a dash; its numbers are kept for screen readers. A card with one page has no
+// counter at all; the dots come as soon as it has a second page
+function pips(el, i, n) {
+  if (!el) return;
+  el.classList.add('pips'); el.classList.toggle('solo', n < 2);
+  if (n < 2) { el.replaceChildren(); return; }
+  if (el.querySelectorAll('i').length !== n) {
+    el.innerHTML = '<span class="sr-title"></span>' + '<i></i>'.repeat(n);
+  }
+  el.querySelector('.sr-title').textContent = `${i + 1}/${n}`;
+  el.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === i));
+}
 function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true }) {
   const slides = [...trackEl.children];
   const n = slides.length;
@@ -1191,7 +1218,7 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
     const old = i;
     i = Math.max(0, Math.min(n - 1, k));
     trackEl.style.transform = `translateX(${S * i * 100}%)`;
-    count.textContent = `${i + 1}/${n}`;
+    pips(count, i, n);
     prev.disabled = i === 0; next.disabled = i === n - 1;
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
     slides.forEach((s, j) => { s.setAttribute('aria-hidden', j !== i); s.inert = j !== i; });   // out of sight is out of reach
@@ -1201,6 +1228,9 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
   }
   prev.addEventListener('click', () => show(i - 1));
   next.addEventListener('click', () => show(i + 1));
+  // a dot of the counter opens its project
+  if (count) count.addEventListener('click', (e) => { const d = e.target.closest('i'); if (d) show([...count.querySelectorAll('i')].indexOf(d)); });
+  dots.addEventListener('click', (e) => { const d = e.target.closest('i'); if (d) show([...dots.children].indexOf(d)); });
 
   let x0 = 0, y0 = 0, dx = 0, down = false, dragging = false, moved = false;
   car.addEventListener('pointerdown', e => {
@@ -1371,7 +1401,7 @@ if (writingCard) {
     const tr = $('.car-track', g), n = tr.children.length;
     tr.style.transform = `translateX(${-dir * old * 100}%)`;
     [...tr.children].forEach((sl, j) => sl.setAttribute('aria-hidden', j !== old));
-    const num = $('.card-head .num', g); if (num) num.textContent = `${old + 1}/${n}`;
+    pips($('.card-head .num', g), old, n);
     Object.assign(g.style, { left: writingCard.offsetLeft + 'px', top: writingCard.offsetTop + 'px', width: writingCard.offsetWidth + 'px', height: writingCard.offsetHeight + 'px', '--dir': dir });
     writingCard.after(g);
     const from = $$('.car-track > .slide', writingCard)[old], to = tr.children[old];
@@ -2500,29 +2530,13 @@ $$('.vb-story').forEach(st => {
   const para = s => $('p:not([class])', s);
   const words = secs.map(s => (para(s) || {}).textContent || '');
   let typing = null, built = false, render = false;
-  // type a step's words a letter at a time, with the limericks' caret; the space is kept by the other steps' words
+  // a step's words; the space is kept by the other steps' words
   const poemOf = s => { const src = $('.vb-poem-src', s); return src ? [$('.vb-poem', s), src.textContent.trim()] : null; };
   const settle = () => secs.forEach((s, j) => { const p = para(s); if (p) p.textContent = words[j]; const pm = poemOf(s); if (pm) { pm[0].textContent = pm[1]; pm[0].scrollTop = 0; pm[0].classList.remove('on'); } });
   function type(i) {
-    clearTimeout(typing); settle();
-    const p = para(secs[i]); if (!p) return;
+    settle();
     const pm = poemOf(secs[i]);
-    if (reduced) { if (pm) pm[0].classList.add('on'); return; }
-    const into = (el, text, then, follow) => {
-      const txt = document.createTextNode(''), caret = document.createElement('span'); caret.className = 'caret';
-      el.textContent = ''; el.append(txt, caret);
-      let k = 0;
-      const tick = () => {
-        k++; txt.data = text.slice(0, k);
-        if (follow) el.scrollTop = el.scrollHeight;
-        if (k >= text.length) { caret.remove(); if (then) then(); return; }
-        const ch = text[k - 1];
-        typing = setTimeout(tick, ch === '\n' ? 260 : /[.;:]/.test(ch) ? 220 : ch === ',' ? 120 : 14 + Math.random() * 18);
-      };
-      typing = setTimeout(tick, 300);
-    };
-    if (pm) { pm[0].textContent = ''; pm[0].classList.remove('on'); }
-    into(p, words[i], pm ? () => { pm[0].classList.add('on'); into(pm[0], pm[1], null, true); } : null);
+    if (pm) pm[0].classList.add('on');   // the words appear at once, no typing
   }
   // on a computer: the plan as wide as the card, or narrower if the story under it would not fit on the screen with
   // it; the same before the story and during it. While the story runs, it is as tall as the card's inside
@@ -2738,10 +2752,8 @@ await pause();
     if (STILL[name(s)]) { logo = el('span', 'logo', `<img src="/assets/img/logos/${STILL[name(s)]}" alt="" width="180" height="180" loading="lazy">`); }
     else { logo = s.querySelector('.a-head .logo, .p-head .logo').cloneNode(true); logo.classList.remove('anim-logo'); logo.removeAttribute('data-player'); }
     logo.setAttribute('aria-hidden', 'true');
-    // the line under the app's name; its dots (as in RealStage's) become middle dots
-    const tEl = s.querySelector('.a-head .tag, .p-head .tag');
-    const tag = tEl ? [...tEl.childNodes].map((n) => (n.nodeName === 'I' ? ' · ' : n.textContent)).join('').replace(/\s+/g, ' ') : '';
-    const txt = el('span', 'txt'); txt.append(el('span', 'name', name(s)), el('span', 'sub', tag.trim()));
+    // on the screens, only the app's name
+    const txt = el('span', 'txt'); txt.append(el('span', 'name', name(s)));
     b.append(logo, txt);
     (s.dataset.device === 'pc' ? pc : ph).querySelector('.glass-in').append(b);
     // a click on an app of the device not yet chosen brings that device forward first; the next click opens the app
@@ -2823,7 +2835,11 @@ await pause();
     card.style.height = framed() ? devices.offsetHeight + 'px' : 'auto';
     // a card that was hidden has no height yet on a narrower screen: give its carousel the app's height now, so the
     // card grows out of the icon at its full size
-    if (!framed()) { const car = card.querySelector('.car'), sl = track.children[index()]; if (car && sl) car.style.height = sl.offsetHeight + 'px'; }
+    // at once, not through the carousel's own easing of its height, or the screen would grow into its first few pixels
+    if (!framed()) {
+      const car = card.querySelector('.car'), sl = track.children[index()];
+      if (car && sl) { car.style.transition = 'none'; car.style.height = sl.offsetHeight + 'px'; void car.offsetHeight; car.style.transition = ''; }
+    }
   };
   const unplace = () => { for (const p of ['top', 'left', 'width', 'height']) card.style[p] = ''; };
   const clipFor = (k) => {
@@ -3167,7 +3183,9 @@ const placeName = (n) => (I.t && I.t[n]) || n;
 const mapLibs = () => (window.d3 && window.topojson ? Promise.resolve() : Promise.all(
   ['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js', 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js']
     .map((src) => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.crossOrigin = 'anonymous'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }))));
+let mapStarted = false;
 function initMap() {
+  if (mapStarted) return; mapStarted = true;
   mapLibs().then(drawMap, () => { $('.loading', $('#map')).textContent = t('The map got lost on the way. Reload and it should find its way back.'); $('#archive').classList.add('ready'); });
 }
 function drawMap() {
@@ -3321,7 +3339,7 @@ if (document.readyState === 'complete') setTimeout(loadAppImages, 1500); else ad
 const fetchMapLibs = () => ['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js', 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js']
   .forEach((href) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.crossOrigin = 'anonymous'; l.href = href; document.head.append(l); });
 // (once the greeting has long gone: nothing else then is still arriving while the page is first looked at)
-if (document.readyState === 'complete') setTimeout(fetchMapLibs, 6000); else addEventListener('load', () => setTimeout(fetchMapLibs, 6000));
+if (document.readyState === 'complete') setTimeout(initMap, 2500); else addEventListener('load', () => setTimeout(initMap, 2500));
 
 const [startTab, startSlide] = (document.documentElement.dataset.start || '').split('/');
 await pause();
@@ -3332,6 +3350,12 @@ await pause();
 (() => {
   const box = $('#dex'); if (!box) return;
   const flow = $('.dex-flow', box), info = $('.dex-info', box), results = $('.dex-results', box), input = $('.dex-search input', box);
+  // the full hint does not fit a phone's field in most languages: there, the short one (the field's own label) stands in
+  if (input) {
+    const long = input.placeholder, narrow = matchMedia('(max-width:480px)');
+    const hint = () => { input.placeholder = narrow.matches ? input.getAttribute('aria-label') : long; };
+    hint(); narrow.addEventListener('change', hint);
+  }
   const W = (k) => ($(`.dex-words [data-w="${k}"]`, box) || {}).textContent || '';
   const norm = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3404,7 +3428,7 @@ await pause();
       const d = wrap(i - pos), a = Math.abs(d);
       const x = d * g * (1 - Math.min(a, 4) * .07), s = 1.14 - Math.min(a, 3.5) * .15;
       t.style.transform = `translate(-50%, -50%) translateX(${x.toFixed(2)}px) scale(${(s / 1.14).toFixed(4)})`;
-      t.style.opacity = a > 4.2 ? 0 : (1 - Math.max(0, a - 1.6) * .38).toFixed(2);
+      t.style.opacity = (a > 4.6 ? 0 : a > 4.2 ? .55 * (4.6 - a) / .4 : 1 - Math.max(0, a - 3.2) * .45).toFixed(2);
       t.style.zIndex = 100 - Math.round(a * 10);
       t.tabIndex = a < .5 ? 0 : -1;
     });

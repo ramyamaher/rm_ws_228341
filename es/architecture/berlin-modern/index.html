@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Museo del Siglo XX, berlin modern | Ramy Maher</title>
 <link rel="preload" href="/assets/fonts/familjen-grotesk-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="description" content="El nuevo museo para la colección de arte del siglo XX de la Nationalgalerie completa el Kulturforum de Berlín.">
+<meta name="description" content="De 2019 a 2021 trabajé en este museo en Herzog &amp; de Meuron, como arquitecto y coordinador BIM.">
 <meta name="author" content="Ramy Maher">
 <meta name="google-site-verification" content="yuDKJdIt_1y7rSpfkxcoU1A5VrnDaJl2mhG5ETP7dv0">
 <link rel="canonical" href="https://ramymaher.com/es/architecture/berlin-modern/">
@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://ramymaher.com/es/architecture/berlin-modern/">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Museo del Siglo XX, berlin modern | Ramy Maher">
-<meta property="og:description" content="El nuevo museo para la colección de arte del siglo XX de la Nationalgalerie completa el Kulturforum de Berlín.">
+<meta property="og:description" content="De 2019 a 2021 trabajé en este museo en Herzog &amp; de Meuron, como arquitecto y coordinador BIM.">
 <meta property="og:image" content="https://ramymaher.com/assets/img/projects/ng-001.jpg">
 <meta property="og:image:alt" content="La fachada principal">
 <meta name="twitter:card" content="summary_large_image">
@@ -103,8 +103,9 @@
   --line:rgba(35,35,35,.09);
   --shadow:0 18px 44px -18px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.04);
   --btn-bg:#fff; --btn-border:rgba(0,0,0,.1); --btn-hover:#f5f5f7;
-  --land:#f2f2f2; --land-edge:#fff; --gold:#facc15; --gold-hi:#f5bd0b; --gold-2:#ca8a04; --red:#ef4444; --red-hi:#b91c1c;
+  --land:#e6e6e9; --land-edge:#fff; --gold:#facc15; --gold-hi:#f5bd0b; --gold-2:#ca8a04; --red:#ef4444; --red-hi:#b91c1c;
   --ease:cubic-bezier(.65,0,.25,1);
+  --rule:1px solid var(--line);   /* the search field's line and the cards' outline: the same line as under the header */
   --hdr:121px;
   --ftr:22px;   /* corrected from the real header height by app.js */
 }
@@ -181,7 +182,7 @@ html[data-theme="dark"] .theme .moon{display:none}
   font:600 13.5px/1 inherit; white-space:nowrap; transition:background .3s, color .3s, box-shadow .3s, padding .35s var(--ease);
 }
 .tab svg{display:none}
-.tab:hover{color:var(--ink)}
+@media (hover:hover){ .tab:hover{color:var(--ink)} }
 .tab.on{color:var(--ink); background:var(--pill); box-shadow:0 2px 8px rgba(0,0,0,.15); font-weight:750}
 /* the bar keeps one width whichever category is open: each word keeps room for its bold self (--bw, measured in
    app.js), and on a phone the open pill is as wide as the widest word (--lw) */
@@ -232,7 +233,7 @@ html[dir="rtl"] .limericks{direction:ltr; text-align:left}
 .pop.note p a:hover{background:none}
 .pop.note .chip{display:inline-flex; padding:6px 0; margin-top:8px; border-radius:0; font-size:14px}
 .pop.note .chip:hover{background:none}
-#cookieBtn[aria-expanded="true"]{background:var(--btn-hover)}
+#cookieBtn[aria-expanded="true"], #contactBtn[aria-expanded="true"]{background:var(--btn-hover)}
 
 /* ---------- panels that slide sideways ---------- */
 main{padding-top:var(--hdr)}
@@ -255,6 +256,13 @@ h1{margin:0 0 16px; font-size:clamp(26px,3.2vw,36px); line-height:1.1; letter-sp
 .card-head{display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px}
 .card-head .t{display:flex; gap:16px; align-items:center}
 .num{flex:none; font-weight:700; font-size:17px; color:var(--ink-2); letter-spacing:.02em}
+/* the counter as dots, the page one is on drawn as a dash */
+.num.pips{display:flex; align-items:center; gap:8px; height:24px}
+.num.pips i{position:relative; flex:none; width:7px; height:7px; border-radius:99px; background:currentColor; opacity:.35; cursor:pointer; transition:width .35s var(--ease), height .35s var(--ease), opacity .35s}
+.num.pips i::after{content:""; position:absolute; inset:-9px -4px}   /* a larger place to click than the dot itself */
+@media (hover:hover){ .num.pips i:not(.on):hover{opacity:.7} }
+.num.pips i.on{width:22px; height:4px; opacity:1; cursor:default}
+.num.pips.solo{display:none}
 h2{margin:0; font-size:clamp(19px,2.2vw,23px); letter-spacing:-.02em; font-weight:650}
 .prose{max-width:760px}
 .prose p{margin:0 0 14px; color:var(--ink-2); font-size:16.5px; line-height:1.72}
@@ -262,19 +270,15 @@ h2{margin:0; font-size:clamp(19px,2.2vw,23px); letter-spacing:-.02em; font-weigh
 .prose h2{margin:40px 0 12px}
 .empty{padding:56px 24px; text-align:center; color:var(--ink-3); font-size:15px; background:var(--soft); border-radius:8px}
 
-/* links that lead somewhere: plain text with an arrow, underlined on hover */
+/* links that lead somewhere: underlined faintly, fully on hover */
 .chip{
-  display:inline-flex; align-items:center; gap:6px; text-decoration:underline; text-decoration-color:transparent;
+  display:inline-flex; align-items:center; gap:6px; text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset:5px; text-decoration-thickness:1.5px; color:var(--ink); font-size:14.5px; font-weight:600;
   padding:6px 0; transition:text-decoration-color .2s;
 }
-.chip::after{content:"\2192"; transition:transform .2s}
 a.chip:hover, button.chip:hover{text-decoration-color:currentColor}
-a.chip:hover::after, button.chip:hover::after{transform:translateX(3px)}
 button.chip{appearance:none; border:0; background:none; cursor:pointer; font-family:inherit}
 .chips:has(> button.chip){display:flex; flex-wrap:wrap; column-gap:22px}
-html[dir="rtl"] .chip::after{content:"\2190"}
-html[dir="rtl"] a.chip:hover::after{transform:translateX(-3px)}
 .chips{display:flex; flex-wrap:wrap; gap:6px 26px}
 
 /* arrows next to the n/N counter */
@@ -288,7 +292,10 @@ html[dir="rtl"] a.chip:hover::after{transform:translateX(-3px)}
 .arrow:disabled{opacity:.3; cursor:default; transform:none}
 .dots{display:flex; gap:6px; justify-content:center; margin-top:18px}
 .wrap > .glass.card > .dots{display:none}
-.dots i{width:7px; height:7px; border-radius:99px; background:var(--line); transition:width .35s var(--ease), background .35s}
+.dots i{position:relative; width:7px; height:7px; border-radius:99px; background:var(--line); cursor:pointer; transition:width .35s var(--ease), background .35s}
+.dots i::after{content:""; position:absolute; inset:-9px -4px}   /* a larger place to click than the dot itself */
+.dots i.on{cursor:default}
+#poemCount[hidden], .limericks .nav[hidden]{display:none}
 html:not([data-theme="dark"]) .dots i{background:rgba(35,35,35,.16)}
 .dots i.on, html:not([data-theme="dark"]) .dots i.on{width:22px; background:var(--ink)}
 
@@ -389,12 +396,13 @@ html[data-theme="dark"] .medal{color:#e6b422}
 .me img{display:block; width:100%; height:100%; object-fit:cover}
 /* the project browser: a search bar, a strip of every project's logo tile, and what one tile or a search found */
 .dex{margin-top:30px}
-.dex-search{display:flex; align-items:center; gap:10px; height:50px; padding:0 18px; border-radius:999px; background:var(--btn-bg); border:1px solid var(--btn-border); box-shadow:0 4px 12px rgba(0,0,0,.08); cursor:text}
+.dex-search{display:flex; align-items:center; gap:10px; height:44px; padding:0 2px; border:0; border-bottom:var(--rule); border-radius:0; background:none; box-shadow:none; cursor:text}
 .dex-search svg{width:20px; height:20px; flex:none; fill:none; stroke:var(--ink-3); stroke-width:2; stroke-linecap:round}
 .dex-search input{flex:1; min-width:0; border:0; outline:none; background:none; font:inherit; font-size:15.5px; color:var(--ink)}
 .dex-search input::placeholder{color:var(--ink-3)}
-.dex-search:focus-within{box-shadow:0 0 0 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 4px 12px rgba(0,0,0,.08)}
-.dex-flow{position:relative; height:170px; margin-top:14px; perspective:900px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; overflow:hidden;
+@media (max-width:480px){ .dex-search{gap:8px} .dex-search input{font-size:14px; text-overflow:ellipsis} }
+.dex-search:focus-within{border-bottom-color:var(--ink)}
+.dex-flow{position:relative; height:140px; margin-top:10px; perspective:900px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; overflow:hidden;
   -webkit-mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)}
 .dex-flow.dragging{cursor:grabbing}
 .dex-flow[hidden], .dex-info[hidden], .dex-results[hidden], .dex-hint[hidden]{display:none}
@@ -474,6 +482,24 @@ html[data-theme="dark"] .p-meta b{color:var(--gold-hi)}
   transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; z-index:0;
 }
 .thumb:first-child{grid-column:span 2; grid-row:span 2}
+@media (min-width:761px){ .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(3):last-child) > .thumb{grid-row:span 2} }
+/* galleries of six and seven: no empty places in the last row. Six stand in three columns; of seven, the last two share the bottom row */
+@media (min-width:761px){
+  .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(7):last-child) > .thumb:nth-child(n+6){grid-column:span 2}
+}
+.panel:not(#writing) .wrap > .glass.card{box-shadow:none; border:var(--rule)}
+/* Layers of Egypt: the plan comes first, under the award, as on a phone, so the first view is not an empty frame */
+@media (min-width:901px){
+  .slide:has(> .vb-box){display:flex; flex-direction:column}
+  .slide:has(> .vb-box) > *{flex-shrink:0}
+  .slide:has(> .vb-box) > .vb-box{order:1; margin:4px 0 24px}
+  .slide:has(> .vb-box) > :not(.p-head):not(.prize-line):not(.vb-box){order:2}
+}
+/* About and Archive: text lines no longer than about 75 characters; the strip, the map and the pictures keep the full width */
+#about .prose > p, #about .dex-words, #archive .arc-lead, #archive .arc-note, #archive .maphint{max-width:700px}
+#about .prose > :not(.dex), #about .dex-search{max-width:700px; margin-left:auto; margin-right:auto}
+@media (max-width:760px){ .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(6):last-child) > .thumb:last-child{grid-column:span 2} }
 .thumb img{display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .thumb:hover, .thumb:focus-visible{transform:scale(1.045); z-index:2; box-shadow:0 18px 40px -12px rgba(0,0,0,.35), 0 0 0 1px var(--line); outline:none}
 .thumb:hover img{transform:scale(1.06)}
@@ -907,6 +933,8 @@ html[data-theme="dark"] .prize b{color:var(--gold-hi)}
 .a-body{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,3vw,44px); align-items:start}
 .a-body p{margin:0 0 14px; color:var(--ink-2); font-size:15.5px; line-height:1.65}
 .a-body .feats{margin-top:2px}
+.a-body:not(:has(> .feats)){grid-template-columns:minmax(0,1fr)}
+.a-body:not(:has(> .feats)) > div, .a-body:not(:has(> .feats)) > p{max-width:46em}
 .app .thumbs{margin-top:16px}
 .app .chips{margin-top:16px}
 
@@ -1009,6 +1037,7 @@ html.fit-tab body{min-height:0}
   .slide > .p-head, .slide > .a-head{order:0}
   .slide > .thumbs, .slide > .b8-row, .slide > .ss-live{order:1; margin-top:0; margin-bottom:18px}
   .slide > .b8-build{order:1; margin:0 0 18px}
+  .slide:has(> .b8-row) > .b8-build{order:2; margin:18px 0 0}
   .slide > .city-build{order:1; margin:0 0 18px}
   .slide > .vb-box{order:1; margin:0 0 18px}
   .slide > .p-body, .slide > .a-body, .slide > .prose{order:2}
@@ -1050,6 +1079,7 @@ html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 @keyframes breathe{50%{opacity:.45}}
 .greet.leaving{opacity:0; visibility:hidden; pointer-events:none}
 .greet.leaving .greet-in{transform:translateY(-48px); opacity:0}
+html.no-greet #greet{display:none}
 html.pre body{overflow:hidden}
 header{transition:background-color .3s, transform 1s var(--ease) .5s}
 /* the page fades in as the greeting goes. Behind the greeting it is see-through (opacity 0), so it can settle there
@@ -1118,11 +1148,18 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
    On a phone every tab is its icon, faint, and the open one adds its word ---------- */
 .tabs{background:none; box-shadow:none; padding:0; gap:clamp(18px,2.6vw,30px)}
 .tab-ind{display:none}
-.tab, .tabs .tab.on{background:none; box-shadow:none; font-weight:600; padding:0 2px; gap:0; color:var(--faint); transition:color .3s}
+.nobr{white-space:nowrap}
+.fade-end{-webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 64px), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 64px), transparent)}
+.tab, .tabs .tab.on{background:none; box-shadow:none; font-weight:600; padding:0 2px; gap:0; color:var(--ink-3); transition:color .3s}
 .tabs .tab.on{color:var(--ink)}
-.tab:hover{color:var(--ink-2)}
+@media (hover:hover){ .tabs .tab:not(.on):hover{color:var(--ink-2)} }
 .tab svg{display:block; width:20px; height:20px; max-width:0; margin-inline-end:0; opacity:0; transition:max-width .4s var(--ease), margin .4s var(--ease), opacity .3s}
 .tab.on svg{max-width:20px; margin-inline-end:7px; opacity:1}
+@media (min-width:761px){
+  /* the open tab's icon sits 5px from its own word and at least 15px from the word before it, so it reads as part of its own tab */
+  .tabs{gap:clamp(40px,4.2vw,56px)}
+  .tab svg, .tab.on svg{position:absolute; inset-inline-end:100%; top:50%; translate:0 -50%; max-width:20px; margin:0 5px; transition:opacity .3s}
+}
 .tab .lbl{min-width:0; max-width:none}
 @media (max-width:760px){
   .tabs{gap:6px; width:100%; justify-content:space-between}
@@ -1178,14 +1215,7 @@ html[data-theme="dark"] #writing .sheets i{background-color:#2a2b2e; box-shadow:
 /* on the paper, the buttons let it show through */
 #writing .arrow, #writing .try{background:transparent; box-shadow:none}
 
-/* ---------- Archive: no card; the whole screen. The title comes, then the map is drawn from the bottom up ---------- */
-#archive .wrap{max-width:none}
-#archive .glass.card{background:transparent; border-color:transparent; box-shadow:none}
-#archive.enter .p-head{animation:arcIn .6s var(--ease) .55s both}
-#archive.enter .stats{animation:arcIn .6s var(--ease) .8s both}
-#archive.enter:not(.ready) .map{opacity:0}
-#archive.enter .maphint, #archive.enter .chips, #archive.enter .arc-lead{opacity:0}
-#archive.enter.ready .maphint, #archive.enter.ready .chips, #archive.enter.ready .arc-lead{opacity:1; animation:arcIn .6s var(--ease) .3s both}
+/* ---------- Archive: on a card like the other tabs. The title comes, then the map is drawn from the bottom up ---------- */
 @keyframes arcIn{from{opacity:0; transform:translateY(10px)}}
 /* the numbers, centred, two to a line: the left ones read label then number, the right ones number then label
      long videos  227    31  countries
@@ -1297,9 +1327,9 @@ body{background:transparent}
   border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); position:relative; overflow:hidden;
   display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 20); padding:calc(var(--u) * 46) calc(var(--u) * 30)}
 .pc .bar{position:absolute; inset:0 0 auto; height:2.8cqw; border-bottom:1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  display:flex; align-items:center; justify-content:flex-end; gap:.8cqw; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+  display:flex; align-items:center; justify-content:flex-end; gap:.52em; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
 .pc .sky{display:flex}
-.pc .sky svg{width:1.9cqw; height:1.9cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pc .sky svg{width:1.23em; height:1.23em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pc .neck{width:13%; height:auto; aspect-ratio:13 / 8; box-sizing:border-box; border:2px solid var(--line-ink); border-top:0; border-bottom:0; margin-top:-2px}
 .pc .foot{width:34%; height:auto; aspect-ratio:34 / 1.8; box-sizing:content-box; border:2px solid var(--line-ink); border-radius:6% 6% 3px 3px / 40% 40% 3px 3px}
 
@@ -1311,12 +1341,12 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
   display:flex; flex-direction:column; gap:calc(var(--u) * 20); padding:calc(var(--u) * 58) calc(var(--u) * 20) 0}
 .ph .status{position:absolute; inset:0 0 auto; height:15cqw; display:flex; align-items:center; justify-content:space-between;
   padding:0 9cqw; font-size:4.8cqw; font-weight:650; color:var(--ink)}
-.ph .power{display:flex; align-items:center; gap:2.2cqw}
-.ph .wifi{width:5.2cqw; height:5.2cqw; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.ph .power{display:flex; align-items:center; gap:.46em}
+.ph .wifi{width:1.08em; height:1.08em; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
 .ph .wifi circle{fill:currentColor; stroke:none}
-.ph .batt{position:relative; width:8.4cqw; height:4.2cqw; border:1px solid var(--ink-2); border-radius:1.2cqw; padding:.6cqw; display:block}
-.ph .batt::after{content:""; position:absolute; right:-1.6cqw; top:28%; width:1cqw; height:44%; border-radius:0 1cqw 1cqw 0; background:var(--ink-2)}
-.ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.6cqw; background:var(--ink)}
+.ph .batt{position:relative; width:1.75em; height:.875em; border:1px solid var(--ink-2); border-radius:.25em; padding:.125em; display:block}
+.ph .batt::after{content:""; position:absolute; right:-.33em; top:28%; width:.21em; height:44%; border-radius:0 .21em .21em 0; background:var(--ink-2)}
+.ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.125em; background:var(--ink)}
 .ph .batt.low i{background:#d93025}
 
 /* ---------- the apps: one on each line, the icon with the name and the line under it. Sizes are given as they are
@@ -1365,6 +1395,24 @@ html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
   html[dir="rtl"] .dev-top{right:auto; left:14px}
   /* the app's name keeps clear of it */
   #apps.devices-on .a-head{padding-inline-end:50px}
+}
+/* side by side, none chosen yet: the same readable sizes on both screens, whatever their width (design review,
+   2026-12-08: the words were 5 to 9 px); once one is chosen, the sizes follow the device again (--u) */
+.dicon .logo{transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s, width .55s cubic-bezier(.3,.7,.2,1), height .55s cubic-bezier(.3,.7,.2,1)}
+.dicon .name, .dicon .sub, .dev-note{transition:font-size .55s cubic-bezier(.3,.7,.2,1)}
+.devices:not([data-focus]) .dicon{gap:10px}
+.devices:not([data-focus]) .dicon .logo{--d:36px}
+.devices:not([data-focus]) .dicon .name{font-size:14px}
+.devices:not([data-focus]) .dicon .sub{font-size:12px}
+.devices:not([data-focus]) .dev-note{font-size:12px}
+.devices:not([data-focus]) .pc .bar{font-size:max(11px, 1.55cqw); height:max(2.8cqw, 22px)}
+.devices:not([data-focus]) .ph .status{font-size:max(11px, 4.8cqw)}
+/* on a phone, none chosen: the computer on top across the width, the phone under it, so both can be read */
+@media (max-width:900px){
+  .device{transition:width .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), top .55s cubic-bezier(.3,.7,.2,1), translate .55s cubic-bezier(.3,.7,.2,1), opacity .35s ease}
+  .devices:not([data-focus]){--PCm:min(92cqw, 70cqh)}
+  .devices:not([data-focus]) .pc{width:var(--PCm); left:calc((100cqw - var(--PCm)) / 2); top:0; translate:0 0}
+  .devices:not([data-focus]) .ph{--PHm:min(60cqw, calc((100cqh - .8 * var(--PCm) - 30px) * 9 / 19)); width:var(--PHm); left:calc((100cqw - var(--PHm)) / 2); top:calc(.8 * var(--PCm) + 22px); translate:0 0}
 }
 @media (prefers-reduced-motion: reduce){ .devices, .device{transition:none} }
 
@@ -1479,11 +1527,13 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
   try { t = localStorage.getItem('theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
-  document.documentElement.classList.add('pre');   /* the greeting is up until it moves on, or a click */
+  /* the greeting is kept in the code but not shown; set GREETING to true to bring it back */
+  window.GREETING = false;
+  document.documentElement.classList.add(window.GREETING ? 'pre' : 'no-greet');   /* the greeting is up until it moves on, or a click */
 })();
 </script>
 <script>window.I18N={"lang":"es","locale":"es-ES","t":{"Hello.":"Hola.","Good morning.":"Buenos días.","Good afternoon.":"Buenas tardes.","Good evening.":"Buenas noches.","{a}. It is {time} in Basel.":"{a}. En Basilea son las {time}.","{a}, it is {time} in Basel.":"{a}, en Basilea son las {time}.","countries":"países","places":"lugares","Click the model to zoom":"Haz clic en el modelo para hacer zoom","Last updated: {d}":"Última actualización: {d}","A-Z":"A-Z","Z-A":"Z-A","Newest first":"Más recientes primero","Oldest first":"Más antiguos primero","By continent":"Por continente","By country":"Por país","By posting date":"Por fecha de publicación","Europe":"Europa","Asia":"Asia","Africa":"África","North America":"América del Norte","South America":"América del Sur","Oceania":"Oceanía","Elsewhere":"Otros lugares","Click for the punchline":"Haz clic para el remate","Tap for the punchline":"Toca para el remate","Open image: {c}":"Abrir imagen: {c}","Image to come":"Imagen próximamente","The numbers are refreshed from the channel every day; last update {d}.":"Las cifras se actualizan desde el canal cada día; última actualización: {d}.","World map of {p} places documented in {c} countries":"Mapa del mundo con {p} lugares documentados en {c} países","Not documented yet":"Aún sin documentar","All the walks from here":"Todos los paseos de aquí","Watch a video":"Ver un vídeo","The map got lost on the way. Reload and it should find its way back.":"El mapa se perdió por el camino. Recarga la página y encontrará el camino de vuelta.","England | UK":"Inglaterra | Reino Unido","Scotland | UK":"Escocia | Reino Unido","Wales | UK":"Gales | Reino Unido","Northern Ireland | UK":"Irlanda del Norte | Reino Unido","Gibraltar | UK":"Gibraltar | Reino Unido","Computer":"Ordenador","Phone":"Teléfono","Back to the apps":"Volver a las apps","1 application, 1 plugin":"1 aplicación, 1 plugin","3 phone applications":"3 aplicaciones para móvil","6th of October City":"Ciudad 6 de Octubre","Alexandria":"Alejandría","Algeciras":"Algeciras","Almada":"Almada","Andorra la Vella":"Andorra la Vieja","Arles":"Arlés","Arlington":"Arlington","Arosa":"Arosa","Ayia Napa":"Ayia Napa","Ballynahinch":"Ballynahinch","Barcelona":"Barcelona","Basel":"Basilea","Belgrade":"Belgrado","Berlin":"Berlín","Bern":"Berna","Bilbao":"Bilbao","Bucharest":"Bucarest","Cahir":"Cahir","Cannes":"Cannes","Carmel-by-the-Sea":"Carmel-by-the-Sea","Clovis":"Clovis","Colmar":"Colmar","Cologne":"Colonia","Cottbus":"Cottbus","Dessau":"Dessau","Dublin":"Dublín","Döttingen":"Döttingen","Edinburgh":"Edimburgo","Famagusta":"Famagusta","Faro":"Faro","Fes":"Fez","Flims Dorf":"Flims Dorf","Florence":"Florencia","Flúðir":"Flúðir","Fort Lauderdale":"Fort Lauderdale","Galway":"Galway","Geneva":"Ginebra","Geysir":"Geysir","Gibraltar":"Gibraltar","Giza":"Guiza","Glasgow":"Glasgow","Gullfoss Falls":"Cascada de Gullfoss","Hamburg":"Hamburgo","Helsinki":"Helsinki","Ibaraki":"Ibaraki","Keflavík":"Keflavík","Kraków":"Cracovia","Kyoto":"Kioto","Lagos":"Lagos","Liencres":"Liencres","Lisbon":"Lisboa","London":"Londres","Los Angeles":"Los Ángeles","Lucerne":"Lucerna","Luxembourg":"Luxemburgo","Malibu":"Malibú","Marrakesh":"Marrakech","Marseille":"Marsella","Miami":"Miami","Milan":"Milán","Monaco":"Mónaco","Montreuil":"Montreuil","Mount Fuji":"Monte Fuji","Mulhouse":"Mulhouse","Munich":"Múnich","Nantes":"Nantes","Nara":"Nara","New York":"Nueva York","Newcastle upon Tyne":"Newcastle upon Tyne","Nicosia":"Nicosia","Nîmes":"Nimes","Olney":"Olney","Osaka":"Osaka","Oslo":"Oslo","Paris":"París","Plovdiv":"Plovdiv","Portland":"Portland","Pristina":"Pristina","Rabat":"Rabat","Redwood National and State Parks":"Parques Nacional y Estatales Redwood","Reykjavík":"Reikiavik","Rimini":"Rímini","Ronchamp":"Ronchamp","Roundstone":"Roundstone","Rovinj":"Rovinj","San Diego":"San Diego","San Francisco":"San Francisco","San Marino":"San Marino","Santa Cruz de Bezana":"Santa Cruz de Bezana","Santa Monica":"Santa Mónica","Santander":"Santander","Santoña":"Santoña","Siwa Oasis":"Oasis de Siwa","Skopje":"Skopie","Sofia":"Sofía","Tallinn":"Tallin","Tangier":"Tánger","Thingvellir National Park":"Parque Nacional de Þingvellir","Tokyo":"Tokio","Varna":"Varna","Washington":"Washington","Weil am Rhein":"Weil am Rhein","Wrocław":"Wrocław","Wörthsee":"Wörthsee","Zagreb":"Zagreb","Zürich":"Zúrich"},"plurals":{"place":{"one":"{n} lugar","many":"{n} lugares","other":"{n} lugares"},"video":{"one":"{n} vídeo","many":"{n} vídeos","other":"{n} vídeos"}}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Museo del Siglo XX, berlin modern","description":"El nuevo museo para la colección de arte del siglo XX de la Nationalgalerie completa el Kulturforum de Berlín.","url":"https://ramymaher.com/es/architecture/berlin-modern/","inLanguage":"es","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/ng-001.jpg"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Museo del Siglo XX, berlin modern","description":"De 2019 a 2021 trabajé en este museo en Herzog & de Meuron, como arquitecto y coordinador BIM.","url":"https://ramymaher.com/es/architecture/berlin-modern/","inLanguage":"es","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/ng-001.jpg"}</script>
 </head>
 <body>
 <!-- dark mode draws the white models inverted; these lift their black to the colour around them, so a model's
@@ -1528,13 +1578,13 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
   <div class="hrow">
     <h1 class="brand-h"><a class="brand" href="#about" data-go="about">Ramy Maher</a></h1>
     <div class="hright">
-      <button class="contact" id="contactBtn" aria-expanded="false" aria-controls="contactPop">Contacto</button>
+      <button class="theme mail" id="contactBtn" aria-label="Contacto" title="Contacto" aria-expanded="false" aria-controls="contactPop"><svg viewBox="0 0 24 24"><path d="M3.6 7.4c0-1 .8-1.8 1.8-1.8h13.2c1 0 1.8.8 1.8 1.8v9.2c0 1-.8 1.8-1.8 1.8H5.4c-1 0-1.8-.8-1.8-1.8z"/><path d="M4.2 6.3l7.8 6.1 7.8-6.1"/><path d="M4.4 17.7l5.4-5M19.6 17.7l-5.4-5"/><circle cx="12" cy="12.6" r="1.35" fill="currentColor" stroke="none"/></svg></button>
       <button class="theme" id="themeBtn" aria-label="Cambiar entre modo claro y oscuro" title="Claro u oscuro">
         <svg class="moon" viewBox="0 0 24 24"><path d="M12.8 4.2A8.2 8.2 0 1 0 19.8 15.6A6.6 6.6 0 0 1 12.8 4.2Z"/></svg>
         <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M18.80 12.00L21.60 12.00M16.81 16.81L18.79 18.79M12.00 18.80L12.00 21.60M7.19 16.81L5.21 18.79M5.20 12.00L2.40 12.00M7.19 7.19L5.21 5.21M12.00 5.20L12.00 2.40M16.81 7.19L18.79 5.21"/></svg>
       </button>
       <button class="theme" id="cookieBtn" aria-label="Privacidad y cookies" title="Privacidad y cookies" aria-expanded="false" aria-controls="privacyPop">
-        <svg viewBox="0 0 24 24"><path d="M20.6 12.4A8.6 8.6 0 1 1 11.6 3.4A3.1 3.1 0 0 0 15.2 7.2A3.1 3.1 0 0 0 20.6 12.4Z"/><circle cx="8.6" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="13.2" cy="15.6" r="1" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.4" r=".8" fill="currentColor" stroke="none"/><circle cx="12.6" cy="11" r=".7" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M20.6 12.4A8.6 8.6 0 1 1 11.6 3.4A3.1 3.1 0 0 0 15.2 7.2A3.1 3.1 0 0 0 20.6 12.4Z"/><circle cx="8.4" cy="10.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="13.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="13" cy="10.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="17" cy="14.4" r=".9" fill="currentColor" stroke="none"/></svg>
       </button>
       <button class="theme lang" id="langBtn" aria-label="Idioma: Español" title="Español" aria-expanded="false" aria-controls="langPop"><span class="flag"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#AA151B"/><rect y="7.5" width="30" height="15" fill="#F1BF00"/></svg></span></button>
     </div>
@@ -1570,7 +1620,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 </div>
 
 <div class="pop" id="contactPop" role="dialog" aria-label="Contacto">
-  <p class="pop-note">Encantado de hablar. Escríbeme por</p>
+  <p class="pop-note">Puedes contactarme por</p>
   <a href="mailto:contact@ramymaher.com"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span>Correo electrónico<small>contact@ramymaher.com</small></span></a>
   <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span>Wandering Wayfarer<small>YouTube</small></span></a>
   <a href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.5 2.4-2.5s2.1.9 2.1 2.5v3.5"/></svg></span><span>LinkedIn<small>linkedin.com/in/ramyamaher</small></span></a>
@@ -1593,11 +1643,10 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">Sobre mí</h2>
           <figure class="me"><img src="/assets/img/ramy-maher.webp" width="408" height="408" alt="Ramy Maher" decoding="async"></figure>
           <div class="prose">
-            <p class="first">Soy arquitecto. He trabajado en varios países, en proyectos de todas las escalas, desde el museo más grande de Alemania hasta pequeños objetos. He vivido en más de una cultura y pienso en más de un idioma, y todo ello ha dejado su huella en mi manera de leer una calle, un plano o una frase. Conocer dos perspectivas abre la mirada a muchas más.</p>
-            <p>Casi todo lo que hago, dentro o fuera de la arquitectura, empezó como un tema que me despertaba mucha curiosidad. Algunos de esos temas vinieron del sector de la construcción, otros de la tecnología y la programación, otros de las finanzas, y muchos de las culturas y los viajes.</p>
+            <p class="first">Soy arquitecto. He trabajado en Egipto, Alemania y Suiza, en una barra para una fiesta de estudiantes en Dessau y en el nuevo museo de Berlín para el arte del siglo XX. Crecí en una cultura y vivo en otra. Pienso en árabe, inglés y alemán, y a veces en francés. Conocer dos perspectivas abre la mirada a muchas más.</p>
 
             <h2>Experiencia profesional</h2>
-            <p>Mi trayectoria abarca más de diez años en arquitectura, diseño computacional, BIM y digitalización en el sector AEC, principalmente entre Egipto, Alemania y Suiza. Soy LEED Accredited Professional (LEED AP) y escribo el software que necesito: hasta ahora, cuatro apps y un plugin de código abierto para Revit.</p>
+            <p>Más de diez años como arquitecto, últimamente cada vez más en BIM y código. Hasta ahora, cuatro apps y un plugin de código abierto para Revit. LEED Accredited Professional.</p>
             <p class="updated" data-updated="2026-12"></p>
             <div class="chips"><a class="chip" href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener">Mi perfil completo en LinkedIn</a></div>
 
@@ -1613,45 +1662,60 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 <p data-w="none">Sin resultados</p>
                 <p data-w="archive">El archivo</p>
                 <p data-w="archive-meta">Wandering Wayfarer: Lugares que documenté</p>
+                <div data-for="architecture-0">
+                <p>Después de la guerra, un solar del Kulturforum de Berlín quedó vacío, entre edificios de Mies y Scharoun. Trabajé en Herzog &amp; de Meuron en el museo para ese solar, y en los recorridos que lo atraviesan hasta las piezas de ajedrez de alrededor.</p>
+                </div>
+                <div data-for="architecture-1">
+                <p>Múnich está excavando una segunda línea de S-Bahn bajo su centro, nueve niveles bajo tierra en la estación central. Con Atelier 4d trabajé en los interiores de las estaciones.</p>
+                </div>
+                <div data-for="architecture-2">
+                <p>Una antigua subestación eléctrica de Núremberg iba a dejar paso a viviendas para jóvenes y mayores, con su propia guardería y su propia tienda de alimentación. En 2016 nos invitaron al concurso y ganamos el primer premio.</p>
+                </div>
+                <div data-for="architecture-3">
+                <p>El nuevo ayuntamiento técnico de Mannheim es una torre junto a la estación central. Trabajé en sus planos de ejecución en 2017 y 2018.</p>
+                </div>
+                <div data-for="architecture-4">
+                <p>Un hotel de congresos en Múnich, donde por un lado los trenes pasan justo delante de las ventanas. En ATP trabajé en él desde el diseño hasta que estuvo listo para construirse.</p>
+                </div>
+                <div data-for="writing-0">
+                <p>En octubre de 2025, Wrocław acogió el Primer Congreso Internacional de Aforística, Magnum in Parvo. Había un concurso de limericks, y participé con cinco de los míos y gané el primer premio.</p>
+                </div>
                 <div data-for="design-0">
                 <h4>Layers of Egypt</h4>
-                <p>Como crecí en Egipto, siempre soñé con representarlo, pero con absoluta honestidad. Este proyecto era una visión esperanzadora de un Egipto que se sacude el polvo de un presente tambaleante y avanza hacia un futuro luminoso. Lo imaginé como el quirófano de un hospital: un espacio blanco, casi un limbo, donde los visitantes pudieran participar en la creación de la nueva arquitectura de Egipto. La propuesta recibió el segundo premio del Ministerio de Cultura, y por eso queda como una carta que se escribió pero nunca se envió.</p>
+                <p>Como crecí en Egipto, siempre quise representarlo con honestidad, también en sus partes duras. En 2016, nuestra propuesta para el pabellón de Egipto en la Bienal de Venecia quedó segunda en el concurso del Ministerio de Cultura, y solo el ganador fue a Venecia. La nuestra se quedó en una carta escrita, pero nunca enviada.</p>
                 </div>
                 <div data-for="design-1">
                 <h4>Extended Threads</h4>
-                <p>En esta tesis de máster, descompuse la arquitectura hasta sus sílabas desnudas para entender qué estoy dispuesto a asociar con esta profesión. Al darme cuenta de que la arquitectura siempre ha sido un servicio al alcance solo de los ricos, el proyecto final fue una herramienta que permite a las personas construir a distancia y de forma vernácula. En el proceso se usaron sensores de movimiento, realidad virtual y sinterización.</p>
+                <p>En mi tesis de máster desmonté la arquitectura, hasta las sílabas, para averiguar qué partes de esta profesión quiero de verdad. Había llegado a ver la arquitectura sobre todo como un servicio para los ricos, y quería que más gente pudiera construir. El resultado fue un juego.</p>
                 </div>
                 <div data-for="design-2">
                 <h4>Mobiliario dibujado por los pasos</h4>
-                <p>Observé cómo se movía la gente por un edificio docente, cada recorrido y cada pausa. Después dejé que sus pasos decidieran dónde debía colocarse el mobiliario y qué forma debía tener. De esas huellas nació una barra con asientos para un evento estudiantil.</p>
+                <p>Observé cómo se movía la gente por un edificio docente, por dónde caminaba y dónde se detenía. Una cámara registró a todos los que pasaban, y el mobiliario fue donde nadie caminaba.</p>
                 </div>
                 <div data-for="design-3">
                 <h4>Escalera de caracol a medida en Berlín</h4>
-                <p>La trigonometría resultó servir para algo. Esta escalera exterior para un café se enfrentaba a una elección. Una opción era un muro sencillo a una altura fija, sin ninguna vista. La otra era una ecuación. Tras varias pruebas, encontré la adecuada. El muro se abre justo donde tus ojos lo necesitan, y desde la calle nadie nota que su altura cambia.</p>
+                <p>Esta escalera exterior es para una cafetería de Berlín. Quería que su muro dejara ver el exterior al subir y que, aun así, pareciera de altura uniforme desde la calle. Dibujé tres versiones del muro.</p>
                 </div>
                 <div data-for="apps-0">
                 <h4>Shuin</h4>
-                <p>Me apasiona viajar. Después de visitar más de 50 países, siempre quise una aplicación de viajes completa donde ver mis reservas de alojamiento, mis vuelos, cuánto me cuestan los viajes y con qué personas viajo más. Esta aplicación es una forma divertida de visualizar los viajes y ver muchas métricas: distancias recorridas, número de países, emisiones de CO2, rutas, empresas de alquiler, etcétera.</p>
+                <p>Hice Shuin para guardar mis viajes, y cada país recibe su propio sello en el pasaporte de mi app.</p>
                 </div>
                 <div data-for="apps-2">
                 <h4>Bancanca</h4>
-                <p>Al cumplir 30 años, me di cuenta de que a la mayoría de las personas que conozco el dinero les resulta un tema incómodo y casi nunca hablan de él. Las matemáticas son difíciles para todos. Esta app <b>guarda todo en tu dispositivo</b>: lleva cuentas en distintas divisas y explica lo básico de la economía y la inversión. No recomienda nada concreto.</p>
+                <p>Durante años llevé mis gastos en hojas de cálculo y leí sobre finanzas y economía. Luego escribí Bancanca. Los datos se quedan en el teléfono.</p>
                 </div>
                 <div data-for="apps-3">
-                <h4>Escribe y sigue tu camino</h4>
-                <p>La mayoría de las apps están hechas para tenerte pegado al teléfono. Yo quería un diario que hiciera lo contrario: escribes lo que importó, y te vas. Cada día guarda solo tres fotos, para que conserves los momentos que importan en lugar de todo. Tus recuerdos no son asunto de nadie, así que el diario siempre está cifrado y se queda en tus propios dispositivos. Si quieres, también puedes guardar una copia cifrada en tu propio iCloud Drive o Google Drive.</p>
+                <p>Escribo unas líneas sobre el día, añado fotos y lo cierro. El diario está cifrado y se queda en el teléfono, salvo que lo copie a mi nube.</p>
                 </div>
                 <div data-for="apps-4">
                 <h4>RealStage</h4>
-                <p>Con el auge de la realidad virtual en 2016, cofundé PLUG Interactive para ayudar a las agencias inmobiliarias a comercializar sus proyectos, conectándolos en tiempo real con lo que estaba vendido o reservado. Sus clientes podían recorrer el proyecto y cambiar muebles, pintura, el color de las paredes, el papel pintado o incluso tipos de edificio enteros en su parcela.</p>
+                <p>Cofundé PLUG Interactive en 2016, cuando la realidad virtual empezaba a despegar. Nuestros clientes eran promotores inmobiliarios, y sus compradores a menudo solo tenían un plano para decidirse.</p>
                 </div>
                 <div data-for="Revitesse">
-                <p>El software de arquitectura e ingeniería está pensado para cubrir entre el 90 y el 95 por ciento del mercado. En ese 5 o 10 por ciento restante el trabajo se vuelve muy específico, y ahí es donde más tiempo se pierde.</p>
-                <p>Trabajando en distintos estudios, me encontré una y otra vez con los mismos problemas. Revitesse nació del deseo de resolverlos para siempre y de ayudar a otros profesionales a dedicar menos tiempo a tareas repetitivas en Revit. Lo que empezó como un paquete en C# acabó siendo una biblioteca de código abierto para pyRevit.</p>
+                <p>En cada oficina en la que trabajé perdí horas en Revit con las mismas tareas pequeñas. Así que empecé a escribir mis propias herramientas para ellas.</p>
                 </div>
                 <div data-for="archive">
-                <p>Lo empecé tras pasar mucho tiempo lejos de mi país. Me di cuenta de que me había convertido en un ciudadano del mundo: un nómada tanto en el tiempo como en el espacio, que pertenecía a cada lugar solo en un momento concreto. La nostalgia, para mí, es condicional, porque se refiere a una instantánea de un lugar y un tiempo, no a un lugar o un tiempo en general.</p>
-                <p>Se dice que, mientras escribía <em>Ulises</em>, James Joyce llamó a su tía para pedirle que fuera a ver una casa de Dublín y comprobara si era verosímil que un hombre con sobrepeso saltara la verja. Si algún día la ciudad quedara reducida a cenizas, quería que fuera posible reconstruirla a partir de la novela. La imaginación descarnada de uno de los mejores libros jamás escritos en inglés, junto con su precisión al describir un detalle que puede parecer trivial, por honestidad hacia el lector, es lo que inspiró mi archivo.</p>
+                <p>Empecé a grabar tras mucho tiempo lejos de Egipto, cuando me di cuenta de que allí todo había cambiado y de que me había convertido en un extraño.</p>
                 </div>
               </div>
             </div>
@@ -1664,7 +1728,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">Arquitectura</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="archCount">1/5</div></div>
+              <div class="t"><div class="num pips" id="archCount"><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="archPrev" aria-label="Proyecto anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="archNext" aria-label="Proyecto siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="archCar"><div class="car-track" id="archTrack">
@@ -1679,9 +1743,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>El nuevo museo para la colección de arte del siglo XX de la Nationalgalerie completa el Kulturforum de Berlín. Se levanta en el último solar libre del conjunto, entre la Neue Nationalgalerie de Mies van der Rohe, la Filarmónica (Philharmonie) de Hans Scharoun y la iglesia de San Mateo.</p>
-                    <p>Bajo una única y amplia cubierta a dos aguas, con fachadas de ladrillo calado, el edificio se concibe como un fragmento cubierto de ciudad. Dos pasajes lo cruzan por dentro y lo conectan con las calles y plazas que lo rodean por todos lados, de modo que uno se encuentra con el arte tanto en los bordes del edificio como en sus salas. Junto a los fondos de la Nationalgalerie, mostrará las colecciones Marx, Pietzsch y Marzona, y un túnel subterráneo lo une con la Neue Nationalgalerie.</p>
-                    <p>Este proyecto fue un hito en mi carrera como arquitecto y en mi forma de entender la estética.</p>
+                    <p>De 2019 a 2021 trabajé en este museo en Herzog &amp; de Meuron, como arquitecto y coordinador BIM. Ocupa el último solar libre del Kulturforum de Berlín, entre la Neue Nationalgalerie de Mies van der Rohe, la Filarmónica de Scharoun y la iglesia de San Mateo.</p>
+                    <p>Una única y amplia cubierta a dos aguas cubre unos 9000 m² de superficie expositiva, tras fachadas de ladrillo calado. Dos pasajes lo cruzan por dentro y lo conectan con las calles y plazas que lo rodean por todos lados, y el arte se expone a lo largo de ellos, no solo en las salas. Junto a los fondos de la Nationalgalerie, mostrará las colecciones Marx, Pietzsch y Marzona, y un túnel subterráneo lo une con la Neue Nationalgalerie.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Función</dt><dd>Arquitecto y coordinador BIM</dd></div>
@@ -1701,7 +1764,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <div hidden>
                     <ol class="ng-steps"><li>Solar</li><li>Museo</li><li>Plantas</li><li>Este–oeste</li><li>Norte–sur</li></ol>
                     <div class="ng-caps">
-                      <p>El último solar libre del Kulturforum, entre la Filarmónica y la Biblioteca Estatal (Staatsbibliothek) de Scharoun, la Neue Nationalgalerie de Mies van der Rohe y San Mateo, con el plátano de la Matthäikirchplatz.</p>
+                      <p>El solar en el Kulturforum, entre la Filarmónica y la Biblioteca Estatal de Scharoun, la Neue Nationalgalerie de Mies van der Rohe y San Mateo, con el plátano de la Matthäikirchplatz.</p>
                       <p>El museo: un único volumen alargado bajo una cubierta a dos aguas, de 113 por 71 m, recortado en su lado noroeste alrededor del plátano.</p>
                       <p>Sus dos plantas: la planta baja y la planta de exposición inferior, 7 m más abajo. Solo se dibujan los muros de los dos pasajes y la escalera principal.</p>
                       <p>Este–oeste, en la planta baja: desde la Potsdamer Straße y la Biblioteca Estatal, en línea recta a través del museo hasta la plaza delante del Kulturforum.</p>
@@ -1723,8 +1786,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>Bajo la ciudad del Oktoberfest toma forma una obra de infraestructura gigantesca, mientras la vida en la superficie sigue a toda marcha. La Zweite Stammstrecke es la segunda línea de S-Bahn que atraviesa el centro de Múnich, con nuevas estaciones a gran profundidad bajo Hauptbahnhof, Marienhof y Ostbahnhof. Con Atelier 4d, trabajé en los interiores de las estaciones subterráneas.</p>
-                    <p>Lo que me atrajo de este proyecto fueron sus retos estructurales y operativos: todo se construye mientras los trenes de la estación central siguen circulando. La estación se construye de arriba abajo. Se excava el terreno y se hormigona una losa; debajo de ella se excava el nivel siguiente, que se apuntala sobre pilares provisionales antes de hormigonar su propia losa, y así sucesivamente, hasta nueve niveles de profundidad. Solo entonces se hormigonan los pilares definitivos y se retiran los provisionales.</p>
+                    <p>La Zweite Stammstrecke es la segunda línea de S-Bahn que atraviesa el centro de Múnich, con nuevas estaciones a gran profundidad bajo Hauptbahnhof, Marienhof y Ostbahnhof. Con Atelier 4d, trabajé en los interiores de las estaciones subterráneas.</p>
+                    <p>La estación central sigue abierta mientras se excava debajo de ella, con trenes circulando todo el tiempo. La estación se construye de arriba abajo. Se excava el terreno y se hormigona una losa; debajo de ella se excava el nivel siguiente, que se apuntala sobre pilares provisionales antes de hormigonar su propia losa, y así sucesivamente, hasta nueve niveles de profundidad. Solo entonces se hormigonan los pilares definitivos y se retiran los provisionales.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Función</dt><dd>Arquitecto y responsable BIM</dd></div>
@@ -1748,10 +1811,10 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 <div class="p-body">
                   <div class="prose">
                     <p>Un nuevo barrio residencial en el solar de una antigua subestación eléctrica, entre Gebersdorfer Straße y Bibertstraße, en Núremberg. Además de viviendas, el programa pedía una guardería, viviendas para mayores y un supermercado de barrio.</p>
-                    <p>La propuesta ganadora alinea viviendas adosadas a lo largo de un paseo verde que atraviesa el solar, con zonas de césped para jugar, un parque infantil y un pabellón ovalado para la guardería a lo largo de su recorrido. Edificios de viviendas de cuatro plantas dan a Gebersdorfer Straße y protegen el barrio del tráfico, mientras que las viviendas para mayores, el supermercado y una cafetería enmarcan una pequeña plaza. Un camino forestal recorre el borde oeste, y una pradera de flores silvestres sirve también para almacenar el agua de lluvia. Fue el primer proyecto en el que trabajé tanto antes como después de ganar el concurso.</p>
+                    <p>La propuesta ganadora alinea viviendas adosadas a lo largo de un paseo verde que atraviesa el solar, con zonas de césped para jugar, un parque infantil y un pabellón ovalado para la guardería a lo largo de su recorrido. Edificios de viviendas de cuatro plantas dan a Gebersdorfer Straße y protegen el barrio del tráfico, mientras que las viviendas para mayores, el supermercado y una cafetería enmarcan una pequeña plaza. Un camino forestal recorre el borde oeste, y una pradera de flores silvestres también almacena el agua de lluvia. Fue el primer proyecto en el que trabajé tanto antes como después de ganar el concurso.</p>
                   </div>
                   <dl class="facts">
-                    <div><dt>Función</dt><dd>Arquitecto en el equipo de I+D</dd></div>
+                    <div><dt>Función</dt><dd>Arquitecto en el equipo de I+D: viabilidad, diseño, presentación y renders</dd></div>
                     <div><dt>Cliente</dt><dd>Deutsche Reihenhaus AG</dd></div>
                     <div><dt>Paisajismo</dt><dd>logo verde, Landshut</dd></div>
                     <div><dt>Concurso</dt><dd>Por invitación, 7 propuestas</dd></div>
@@ -1771,8 +1834,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>El nuevo edificio de los servicios técnicos municipales de Mannheim reúne a unos 700 trabajadores de la ciudad bajo un mismo techo en el Glücksteinquartier, junto a la estación central. Diseñado por schneider + schumacher y llevado a cabo por ATP como arquitectos de ejecución, lo construyó Implenia como contratista general en dos años y medio, de mayo de 2017 a diciembre de 2020.</p>
-                    <p>Una torre de trece plantas se alza sobre un bloque largo y bajo, en una de las grandes vías de la ciudad. Tras sus fachadas de vidrio con marcos dorados hay oficinas, salas de reuniones, un restaurante para el personal y una guardería de empresa, en un edificio pensado para estar abierto a la ciudadanía a la que sirve. Cumple el estándar KfW Efficiency House 55 y ahorra unas 157 toneladas de CO2 al año. En ATP formé parte del equipo que desarrolló el proyecto de ejecución. Años después, vi el edificio terminado por primera vez desde la ventana de un tren. Tuve un déjà vu, y tardé unos segundos en darme cuenta de dónde conocía aquel edificio.</p>
+                    <p>El nuevo edificio de los servicios técnicos municipales de Mannheim reúne a unos 700 trabajadores de la ciudad bajo un mismo techo en el Glücksteinquartier, junto a la estación central. Diseñado por schneider + schumacher y llevado a cabo por ATP como arquitectos de ejecución, lo construyó Implenia como contratista general.</p>
+                    <p>Una torre de trece plantas se alza sobre un bloque largo y bajo, en una de las grandes vías de la ciudad. Las fachadas de vidrio tienen marcos dorados. Dentro hay oficinas, salas de reuniones, un restaurante para el personal y una guardería para los hijos de los empleados. En ATP formé parte del equipo que desarrolló el proyecto de ejecución. Años después, vi el edificio terminado por primera vez desde la ventana de un tren. Lo reconocí, pero tardé unos segundos en darme cuenta de dónde lo conocía.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Función</dt><dd>Arquitecto en el equipo de ejecución</dd></div>
@@ -1797,8 +1860,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>Un hotel de congresos con 398 habitaciones y suites en el Westend de Múnich, en la Landsberger Straße, donde el ferrocarril entra en la estación central. Sobre una planta baja acristalada con pilares esbeltos, unas fachadas claras de ventanas altas y estrechas se escalonan en varias alas. Dentro hay unos 2.400 m² de salas de reuniones y eventos, con un gran salón de unos 900 m², y una terraza en la azotea con vistas sobre la ciudad hasta los Alpes. Se inauguró en septiembre de 2023, con interiores de Studio Lux. Lo más difícil fue coordinar los planos milimétricos del interiorista con los planos y las medidas de las habitaciones más recientes.</p>
-                    <p>Uno de los mayores retos fue el aislamiento acústico: el hotel está justo al lado de las vías de la Deutsche Bahn. En ese lado, las habitaciones tienen ventanas dobles con triple acristalamiento, de modo que permanecen silenciosas al paso de los trenes. En ATP trabajé desde el proyecto básico hasta el proyecto de ejecución, en coordinación con Studio Lux, los arquitectos de interiores, y los ingenieros de instalaciones (MEP, HKLS en alemán).</p>
+                    <p>En ATP trabajé en este hotel de congresos desde el proyecto básico hasta el proyecto de ejecución. Está junto a las vías que llegan a la estación central de Múnich, así que las habitaciones de ese lado tienen ventanas dobles con triple acristalamiento. Studio Lux diseñó los interiores y los dibujó al milímetro, y nosotros teníamos que encajar esos dibujos en planos y medidas de habitaciones que todavía cambiaban.</p>
+                    <p>El hotel tiene 398 habitaciones y suites, unos 2.400 m² de salas de reuniones con un gran salón de unos 900 m², y una terraza en la azotea. Se inauguró en septiembre de 2023.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Función</dt><dd>Arquitecto</dd></div>
@@ -1824,7 +1887,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">Diseño</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="desCount">1/4</div></div>
+              <div class="t"><div class="num pips" id="desCount"><span class="sr-title">1/4</span><i class="on"></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="desPrev" aria-label="Proyecto anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="desNext" aria-label="Proyecto siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="desCar"><div class="car-track" id="desTrack">
@@ -1854,8 +1917,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 <div class="prize-line silver top"><span class="medal sm">2.º</span><p><b>Segundo premio</b>, otorgado por el Ministerio de Cultura de Egipto.</p></div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>Una propuesta de concurso para el pabellón nacional de Egipto en la Bienal de Arquitectura de Venecia de 2016. El pabellón es un recorrido por tres fases de Egipto. El pasado, donde los visitantes leen sobre la arquitectura de Egipto y sus arquitectos. El presente: Egipto en 2016, en plena época de turbulencias, como un laberinto de espacios en penumbra e imágenes del sufrimiento al que los egipcios se habían acostumbrado. Y el futuro, Elysium: la sala luminosa a la que por fin conduce el recorrido, donde una gran maqueta física de la ciudad tiene una parte vacía en el mapa y los visitantes usan la realidad aumentada para construir el futuro de Egipto.</p>
-                    <p>El diseño de ese futuro se despliega en tres fases. La primera conserva la arquitectura de la ciudad existente, con más zonas verdes y más espacio público. La segunda sigue los ejes principales de la ciudad: a lo largo de ellos los edificios ganan altura, y donde se mantienen bajos, dejan sitio a más zonas verdes. La tercera es un distrito financiero, para reforzar las posibilidades de la ciudad de convertirse en una capital financiera del norte de África y Oriente Medio.</p>
+                    <p>Una propuesta de concurso para el pabellón nacional de Egipto en la Bienal de Arquitectura de Venecia de 2016. El pabellón es un recorrido por tres fases de Egipto. El pasado, donde los visitantes leen sobre la arquitectura de Egipto y sus arquitectos. El presente: Egipto en 2016, en plena época de turbulencias, como un laberinto de espacios en penumbra e imágenes del sufrimiento al que los egipcios se habían acostumbrado. Y el futuro, Elysium: la sala luminosa a la que por fin conduce el recorrido, donde una gran maqueta física de la ciudad tiene una parte vacía en el mapa y los visitantes usan la realidad virtual para construir el futuro de Egipto.</p>
+                    <p>La visión de ese futuro muestra tres diseños de barrios. El primero conserva la arquitectura de la ciudad existente, con más zonas verdes y más espacio público. El segundo sigue los ejes principales de la ciudad: a lo largo de ellos los edificios ganan altura, y donde se mantienen bajos, dejan sitio a más zonas verdes. El tercero es un distrito financiero, para reforzar las posibilidades de la ciudad de convertirse en una capital financiera del norte de África y Oriente Medio.</p>
                   </div>
                   <div class="p-aside">
                     <div class="thumbs solo" data-imgs="vb-001|Layers of Egypt: Between Labyrinth and Elysium, el título de la propuesta"></div>
@@ -1872,7 +1935,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <button class="vb-dot" type="button" data-f="vb-004" data-zone="1" style="left:82.6%; top:68.8%" aria-label="El pasado: textos sobre la arquitectura de Egipto"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-dot" type="button" data-f="vb-003" data-zone="2" style="left:84.5%; top:40.4%" aria-label="Imágenes en los muros del laberinto"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-dot" type="button" data-f="vb-002" data-zone="2" style="left:71.6%; top:53.6%" aria-label="El presente: el laberinto"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
-                  <button class="vb-dot" type="button" data-f="vb-005" data-zone="3" style="left:67.2%; top:23.0%" aria-label="Elysium: la maqueta de la ciudad, donde los visitantes construyen el futuro en realidad aumentada"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
+                  <button class="vb-dot" type="button" data-f="vb-005" data-zone="3" style="left:67.2%; top:23.0%" aria-label="Elysium: la maqueta de la ciudad, donde los visitantes construyen el futuro en realidad virtual"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-cut l" type="button" style="left:1.9%; top:35.4%" aria-label="Sección A-A"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 21H36"/><path class="vb-tip" d="M20 1 30 16H10Z"/><text x="20" y="39">A</text></svg></button>
                   <svg class="vb-zones" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="z1"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M5.3 12H94.9V72.5H60.6V99.2H39.5V72.5H5.3Z M8.6 19.4H91.5V65.8H8.6Z"/><path class="lit" d="M5.3 12H94.9V72.5H60.6V99.2H39.5V72.5H5.3Z M8.6 19.4H91.5V65.8H8.6Z"/></g><g class="z2"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M70.2 19.4H91.5V65.8H70.2Z"/><path class="lit" d="M70.2 19.4H91.5V65.8H70.2Z"/></g><g class="z3"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M8.6 19.4H70.2V65.8H8.6Z"/><path class="lit" d="M8.6 19.4H70.2V65.8H8.6Z"/></g><g class="z4"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M16.5 27.5H62.5V55.3H16.5Z"/><path class="lit" d="M16.5 27.5H62.5V55.3H16.5Z"/></g></svg>
                   <svg class="vb-flow" viewBox="0 0 214 100" aria-hidden="true"><defs><filter id="vbBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter></defs><g class="vb-bands"></g></svg>
@@ -1898,7 +1961,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <button class="vb-pill vb-go" type="button">Iniciar la narración</button>
                   <div class="vb-steps" hidden>
                     <div class="vb-texts" aria-live="polite">
-                      <section data-pics="vb-004"><h3>El pasado</h3><p>El visitante entra y recorre el pasillo que rodea el laberinto y la sala blanca. Proyecciones en sus muros muestran a los arquitectos egipcios del pasado y las formas en que se practicaba la arquitectura antes.</p></section>
+                      <section data-pics="vb-004"><h3>El pasado</h3><p>El visitante entra y recorre el pasillo que rodea el laberinto y la sala blanca. Los muros del pasillo muestran la época en que Egipto iba por delante en civilización y construcción, con proyecciones de sus arquitectos y de cómo diseñaban y construían.</p></section>
                       <section data-pics="vb-003 vb-002"><h3>El presente</h3><p>El pasillo lleva al laberinto: pasajes estrechos y oscuros cubiertos de imágenes de sufrimiento y tumulto, y de una arquitectura que ha perdido el rumbo. Al final, justo cuando empieza a verse una luz blanca, aparece este poema escrito junto a ella:</p>
                       <div class="vb-poem" tabindex="0"></div><script type="text/plain" class="vb-poem-src">Species of men from different realms
 An unmistakable bond
@@ -1912,7 +1975,7 @@ A bright infinitely distant light.
 There comes a place,
 an Elysium,
 destined to guide.</script></section>
-                      <section data-pics="vb-005"><h3>Elysium</h3><p>El laberinto se abre a la sala blanca. Una larga mesa sostiene una maqueta de todo El Cairo, con una zona sin urbanizar, y visores de realidad virtual a su lado. El blanco luminoso y la mesa, que recuerdan a un quirófano de hospital, como en un estado de limbo, representan la esperanza en el futuro de El Cairo y devuelven a la vida el glorioso pasado de la ciudad.</p></section>
+                      <section data-pics="vb-005"><h3>Elysium</h3><p>El laberinto se abre a la sala blanca. Una larga mesa sostiene una maqueta de todo El Cairo, con una zona sin urbanizar, y visores de realidad virtual a su lado. La sala blanca y la larga mesa debían parecer un quirófano, el momento antes de que se decida el futuro de El Cairo.</p></section>
                       <section data-pics="vb-007"><h3>El futuro de El Cairo</h3><p class="city-step"><span><b>Etapa 1</b>La ciudad vernácula: casas bajas dispersas al azar y giradas en todas direcciones, como en los barrios informales de El Cairo, y solares libres que quedan como parques.</span><span><b>Etapa 2</b>Crecimiento a lo largo de los ejes: las parcelas siguen los ejes principales y el anillo alrededor del parque; los edificios son más altos sobre los ejes y bajan al alejarse de ellos.</span><span><b>Etapa 3</b>El distrito financiero: una retícula de parcelas alrededor de parques redondos, donde las torres se alzan en grupos entre bloques más bajos.</span></p><p class="city-step city-how"><span>Cómo crece: se traza sobre el solar una retícula de parcelas; algunas quedan vacías al azar y se agrupan en espacios verdes, y cada una de las demás recibe una casa baja de tamaño y altura aleatorios.</span><span>Cómo crece: se reparten puntos sobre las parcelas y se atraen hacia los ejes principales; la altura de un edificio disminuye con su distancia al eje más cercano según una curva fijada, se gira hacia ese eje, y se eliminan los puntos demasiado cercanos a un eje para que este siga siendo una calle.</span><span>Cómo crece: puntos aleatorios dividen el distrito en parcelas orgánicas; cada parcela se retranquea de sus bordes, y cuanto más cerca está del centro del distrito, más alta se eleva su torre.</span></p><p class="b8-note">Los edificios de la propuesta, tomados del modelo del concurso, con la ciudad existente alrededor.</p></section>
                     </div>
                     <div class="vb-nav"><span class="vb-n">1/4</span><button class="vb-pill vb-back" type="button">Atrás</button><button class="vb-pill vb-next" type="button">Siguiente</button><button class="vb-pill vb-end" type="button">Cerrar la historia</button></div>
@@ -1950,18 +2013,6 @@ destined to guide.</script></section>
                     </div>
                   </div>
                 <div class="prize-line top faded"><span class="medal sm">Mención</span><p><b>Mención de honor</b> en el Premio Robert Oxman de la Dessau International Architecture Graduate School.</p></div>
-                <div class="p-body">
-                  <div class="prose">
-                    <p>Extended Threads es una indagación robótica y filosófica sobre la arquitectura, mi proyecto de máster en Dessau. Une esta lectura de la arquitectura con la tecnología. Desmonta lo que significa la arquitectura y los patrones de comportamiento que se repiten en el proceso, y vuelve a montarlo todo como un juego. Es una indagación sobre dónde termina la arquitectura y empieza el diseño, que la despoja de lo accesorio y la descompone hasta dejarla en sílabas sueltas. El resultado es una herramienta para construir de forma vernácula, sin arquitectos con formación profesional.</p>
-                    <p>En un videojuego de realidad virtual controlado por gestos, los jugadores usan las manos para manejar robots a distancia. Los robots construyen mediante sinterización, fundiendo material suelto capa a capa hasta darle forma sólida, sobre un paisaje lunar. El juego funciona en un ordenador y en un móvil dentro de un visor de realidad virtual, y muchos jugadores pueden construir juntos desde cualquier lugar.</p>
-                  </div>
-                  <div class="p-aside">
-                    <dl class="facts">
-                      <div><dt>Tipo de proyecto</dt><dd>Tesis de máster</dd></div>
-                    </dl>
-                  </div>
-                </div>
-                <div class="thumbs" data-imgs="et-002|Una estructura sinterizada sobre la superficie lunar;et-005|Robots trabajando;et-000|El juego en un ordenador;et-003|Construir en realidad virtual en un móvil;et-004|La vista estereoscópica para un visor de realidad virtual"></div>
                 <figure class="b8-build et-build">
                   <div class="b8-3d et-3d" tabindex="0" role="img" aria-label="La simulación: un robot rodante funde el suelo lunar suelto en una forma sólida con su láser. Arrastra para girar la vista; en un ordenador, conduce con W A S D.">
                     <div class="et-badge"></div>
@@ -1990,6 +2041,18 @@ destined to guide.</script></section>
                     <li data-k="fused">{n} partículas fundidas</li>
                   </ul>
                 </figure>
+                <div class="p-body">
+                  <div class="prose">
+                    <p>Extended Threads fue mi proyecto de máster en Dessau. Se preguntaba, de forma filosófica, qué es la arquitectura, y dentro del juego eran robots los que construían. El juego descompone lo que significa la arquitectura y los patrones de comportamiento que se repiten al construir. El propio juego es la herramienta para construir de forma vernácula, sin arquitectos con formación profesional.</p>
+                    <p>Es un videojuego en realidad virtual. Los jugadores mueven las manos, unos sensores de movimiento captan los movimientos y unos robots construyen a lo lejos. Los robots construyen sinterizando material suelto en capas sólidas, sobre un paisaje como el de la Luna. El juego funciona en un ordenador, o en un móvil dentro de un visor de realidad virtual, y muchos jugadores pueden construir juntos en línea. La propia realidad virtual mareaba a la gente.</p>
+                  </div>
+                  <div class="p-aside">
+                    <dl class="facts">
+                      <div><dt>Tipo de proyecto</dt><dd>Tesis de máster</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="thumbs" data-imgs="et-002|Una estructura sinterizada sobre la superficie lunar;et-005|Robots trabajando;et-000|El juego en un ordenador;et-003|Construir en realidad virtual en un móvil;et-004|La vista estereoscópica para un visor de realidad virtual"></div>
               </article>
 
               <article class="slide project">
@@ -2003,7 +2066,7 @@ destined to guide.</script></section>
                 <div class="p-body">
                   <div class="prose">
                     <p>El Building 8 es un edificio docente de la universidad, y su entrada lleva a la gente al vestíbulo principal. Programé un sensor de movimiento en Processing con la cámara corriente de un portátil: si el cambio en los valores RGB de un píxel superaba un umbral, medido como √(x² + y² + z²), donde x, y y z son los cambios en rojo, verde y azul, el sensor entendía que había movimiento en ese píxel. Después coloqué la cámara en el puente que se ve en el render de abajo para captar el movimiento de todos los que pasaban camino del vestíbulo, y sus rastros fueron construyendo el espacio del mueble.</p>
-                    <p>Después proyecté ese movimiento sobre la planta de la sala. En los espacios vacíos, donde nadie caminaba, diseñé un mueble de tableros de 2 cm de grosor, prensados y encolados: una barra para una fiesta, situada justo donde no estorba a nadie.</p>
+                    <p>Después dibujé ese movimiento sobre la planta de la sala. Donde nadie caminaba, coloqué un mueble de tableros de 2 cm, prensados y encolados. Es una barra con asientos para una fiesta de estudiantes, y en la fiesta no estorbó a nadie.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Método</dt><dd>Captura de movimiento, proyectada sobre la planta</dd></div>
@@ -2041,7 +2104,7 @@ destined to guide.</script></section>
                 <div class="p-body">
                   <div class="prose">
                     <p>Una escalera de caracol exterior para un café en Berlín, con un descansillo tras tres peldaños. Lo más importante era la vista al subir: la escalera debía abrirse y mostrar más de su entorno a medida que subes, en lugar de encerrarte entre muros.</p>
-                    <p>El borde superior de su muro exterior curvo está escrito como una ecuación. Paralelo a la escalera, el muro queda cerrado; un seno lo abre pero llega al antepecho con un quiebro; una curva más suave lo abre y se funde con el antepecho. En el modelo interactivo cambias la curva y ves cómo cambia el muro, en 3D y desplegado.</p>
+                    <p>El borde superior del muro exterior curvo sigue una ecuación. Mi primer intento iba paralelo a la escalera y dejaba demasiado poco abierto para mirar afuera. Un seno abría el muro, pero llegaba al antepecho con un quiebro, y el muro ya no parecía tener la misma altura en todas partes. Una curva más suave lo abre y llega al antepecho sin quiebro, y desde la calle su borde superior se ve continuo. En el modelo interactivo puedes cambiar la curva tú mismo y ver el muro en 3D y desplegado.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>Método</dt><dd>El borde superior del muro, escrito como una ecuación</dd></div>
@@ -2049,7 +2112,7 @@ destined to guide.</script></section>
                   </dl>
                 </div>
                 <div class="ss-live">
-                  <p class="ss-hook">La trigonometría resultó servir para algo.</p>
+                  <p class="ss-hook">Por fin encontré un uso para mis conocimientos de trigonometría.</p>
                   <iframe title="El modelo interactivo: la escalera en 3D y su muro exterior desplegado" data-src="/design/bespoke-spiral-staircase-berlin/model/?embed" allow="fullscreen"></iframe>
                 </div>
               </article>
@@ -2065,7 +2128,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">Textos</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="writCount">1/1</div></div>
+              <div class="t"><div class="num pips solo" id="writCount"></div></div>
               <div class="nav"><button class="arrow" id="writPrev" aria-label="Proyecto anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="writNext" aria-label="Proyecto siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="writCar"><div class="car-track" id="writTrack">
@@ -2078,19 +2141,20 @@ destined to guide.</script></section>
                     <p class="p-meta">Primer Congreso Internacional de Aforística «Magnum in Parvo» <i></i> Wrocław, Polonia <i></i> Octubre de 2025</p>
                   </div>
                 </div>
-                <div class="prize-line top appear" id="awardCard"><span class="medal sm">1.º</span><p><b>Ganador del primer premio</b> del Concurso de Limericks del Primer Congreso Internacional de Aforística «Magnum in Parvo», en octubre de 2025.</p></div>
+                <div class="prize-line top appear" id="awardCard"><span class="medal sm">1.º</span><p><b>Ganador del primer premio</b> del concurso de limericks.</p></div>
                 <div class="limericks">
                   <div class="card-head sub">
-                    <div class="t"><div class="num" id="poemCount">1/5</div><div><h3>Los cinco limericks ganadores</h3></div></div>
-                    <div class="nav"><button class="arrow sm" id="poemPrev" aria-label="Limerick anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow sm" id="poemNext" aria-label="Limerick siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+                    <div class="t"><div class="num pips" id="poemCount" hidden><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div><div><h3>Los cinco limericks que presenté</h3></div></div>
+                    <div class="nav" hidden><button class="arrow sm" id="poemPrev" aria-label="Limerick anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow sm" id="poemNext" aria-label="Limerick siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
                   </div>
                   <div class="car" id="poemCar"><div class="car-track" id="poemTrack"></div></div>
                   <div class="dots" id="poemDots"></div>
                 </div>
-                <div class="thumbs row" data-imgs="mp-1|Lectura de los limericks ganadores|1.85;mp-2|Entrega del premio|1.88;mp-3|La medalla del congreso|0.826"></div>
+                <div class="thumbs row" data-imgs="mp-1|Lectura de los limericks|1.85;mp-2|La ceremonia|1.88;mp-3|La medalla del congreso|0.826"></div>
                 <div class="prose">
-                  <p>Magnum in Parvo, «La grandeza en lo pequeño», fue el Primer Congreso Internacional de Aforística, celebrado los días 24 y 25 de octubre de 2025 en el Instituto de Filología Alemana de la Universidad de Wrocław. Organizado por el instituto junto con la sección de Wrocław de la Societas Humboldtiana Polonorum y presidido por el escritor Andrzej Majewski, reunió a investigadores y aforistas de doce países.</p>
-                  <p>Además de conferencias sobre el aforismo, su traducción y su historia, el programa incluyó exposiciones de ediciones históricas, un concierto de cámara y un concurso de limericks con el lingüista Jan Miodek como jurado. Participé en el concurso de limericks y gané el primer premio.</p>
+                  <p>A menudo me expreso por escrito, y los egipcios encuentran refugio en el humor, así que participé en el concurso de limericks, cuyo jurado fue el lingüista Jan Miodek. Al presentar mis limericks, dije: «Como egipcio con apellido irlandés y pasaporte alemán, que vive en Suiza y escribe en inglés, está claro que hablo el ingenio como una lengua materna».</p>
+                  <p>Magnum in Parvo, «Mucho en poco», se celebró los días 24 y 25 de octubre de 2025 en el Instituto de Filología Alemana de la Universidad de Wrocław. Lo organizó el instituto junto con la sección de Wrocław de la Societas Humboldtiana Polonorum, y lo presidió el escritor Andrzej Majewski. Conocí a investigadores y aforistas de doce países.</p>
+                  <p>Hubo conferencias sobre la historia y la traducción de los aforismos, y lecturas en inglés y en alemán. En una conferencia, me hizo cosquillas en la mente descubrir el juego de palabras de Kafka con «sein», que en alemán significa a la vez «su» y «ser».</p>
                 </div>
                 <div class="chips"><a class="chip" href="https://magnuminparvo.com/en.php" target="_blank" rel="noopener">La web del congreso</a></div>
 
@@ -2107,7 +2171,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">Archivo</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num">1/1</div></div>
+              <div class="t"><div class="num pips solo"></div></div>
               <div class="nav"><button class="arrow" type="button" aria-label="Proyecto anterior" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" type="button" aria-label="Proyecto siguiente" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="card-scroll archive-fit">
@@ -2116,17 +2180,17 @@ destined to guide.</script></section>
                 <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.webp" width="192" height="192" alt="Logotipo de Wandering Wayfarer" decoding="async"></span>
                 <div>
                   <h2>Wandering Wayfarer</h2>
-                  <p class="p-meta">Canal de YouTube <i></i> Paseos por ciudades, trayectos y arquitectura</p>
+                  <p class="p-meta">Canal de YouTube</p>
                 </div>
               </div>
               <div class="stats">
-                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong">0</b><span>vídeos largos</span></a>
-                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts">0</b><span>shorts</span></a>
-                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries">0</b><span>países</span></button>
-                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces">0</b><span>lugares</span></button>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong"></b><span>vídeos largos</span></a>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts"></b><span>shorts</span></a>
+                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries"></b><span>países filmados</span></button>
+                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces"></b><span>lugares</span></button>
               </div>
               <div class="map" id="map">
-                <div class="loading">Haciendo las maletas…</div>
+                <div class="loading">Cargando el mapa…</div>
                 <div class="tip" id="mapTip"></div>
                 <div class="zoom">
                   <button class="arrow" id="zIn" aria-label="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2134,7 +2198,9 @@ destined to guide.</script></section>
                 </div>
               </div>
               </div>
-              <p class="lead arc-lead">Lugares que he documentado para <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">Wandering Wayfarer</a>, mi canal de YouTube sobre lugares de todo el mundo: paseos por ciudades, trayectos en autobús y tranvía, y arquitectura, casi siempre en 4K. El primer vídeo se publicó en <a id="sFirstLink" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">marzo de 2023</a>.</p>
+              <p class="lead arc-lead"><a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">Wandering Wayfarer</a> es mi canal de YouTube. Grabo paseos por ciudades, trayectos en autobús y tranvía, y arquitectura de todo el mundo, casi siempre en 4K. El primer vídeo se publicó en <a id="sFirstLink" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">marzo de 2023</a>.</p>
+              <p class="arc-note">Mientras escribía <em>Ulises</em>, James Joyce escribió a su tía en Dublín para preguntarle si un hombre corriente podía saltar la verja del número 7 de Eccles Street. A su amigo Frank Budgen le dijo que quería dar una imagen de Dublín tan completa que, si la ciudad desapareciera algún día, pudiera reconstruirse a partir de su libro.</p>
+              <p class="arc-note">Grabo un lugar tal como es el día en que estoy allí.</p>
               <p class="maphint">Elige un país para ver por dónde he caminado; toca un punto rojo para ver la ciudad. Arrastra para moverte y acerca el zoom para ver los detalles.</p>
               <div class="chips"><button class="chip" type="button" id="takeMe">Llévame a algún lugar</button><a class="chip" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">Ver en YouTube</a></div>
             </div>
@@ -2147,7 +2213,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">Apps</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="appCount">1/5</div></div>
+              <div class="t"><div class="num pips" id="appCount"><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="appPrev" aria-label="App anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="appNext" aria-label="App siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="appCar"><div class="car-track" id="appTrack">
@@ -2155,25 +2221,14 @@ destined to guide.</script></section>
               <article class="slide app" style="--acc:#dc2626">
                 <div class="a-head">
                   <span class="logo shuin-logo anim-logo" data-player="shuin"><img class="light" src="/assets/img/logos/shuin-seal.svg" alt="Logotipo de Shuin"><img class="dark" src="/assets/img/logos/shuin-seal-dark.svg" alt="Logotipo de Shuin"><span class="shuin-splash" aria-hidden="true"></span></span>
-                  <div><h3>Shuin <span class="sub-ja">朱印</span></h3><p class="tag">Un sello de viajes por el mundo.</p></div>
+                  <div><h3>Shuin <span class="sub-ja">朱印</span></h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Quiero aprender todo lo que pueda sobre otras culturas y otros pueblos, y me encantan los números y llevar registros. Con Shuin documento mis viajes y los comparto con amigos y amantes de los viajes.</p>
-                  <p>Es una app de viajes completa. Te acompaña de lugar en lugar, recuerda cada viaje y después reproduce tus recorridos como animaciones.</p>
-                    <p>Vengas de donde vengas, Shuin da a cada viajero el mismo pasaporte, válido para siempre.</p>
-                    <p>Puedes usarla totalmente sin conexión y guardarlo todo en tu dispositivo, o añadir amigos y comparar tus viajes con los suyos en clasificaciones.</p>
+                    <p>Llevo registro de todo, y ya había estado en más de 50 países antes de empezar Shuin. Quería saber cosas como en qué años vi más países nuevos y cuánto gasté en vuelos. También guarda cada viaje con detalle: dónde me alojé, cuánto costó, cómo llegué de un lugar a otro y a quién conocí.</p>
+                    <p>Las fotos van a una carpeta por viaje, y un trayecto se puede reproducir como un vídeo corto para enviarlo a los amigos. Cada país añade un sello a un pasaporte que es igual para todos, vengan de donde vengan. Cuando se añaden amigos, comparamos nuestros viajes en clasificaciones. También funciona sin internet.</p>
                     <div class="chips"><a class="chip" href="/apps/shuin/privacy/">Ver la política de privacidad</a><a class="chip" href="/apps/shuin/terms/">Ver los términos de uso</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>Visitas, transporte y alojamientos en un solo mapa del mundo</li>
-                    <li>Carpetas de fotos para cada viaje</li>
-                    <li>Un pasaporte para todos, con un sello por cada país</li>
-                    <li>Recorridos reproducidos como animaciones, para compartir con amigos</li>
-                    <li>Clasificaciones para comparar tus viajes con los de tus amigos</li>
-                    <li>Totalmente sin conexión, con todo guardado en tu dispositivo</li>
-                    <li>Estadísticas, gastos y el CO2 de cada tramo</li>
-                  </ul>
                 </div>
                 <div class="thumbs phones" data-dark data-imgs="app-shuin-1|El mapa, con viajes de ejemplo;app-shuin-2|Viajes agrupados por recorrido, con el CO2 de cada tramo;app-shuin-3|El pasaporte;app-shuin-4|Un recorrido reproducido"></div>
               </article>
@@ -2181,22 +2236,13 @@ destined to guide.</script></section>
               <article class="slide app" data-device="pc" style="--acc:#7d9b6a">
                 <div class="a-head">
                   <span class="logo"><svg class="rv-logo anim-logo" data-player="rv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 460" role="img" aria-label="Logotipo de Revitesse"><defs><linearGradient id="rvShade0" gradientUnits="userSpaceOnUse" x1="57" y1="62.37" x2="57" y2="231.59"><stop offset=".1218" stop-color="#82996d" stop-opacity=".0025"/><stop offset=".5297" stop-opacity=".25"/><stop offset=".5297" stop-color="#82996d" stop-opacity=".5"/><stop offset="1" stop-opacity=".5"/></linearGradient></defs><g fill="#82996d" stroke="#82996d" stroke-width=".8" stroke-linejoin="round"><path d="M84.87 67.32L169.75 152L63.25 408.92Q57 424 57 407.68L57 78.88Q57 39.51 84.87 67.32Z"/><path stroke="none" fill="url(#rvShade0)" d="M84.87 67.32L169.75 152L63.25 408.92Q57 424 57 407.68L57 78.88Q57 39.51 84.87 67.32Z"/><path d="M57 152L57 407.68Q57 424 73.32 424L289.62 424Q329 424 301.16 396.16L57 152Z"/></g></svg></span>
-                  <div><h3>Revitesse</h3><p class="tag">Revit, pero más rápido.</p></div>
+                  <div><h3>Revitesse</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Dondequiera que trabajé, me encontraba con los mismos problemas en Revit, así que creé una herramienta que hace las tareas tediosas por ti, y la hice gratuita para todos.</p>
-                  <p>Revitesse es un plugin para Autodesk Revit que elimina el trabajo repetitivo de la producción de planos. Nació como producto de pago y ahora es totalmente gratuito y de código abierto, y se instala como extensión de pyRevit.</p>
-                    <p>Sus herramientas se reparten en cinco paneles de la cinta de Revit: Vistas (Views), Planos (Sheets), Parámetros (Parameters), Nubes de revisión (Revision Clouds) y Anotaciones (Annotations).</p>
+                    <p>Primero publiqué Revitesse en C# como versión de prueba gratuita. Estaba prevista una versión de pago, pero nunca llegó. Más tarde decidí hacerlo gratuito, así que lo reescribí en Python para pyRevit, y ahora es de código abierto.</p>
+                    <p>Crea planos y coloca vistas en ellos, y numera puertas y ventanas. Hay herramientas más pequeñas para parámetros compartidos, selección, texto de anotaciones y nubes de revisión.</p>
                   </div>
-                  <ul class="feats">
-                    <li>Crea muchos planos a la vez y coloca vistas en ellos en un solo paso</li>
-                    <li>Crea parámetros compartidos por lotes, y transfiere o combina sus valores</li>
-                    <li>Selecciona y filtra elementos, o sus etiquetas, por categoría o parámetro</li>
-                    <li>Numera todas las puertas y ventanas del proyecto de una vez</li>
-                    <li>Numera, modifica, lista y exporta nubes de revisión</li>
-                    <li>Busca, selecciona y reemplaza texto en anotaciones</li>
-                  </ul>
                 </div>
                 <div class="thumbs row" data-imgs="app-revitesse-ribbon|La pestaña de Revitesse en Revit, del tutorial del panel Planos (Sheets)|1.778;app-revitesse-sheet|Nubes de revisión en un plano, del tutorial del panel Anotaciones (Annotations)|1.778"></div>
                 <div class="chips">
@@ -2208,23 +2254,14 @@ destined to guide.</script></section>
               <article class="slide app" style="--acc:#16a34a">
                 <div class="a-head">
                   <span class="logo"><svg class="p-logo bc-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 347" role="img" aria-label="Logotipo de Bancanca: un plátano cae sobre un banco y le rompe el tejado"><defs><mask id="bcMask" maskUnits="userSpaceOnUse" x="-100" y="-500" width="700" height="900"><rect x="-100" y="-500" width="700" height="900" fill="#fff"/><g class="bc-fall"><path fill="#000" d="M137.3,224.2c-7.1-0.4-12.3-1-21-2.4C88.4,217.4,61,206.9,34,190.5c-2.7-1.7-5.3-2.9-6.1-3.1l-1.5-0.2l2.7-4.7c4.8-8.3,4.5-7.9,6.6-7.9c1,0,2.5,0.2,3.4,0.4c3.5,0.8,13,1.9,22.8,2.7c12.8,1,20.4,1.7,31,2.9c34.2,3.9,52.9,3.6,78.8-1.4c37-7.2,74.4-24.9,103-48.7c5.9-4.9,16.4-15.3,22-21.5c2.4-2.8,7.9-9.4,12.2-14.7c12-14.9,16.9-19.6,28-27.1c11.9-8,16.6-13,21.2-22.1c4.2-8.5,6.5-19,6.5-30.7c0-4.2-0.4-3.9,4.9-3.2c2.8,0.4,10.1,2.1,10.5,2.4c0.1,0.1,0,1-0.3,2.1c-0.2,1-0.8,4.4-1.4,7.5c-4.5,25.4-12.5,50.2-23.3,72c-25.5,51.5-72.7,94-127.6,114.7C197.8,221.1,168.3,225.8,137.3,224.2L137.3,224.2z"/><path fill="#000" d="M216.5,259.2c-73.2,11.1-112.4-1.5-115.5-2.5c-13.8-4.4-28.3-12-40.2-20.9c-13.5-10.1-25.5-24-33.7-38.9c-2.8-5-2.9-5.9-1.6-8.6c2-3.9,1.7-3.9,8.2,0c14.6,8.9,26.4,14.8,40.5,20.3c37.5,14.6,76.9,18.1,116,10.2c57-11.6,108.7-45,143.8-93.1C356.4,95.1,371.5,57,377.9,15c0.1-1,0.5-1.7,0.8-1.7c1.4,0,17.5,6.5,18.7,7.6c0.1,0.1-1,1.4-2.3,2.9c-6.4,7.4-11,17.3-13.6,29c-0.7,3.3-0.9,5.2-0.9,11.2c0,6.7,0.1,7.6,1.4,13.9c2.3,11.2,3,16,3.3,23.2c0.4,11.3-1.1,20.6-5.1,32.7c-7.8,23.5-22.2,46.1-41,64.3l-5.6,5.5C333.6,203.7,290,247.9,216.5,259.2z"/><rect x="-100" y="-450" width="700" height="470" fill="#000"/></g></mask></defs><g class="bc-cols"><g fill="#EAB81E"><rect x="84.1" y="307.4" width="270.1" height="14" rx="2"/><polygon points="155.4,293.3 155.4,222.4 120.8,222.4 120.8,293.3 111.1,293.3 111.1,307.4 165.1,307.4 165.1,293.3"/><polygon points="236.5,293.3 236.5,222.4 201.9,222.4 201.9,293.3 192.2,293.3 192.2,307.4 246.2,307.4 246.2,293.3"/><polygon points="317.5,293.3 317.5,215.2 282.9,215.2 282.9,293.3 273.2,293.3 273.2,307.4 327.2,307.4 327.2,293.3"/></g></g><g mask="url(#bcMask)"><path class="bc-ped" fill="#EAB81E" d="M219.2,222.4H102.1c-7.4,0-9.6-10-3-13.1l122.8-58.7c2-0.9,4.2-0.9,6.2,0.1l113.5,58.7c6.4,3.3,4.1,13-3.2,13 H219.2z"/></g><g class="bc-fall"><path fill="#FBD228" d="M137.3,224.2c-7.1-0.4-12.3-1-21-2.4C88.4,217.4,61,206.9,34,190.5c-2.7-1.7-5.3-2.9-6.1-3.1l-1.5-0.2l2.7-4.7c4.8-8.3,4.5-7.9,6.6-7.9c1,0,2.5,0.2,3.4,0.4c3.5,0.8,13,1.9,22.8,2.7c12.8,1,20.4,1.7,31,2.9c34.2,3.9,52.9,3.6,78.8-1.4c37-7.2,74.4-24.9,103-48.7c5.9-4.9,16.4-15.3,22-21.5c2.4-2.8,7.9-9.4,12.2-14.7c12-14.9,16.9-19.6,28-27.1c11.9-8,16.6-13,21.2-22.1c4.2-8.5,6.5-19,6.5-30.7c0-4.2-0.4-3.9,4.9-3.2c2.8,0.4,10.1,2.1,10.5,2.4c0.1,0.1,0,1-0.3,2.1c-0.2,1-0.8,4.4-1.4,7.5c-4.5,25.4-12.5,50.2-23.3,72c-25.5,51.5-72.7,94-127.6,114.7C197.8,221.1,168.3,225.8,137.3,224.2L137.3,224.2z"/><path fill="#EAB81E" d="M216.5,259.2c-73.2,11.1-112.4-1.5-115.5-2.5c-13.8-4.4-28.3-12-40.2-20.9c-13.5-10.1-25.5-24-33.7-38.9c-2.8-5-2.9-5.9-1.6-8.6c2-3.9,1.7-3.9,8.2,0c14.6,8.9,26.4,14.8,40.5,20.3c37.5,14.6,76.9,18.1,116,10.2c57-11.6,108.7-45,143.8-93.1C356.4,95.1,371.5,57,377.9,15c0.1-1,0.5-1.7,0.8-1.7c1.4,0,17.5,6.5,18.7,7.6c0.1,0.1-1,1.4-2.3,2.9c-6.4,7.4-11,17.3-13.6,29c-0.7,3.3-0.9,5.2-0.9,11.2c0,6.7,0.1,7.6,1.4,13.9c2.3,11.2,3,16,3.3,23.2c0.4,11.3-1.1,20.6-5.1,32.7c-7.8,23.5-22.2,46.1-41,64.3l-5.6,5.5C333.6,203.7,290,247.9,216.5,259.2z"/></g><rect class="bc-chip" style="--x:-120px;--y:-95px;--r:-160deg" x="212" y="189" width="22" height="17.6" rx="2" fill="#EAB81E"/><rect class="bc-chip" style="--x:-60px;--y:-130px;--r:200deg" x="214" y="191" width="18" height="14.4" rx="2" fill="#FBD228"/><rect class="bc-chip" style="--x:10px;--y:-150px;--r:-240deg" x="213" y="190" width="20" height="16" rx="2" fill="#D69E12"/><rect class="bc-chip" style="--x:70px;--y:-120px;--r:280deg" x="211" y="188" width="24" height="19.200000000000003" rx="2" fill="#EAB81E"/><rect class="bc-chip" style="--x:130px;--y:-85px;--r:-320deg" x="214" y="191" width="18" height="14.4" rx="2" fill="#C49010"/><rect class="bc-chip" style="--x:-20px;--y:-105px;--r:360deg" x="216" y="193" width="14" height="11.200000000000001" rx="2" fill="#FBD228"/><rect class="bc-chip" style="--x:100px;--y:-140px;--r:-400deg" x="215.5" y="192.5" width="15" height="12" rx="2" fill="#D69E12"/></svg></span>
-                  <div><h3>Bancanca</h3><p class="tag">Descubre adónde va tu dinero.</p></div>
+                  <div><h3>Bancanca</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>Bancanca te ayuda a analizar tus gastos y a ver adónde va tu dinero.</p>
-                    <p>También tiene una sección de aprendizaje interactiva que explica las finanzas personales: inversión, inmuebles, ETF y acciones, interés compuesto y mucho más.</p>
-                    <p>No hay cuentas ni servidores; tus datos se quedan en tu dispositivo y las copias de seguridad están cifradas. Es una herramienta educativa, no asesoramiento financiero.</p>
+                    <p>Al cumplir 30 años, me di cuenta de que a la mayoría de las personas que conozco el dinero les resulta un tema incómodo, y que les cuestan las matemáticas. Bancanca importa extractos bancarios y muestra adónde fue el dinero, entre cuentas y divisas.</p>
+                    <p>También explica la inversión y el interés compuesto con ejemplos. No se envía nada a ningún sitio, y las copias de seguridad están cifradas. No es asesoramiento financiero.</p>
                     <div class="chips"><a class="chip" href="/apps/bancanca/privacy/">Ver la política de privacidad</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>Un registro de movimientos para varias personas, cuentas y divisas</li>
-                    <li>Importación y conciliación de extractos bancarios</li>
-                    <li>Análisis de gastos, presupuestos y pagos recurrentes</li>
-                    <li>Proyecciones de inversiones e inmuebles, ajustadas a la inflación</li>
-                    <li>Resúmenes e informes fiscales</li>
-                    <li>Bloqueo con PIN y modo oscuro</li>
-                  </ul>
                 </div>
                 <div class="thumbs phones" data-dark data-imgs="app-bancanca-1|El registro de movimientos, con datos de ejemplo;app-bancanca-2|Adónde va el dinero: el flujo de caja;app-bancanca-3|Una proyección de un ETF a veinte años;app-bancanca-4|Aprendizaje: lo que la inflación le hace al dinero parado"></div>
               </article>
@@ -2232,25 +2269,14 @@ destined to guide.</script></section>
               <article class="slide app" style="--acc:#f59e0b">
                 <div class="a-head">
                   <span class="logo gd-tile"><svg class="gd-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logotipo de Giraffe Diary: una jirafa leyendo un libro abierto"><defs><linearGradient id="gdLogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><g stroke="var(--logo-ink,var(--ink,#232323))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 31.5c9.5-3.2 18.5-3.2 27 1V57c-8.5-4-17.5-4-27-1z" fill="var(--page,#fff)"/><path d="M59 31.5c-9.5-3.2-18.5-3.2-27 1V57c8.5-4 17.5-4 27-1z" fill="var(--page,#fff)"/></g><g fill="none" stroke="var(--logo-ink,var(--ink,#232323))" stroke-width="1.9" stroke-linecap="round" opacity=".5"><path d="M9.5 38c3.8-1.1 8-1.1 12 .3M9.5 43.5c3.8-1.1 8-1.1 12 .3M9.5 49c3.8-1.1 7-1.1 9.5.2M54.5 38c-3.8-1.1-8-1.1-12 .3M54.5 43.5c-3.8-1.1-8-1.1-12 .3M54.5 49c-3.8-1.1-7-1.1-9.5.2"/></g><g stroke="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M27.2 24 25.4 54.5c2.4.5 4.6 1.3 6.6 2.6 2-1.3 4.2-2.1 6.6-2.6L36.8 24" fill="url(#gdLogo)"/></g><g fill="#b45309" opacity=".85"><path d="M30.2 31.5c1.4-.6 3.2-.4 3.8.6.5 1-.4 2.3-1.9 2.6-1.5.3-2.8-.4-2.9-1.4-.1-.7.3-1.4 1-1.8z"/><path d="M28.6 39.5c1-.5 2.2-.2 2.5.7.3.9-.3 1.9-1.3 2.1-1 .2-1.9-.4-1.9-1.3 0-.6.2-1.2.7-1.5z"/><path d="M33.6 42.6c1.2-.5 2.6-.2 3 .8.3 1-.4 2-1.6 2.3-1.2.2-2.2-.4-2.3-1.3 0-.8.3-1.5.9-1.8z"/><path d="M29.8 49.2c1.2-.4 2.6 0 2.9 1 .3.9-.5 1.9-1.7 2.1-1.2.2-2.2-.5-2.2-1.4 0-.7.4-1.4 1-1.7z"/></g><g class="gir-head"><g stroke="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M28.6 9.6 27.4 4.2M35.4 9.6l1.2-5.4" fill="none"/><path d="M25.6 15.4c-3.2-1.4-6.3-.7-7.3 1 2 1.8 4.9 2 7.5.9M38.4 15.4c3.2-1.4 6.3-.7 7.3 1-2 1.8-4.9 2-7.5.9" fill="url(#gdLogo)"/><path d="M32 8.2c-5.4 0-8 4.4-7.4 9.6.4 3.7 2 7.4 3.3 9.4.9 1.4 2.3 2 4.1 2s3.2-.6 4.1-2c1.3-2 2.9-5.7 3.3-9.4.6-5.2-2-9.6-7.4-9.6z" fill="url(#gdLogo)"/></g><circle cx="27.2" cy="3.6" r="1.7" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="36.8" cy="3.6" r="1.7" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="29" cy="16.4" r="1.35" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="35" cy="16.4" r="1.35" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="30.4" cy="25.2" r=".8" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="33.6" cy="25.2" r=".8" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><g fill="#b45309" opacity=".85"><circle cx="32" cy="12.4" r="1.1"/><circle cx="27.2" cy="21" r=".8"/><circle cx="36.8" cy="21" r=".8"/></g></g></svg></span>
-                  <div><h3>Giraffe Diary</h3><p class="tag">Escribe y sigue tu camino.</p></div>
+                  <div><h3>Giraffe Diary</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>La jirafa guarda tus recuerdos más importantes y te mantiene lejos del móvil.</p>
-                    <p>Giraffe Diary es un diario tranquilo y privado: escribe lo que importó hoy y el día queda guardado.</p>
-                    <p>Tu diario siempre está cifrado y sigue siendo tuyo. No hay cuentas ni servidores: vive en tu dispositivo, con una copia opcional en tu propio iCloud Drive o Google Drive.</p>
-                    <p>Funciona en iPhone, Android y en el navegador, en inglés, francés, alemán y español.</p>
+                    <p>Hice Giraffe Diary para registrar y soltar: anotar lo que importó cada día y luego dejar el teléfono. Una entrada puede tener lugares, dibujos o notas de voz, y etiquetas como Sara o playa para encontrarla más tarde. Cada día puede tener hasta tres fotos.</p>
+                    <p>Las entradas se cifran en el dispositivo. Si quieres una copia en otro sitio, puede ir a iCloud o Google Drive. No hay cuentas. Funciona en iPhone y Android, en inglés, francés, alemán y español.</p>
                     <div class="chips"><a class="chip" href="/apps/giraffe-diary/privacy/">Ver la política de privacidad</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>Los días por año, mes y semana, o como calendario</li>
-                    <li>Entradas con horas, colores y repeticiones</li>
-                    <li>Fotos, lugares, dibujos y notas de voz</li>
-                    <li>Búsqueda con etiquetas: Sara, playa, niños</li>
-                    <li>«Tal día como hoy» y próximos eventos, también como widgets</li>
-                    <li>Siempre cifrado, con PIN y Face ID</li>
-                    <li>Modo claro y oscuro, en todos tus dispositivos</li>
-                  </ul>
                 </div>
                 <div class="thumbs phones seven" data-dark data-imgs="app-giraffediary-1|La pantalla de inicio;app-giraffediary-2|El diario, con días de ejemplo;app-giraffediary-3|Un día con entradas, un lugar y fotos;app-giraffediary-4|Las categorías dan sus colores a las entradas y a los días;app-giraffediary-5|El calendario, con los colores de las categorías;app-giraffediary-6|Búsqueda de una entrada;app-giraffediary-7|Búsqueda con etiquetas"></div>
               </article>
@@ -2261,15 +2287,8 @@ destined to guide.</script></section>
                   <div><h3>RealStage</h3><p class="tag p-meta">Inmuebles en realidad virtual <i></i> PLUG Interactive <i></i> 2016-2018</p></div>
                 </div>
                 <div class="a-body">
-                  <p>RealStage fue una app de comercialización inmobiliaria con función de realidad virtual, creada entre 2016 y 2018 en PLUG Interactive, empresa que cofundé. Queríamos ayudar a los promotores inmobiliarios a comercializar sus edificios y a llevar un registro de lo que ya estaba vendido o reservado. Como arquitectos apasionados por la tecnología, ofrecíamos algo que ese mercado aún no tenía.</p>
-                  <p>Los compradores podían recorrer el barrio en coche y filtrar las viviendas por superficie, precio, orientación y número de habitaciones. La vivienda elegida se iluminaba en el edificio, y su plano estaba a un clic. Después podían recorrer el apartamento amueblado en pantalla. El modo de realidad virtual distinguía a RealStage: con un visor, los compradores recorrían el apartamento como si estuvieran allí.</p>
-                  <ul class="feats">
-                    <li>Recorre un proyecto en coche y a pie antes de que se construya</li>
-                    <li>Filtra viviendas por dormitorios, superficie, precio y orientación</li>
-                    <li>La vivienda elegida, resaltada en el edificio</li>
-                    <li>Planos y detalles de cada vivienda</li>
-                    <li>Interiores amueblados, en realidad virtual</li>
-                  </ul>
+                  <p>De 2016 a 2018 hicimos RealStage en PLUG Interactive, una app para vender apartamentos, con un modo de realidad virtual. Los promotores la usaban para enseñar sus edificios a los compradores y ver al momento qué viviendas estaban vendidas o reservadas. Para ellos, la realidad virtual era sobre todo un truco para demostrar a sus clientes que estaban a la última.</p>
+                  <p>Los compradores podían recorrer el barrio en coche y filtrar las viviendas por superficie, precio, orientación y número de habitaciones. La vivienda elegida se iluminaba en el edificio, y su plano se abría con un clic. Después podían recorrer el apartamento amueblado, en pantalla o con un visor de realidad virtual, y cambiar la pintura de las paredes o el papel pintado. Sobre todo cambiaban los muebles, para ver cómo funcionan distintas piezas en la misma habitación. El promotor también podía probar distintos tipos de edificio en el solar.</p>
                 </div>
                 <div class="thumbs" data-imgs="rs-street|Recorrido en coche por el barrio;rs-filter|Búsqueda de una vivienda, resaltada en el edificio;rs-plans|Planos y detalles de cada vivienda;rs-kitchen|Dentro del apartamento: cocina y comedor;rs-living|Dentro del apartamento: sala de estar"></div>
                 <div class="chips"><a class="chip" href="https://www.youtube.com/watch?v=9KXrOeaFHTE" target="_blank" rel="noopener">Ver la demo</a></div>
@@ -2288,7 +2307,7 @@ destined to guide.</script></section>
 <footer>Diseñado y construido en Basilea por Ramy Maher</footer>
 </main>
 
-<script defer src="/assets/data/places.js?v=e06ffa0812"></script>
-<script defer src="/assets/app.js?v=229c53e198"></script>
+<script defer src="/assets/data/places.js?v=ed6edce70e"></script>
+<script defer src="/assets/app.js?v=81c4773d1f"></script>
 </body>
 </html>

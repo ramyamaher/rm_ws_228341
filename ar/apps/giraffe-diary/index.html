@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Giraffe Diary | Ramy Maher</title>
 <link rel="preload" href="/assets/fonts/familjen-grotesk-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="description" content="تحفظ الزرافة أهم ذكرياتك وتبقيك بعيدًا عن هاتفك. Giraffe Diary مذكّرات هادئة وخاصة: اكتب ما كان مهمًا اليوم، فيُحفظ يومك. يومياتك مشفّرة دائمًا وتبقى ملكك.">
+<meta name="description" content="صنعت Giraffe Diary لأسجل ثم أترك: أكتب ما كان مهمًا كل يوم، ثم أضع الهاتف جانبًا.">
 <meta name="author" content="Ramy Maher">
 <meta name="google-site-verification" content="yuDKJdIt_1y7rSpfkxcoU1A5VrnDaJl2mhG5ETP7dv0">
 <link rel="canonical" href="https://ramymaher.com/ar/apps/giraffe-diary/">
@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://ramymaher.com/ar/apps/giraffe-diary/">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="Giraffe Diary | Ramy Maher">
-<meta property="og:description" content="تحفظ الزرافة أهم ذكرياتك وتبقيك بعيدًا عن هاتفك. Giraffe Diary مذكّرات هادئة وخاصة: اكتب ما كان مهمًا اليوم، فيُحفظ يومك. يومياتك مشفّرة دائمًا وتبقى ملكك.">
+<meta property="og:description" content="صنعت Giraffe Diary لأسجل ثم أترك: أكتب ما كان مهمًا كل يوم، ثم أضع الهاتف جانبًا.">
 <meta property="og:image" content="https://ramymaher.com/assets/img/projects/app-giraffediary-1.jpg">
 <meta property="og:image:alt" content="شاشة البداية">
 <meta name="twitter:card" content="summary_large_image">
@@ -103,8 +103,9 @@
   --line:rgba(35,35,35,.09);
   --shadow:0 18px 44px -18px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.04);
   --btn-bg:#fff; --btn-border:rgba(0,0,0,.1); --btn-hover:#f5f5f7;
-  --land:#f2f2f2; --land-edge:#fff; --gold:#facc15; --gold-hi:#f5bd0b; --gold-2:#ca8a04; --red:#ef4444; --red-hi:#b91c1c;
+  --land:#e6e6e9; --land-edge:#fff; --gold:#facc15; --gold-hi:#f5bd0b; --gold-2:#ca8a04; --red:#ef4444; --red-hi:#b91c1c;
   --ease:cubic-bezier(.65,0,.25,1);
+  --rule:1px solid var(--line);   /* the search field's line and the cards' outline: the same line as under the header */
   --hdr:121px;
   --ftr:22px;   /* corrected from the real header height by app.js */
 }
@@ -181,7 +182,7 @@ html[data-theme="dark"] .theme .moon{display:none}
   font:600 13.5px/1 inherit; white-space:nowrap; transition:background .3s, color .3s, box-shadow .3s, padding .35s var(--ease);
 }
 .tab svg{display:none}
-.tab:hover{color:var(--ink)}
+@media (hover:hover){ .tab:hover{color:var(--ink)} }
 .tab.on{color:var(--ink); background:var(--pill); box-shadow:0 2px 8px rgba(0,0,0,.15); font-weight:750}
 /* the bar keeps one width whichever category is open: each word keeps room for its bold self (--bw, measured in
    app.js), and on a phone the open pill is as wide as the widest word (--lw) */
@@ -232,7 +233,7 @@ html[dir="rtl"] .limericks{direction:ltr; text-align:left}
 .pop.note p a:hover{background:none}
 .pop.note .chip{display:inline-flex; padding:6px 0; margin-top:8px; border-radius:0; font-size:14px}
 .pop.note .chip:hover{background:none}
-#cookieBtn[aria-expanded="true"]{background:var(--btn-hover)}
+#cookieBtn[aria-expanded="true"], #contactBtn[aria-expanded="true"]{background:var(--btn-hover)}
 
 /* ---------- panels that slide sideways ---------- */
 main{padding-top:var(--hdr)}
@@ -255,6 +256,13 @@ h1{margin:0 0 16px; font-size:clamp(26px,3.2vw,36px); line-height:1.1; letter-sp
 .card-head{display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:18px}
 .card-head .t{display:flex; gap:16px; align-items:center}
 .num{flex:none; font-weight:700; font-size:17px; color:var(--ink-2); letter-spacing:.02em}
+/* the counter as dots, the page one is on drawn as a dash */
+.num.pips{display:flex; align-items:center; gap:8px; height:24px}
+.num.pips i{position:relative; flex:none; width:7px; height:7px; border-radius:99px; background:currentColor; opacity:.35; cursor:pointer; transition:width .35s var(--ease), height .35s var(--ease), opacity .35s}
+.num.pips i::after{content:""; position:absolute; inset:-9px -4px}   /* a larger place to click than the dot itself */
+@media (hover:hover){ .num.pips i:not(.on):hover{opacity:.7} }
+.num.pips i.on{width:22px; height:4px; opacity:1; cursor:default}
+.num.pips.solo{display:none}
 h2{margin:0; font-size:clamp(19px,2.2vw,23px); letter-spacing:-.02em; font-weight:650}
 .prose{max-width:760px}
 .prose p{margin:0 0 14px; color:var(--ink-2); font-size:16.5px; line-height:1.72}
@@ -262,19 +270,15 @@ h2{margin:0; font-size:clamp(19px,2.2vw,23px); letter-spacing:-.02em; font-weigh
 .prose h2{margin:40px 0 12px}
 .empty{padding:56px 24px; text-align:center; color:var(--ink-3); font-size:15px; background:var(--soft); border-radius:8px}
 
-/* links that lead somewhere: plain text with an arrow, underlined on hover */
+/* links that lead somewhere: underlined faintly, fully on hover */
 .chip{
-  display:inline-flex; align-items:center; gap:6px; text-decoration:underline; text-decoration-color:transparent;
+  display:inline-flex; align-items:center; gap:6px; text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset:5px; text-decoration-thickness:1.5px; color:var(--ink); font-size:14.5px; font-weight:600;
   padding:6px 0; transition:text-decoration-color .2s;
 }
-.chip::after{content:"\2192"; transition:transform .2s}
 a.chip:hover, button.chip:hover{text-decoration-color:currentColor}
-a.chip:hover::after, button.chip:hover::after{transform:translateX(3px)}
 button.chip{appearance:none; border:0; background:none; cursor:pointer; font-family:inherit}
 .chips:has(> button.chip){display:flex; flex-wrap:wrap; column-gap:22px}
-html[dir="rtl"] .chip::after{content:"\2190"}
-html[dir="rtl"] a.chip:hover::after{transform:translateX(-3px)}
 .chips{display:flex; flex-wrap:wrap; gap:6px 26px}
 
 /* arrows next to the n/N counter */
@@ -288,7 +292,10 @@ html[dir="rtl"] a.chip:hover::after{transform:translateX(-3px)}
 .arrow:disabled{opacity:.3; cursor:default; transform:none}
 .dots{display:flex; gap:6px; justify-content:center; margin-top:18px}
 .wrap > .glass.card > .dots{display:none}
-.dots i{width:7px; height:7px; border-radius:99px; background:var(--line); transition:width .35s var(--ease), background .35s}
+.dots i{position:relative; width:7px; height:7px; border-radius:99px; background:var(--line); cursor:pointer; transition:width .35s var(--ease), background .35s}
+.dots i::after{content:""; position:absolute; inset:-9px -4px}   /* a larger place to click than the dot itself */
+.dots i.on{cursor:default}
+#poemCount[hidden], .limericks .nav[hidden]{display:none}
 html:not([data-theme="dark"]) .dots i{background:rgba(35,35,35,.16)}
 .dots i.on, html:not([data-theme="dark"]) .dots i.on{width:22px; background:var(--ink)}
 
@@ -389,12 +396,13 @@ html[data-theme="dark"] .medal{color:#e6b422}
 .me img{display:block; width:100%; height:100%; object-fit:cover}
 /* the project browser: a search bar, a strip of every project's logo tile, and what one tile or a search found */
 .dex{margin-top:30px}
-.dex-search{display:flex; align-items:center; gap:10px; height:50px; padding:0 18px; border-radius:999px; background:var(--btn-bg); border:1px solid var(--btn-border); box-shadow:0 4px 12px rgba(0,0,0,.08); cursor:text}
+.dex-search{display:flex; align-items:center; gap:10px; height:44px; padding:0 2px; border:0; border-bottom:var(--rule); border-radius:0; background:none; box-shadow:none; cursor:text}
 .dex-search svg{width:20px; height:20px; flex:none; fill:none; stroke:var(--ink-3); stroke-width:2; stroke-linecap:round}
 .dex-search input{flex:1; min-width:0; border:0; outline:none; background:none; font:inherit; font-size:15.5px; color:var(--ink)}
 .dex-search input::placeholder{color:var(--ink-3)}
-.dex-search:focus-within{box-shadow:0 0 0 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 4px 12px rgba(0,0,0,.08)}
-.dex-flow{position:relative; height:170px; margin-top:14px; perspective:900px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; overflow:hidden;
+@media (max-width:480px){ .dex-search{gap:8px} .dex-search input{font-size:14px; text-overflow:ellipsis} }
+.dex-search:focus-within{border-bottom-color:var(--ink)}
+.dex-flow{position:relative; height:140px; margin-top:10px; perspective:900px; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; overflow:hidden;
   -webkit-mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent)}
 .dex-flow.dragging{cursor:grabbing}
 .dex-flow[hidden], .dex-info[hidden], .dex-results[hidden], .dex-hint[hidden]{display:none}
@@ -474,6 +482,24 @@ html[data-theme="dark"] .p-meta b{color:var(--gold-hi)}
   transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; z-index:0;
 }
 .thumb:first-child{grid-column:span 2; grid-row:span 2}
+@media (min-width:761px){ .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(3):last-child) > .thumb{grid-row:span 2} }
+/* galleries of six and seven: no empty places in the last row. Six stand in three columns; of seven, the last two share the bottom row */
+@media (min-width:761px){
+  .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(7):last-child) > .thumb:nth-child(n+6){grid-column:span 2}
+}
+.panel:not(#writing) .wrap > .glass.card{box-shadow:none; border:var(--rule)}
+/* Layers of Egypt: the plan comes first, under the award, as on a phone, so the first view is not an empty frame */
+@media (min-width:901px){
+  .slide:has(> .vb-box){display:flex; flex-direction:column}
+  .slide:has(> .vb-box) > *{flex-shrink:0}
+  .slide:has(> .vb-box) > .vb-box{order:1; margin:4px 0 24px}
+  .slide:has(> .vb-box) > :not(.p-head):not(.prize-line):not(.vb-box){order:2}
+}
+/* About and Archive: text lines no longer than about 75 characters; the strip, the map and the pictures keep the full width */
+#about .prose > p, #about .dex-words, #archive .arc-lead, #archive .arc-note, #archive .maphint{max-width:700px}
+#about .prose > :not(.dex), #about .dex-search{max-width:700px; margin-left:auto; margin-right:auto}
+@media (max-width:760px){ .thumbs:not(.wide):not(.solo):not(.row):not(.phones):has(> .thumb:nth-child(6):last-child) > .thumb:last-child{grid-column:span 2} }
 .thumb img{display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .thumb:hover, .thumb:focus-visible{transform:scale(1.045); z-index:2; box-shadow:0 18px 40px -12px rgba(0,0,0,.35), 0 0 0 1px var(--line); outline:none}
 .thumb:hover img{transform:scale(1.06)}
@@ -907,6 +933,8 @@ html[data-theme="dark"] .prize b{color:var(--gold-hi)}
 .a-body{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(18px,3vw,44px); align-items:start}
 .a-body p{margin:0 0 14px; color:var(--ink-2); font-size:15.5px; line-height:1.65}
 .a-body .feats{margin-top:2px}
+.a-body:not(:has(> .feats)){grid-template-columns:minmax(0,1fr)}
+.a-body:not(:has(> .feats)) > div, .a-body:not(:has(> .feats)) > p{max-width:46em}
 .app .thumbs{margin-top:16px}
 .app .chips{margin-top:16px}
 
@@ -1009,6 +1037,7 @@ html.fit-tab body{min-height:0}
   .slide > .p-head, .slide > .a-head{order:0}
   .slide > .thumbs, .slide > .b8-row, .slide > .ss-live{order:1; margin-top:0; margin-bottom:18px}
   .slide > .b8-build{order:1; margin:0 0 18px}
+  .slide:has(> .b8-row) > .b8-build{order:2; margin:18px 0 0}
   .slide > .city-build{order:1; margin:0 0 18px}
   .slide > .vb-box{order:1; margin:0 0 18px}
   .slide > .p-body, .slide > .a-body, .slide > .prose{order:2}
@@ -1050,6 +1079,7 @@ html[data-theme="dark"] .greet.p2 .g-hello{animation-name:toneDark}
 @keyframes breathe{50%{opacity:.45}}
 .greet.leaving{opacity:0; visibility:hidden; pointer-events:none}
 .greet.leaving .greet-in{transform:translateY(-48px); opacity:0}
+html.no-greet #greet{display:none}
 html.pre body{overflow:hidden}
 header{transition:background-color .3s, transform 1s var(--ease) .5s}
 /* the page fades in as the greeting goes. Behind the greeting it is see-through (opacity 0), so it can settle there
@@ -1118,11 +1148,18 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
    On a phone every tab is its icon, faint, and the open one adds its word ---------- */
 .tabs{background:none; box-shadow:none; padding:0; gap:clamp(18px,2.6vw,30px)}
 .tab-ind{display:none}
-.tab, .tabs .tab.on{background:none; box-shadow:none; font-weight:600; padding:0 2px; gap:0; color:var(--faint); transition:color .3s}
+.nobr{white-space:nowrap}
+.fade-end{-webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 64px), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 64px), transparent)}
+.tab, .tabs .tab.on{background:none; box-shadow:none; font-weight:600; padding:0 2px; gap:0; color:var(--ink-3); transition:color .3s}
 .tabs .tab.on{color:var(--ink)}
-.tab:hover{color:var(--ink-2)}
+@media (hover:hover){ .tabs .tab:not(.on):hover{color:var(--ink-2)} }
 .tab svg{display:block; width:20px; height:20px; max-width:0; margin-inline-end:0; opacity:0; transition:max-width .4s var(--ease), margin .4s var(--ease), opacity .3s}
 .tab.on svg{max-width:20px; margin-inline-end:7px; opacity:1}
+@media (min-width:761px){
+  /* the open tab's icon sits 5px from its own word and at least 15px from the word before it, so it reads as part of its own tab */
+  .tabs{gap:clamp(40px,4.2vw,56px)}
+  .tab svg, .tab.on svg{position:absolute; inset-inline-end:100%; top:50%; translate:0 -50%; max-width:20px; margin:0 5px; transition:opacity .3s}
+}
 .tab .lbl{min-width:0; max-width:none}
 @media (max-width:760px){
   .tabs{gap:6px; width:100%; justify-content:space-between}
@@ -1178,14 +1215,7 @@ html[data-theme="dark"] #writing .sheets i{background-color:#2a2b2e; box-shadow:
 /* on the paper, the buttons let it show through */
 #writing .arrow, #writing .try{background:transparent; box-shadow:none}
 
-/* ---------- Archive: no card; the whole screen. The title comes, then the map is drawn from the bottom up ---------- */
-#archive .wrap{max-width:none}
-#archive .glass.card{background:transparent; border-color:transparent; box-shadow:none}
-#archive.enter .p-head{animation:arcIn .6s var(--ease) .55s both}
-#archive.enter .stats{animation:arcIn .6s var(--ease) .8s both}
-#archive.enter:not(.ready) .map{opacity:0}
-#archive.enter .maphint, #archive.enter .chips, #archive.enter .arc-lead{opacity:0}
-#archive.enter.ready .maphint, #archive.enter.ready .chips, #archive.enter.ready .arc-lead{opacity:1; animation:arcIn .6s var(--ease) .3s both}
+/* ---------- Archive: on a card like the other tabs. The title comes, then the map is drawn from the bottom up ---------- */
 @keyframes arcIn{from{opacity:0; transform:translateY(10px)}}
 /* the numbers, centred, two to a line: the left ones read label then number, the right ones number then label
      long videos  227    31  countries
@@ -1297,9 +1327,9 @@ body{background:transparent}
   border:1px solid color-mix(in srgb, var(--ink) 10%, transparent); position:relative; overflow:hidden;
   display:flex; flex-direction:column; align-items:flex-start; gap:calc(var(--u) * 20); padding:calc(var(--u) * 46) calc(var(--u) * 30)}
 .pc .bar{position:absolute; inset:0 0 auto; height:2.8cqw; border-bottom:1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  display:flex; align-items:center; justify-content:flex-end; gap:.8cqw; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
+  display:flex; align-items:center; justify-content:flex-end; gap:.52em; padding:0 1.6cqw; font-size:1.55cqw; color:var(--ink-3); font-weight:600; white-space:nowrap}
 .pc .sky{display:flex}
-.pc .sky svg{width:1.9cqw; height:1.9cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pc .sky svg{width:1.23em; height:1.23em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .pc .neck{width:13%; height:auto; aspect-ratio:13 / 8; box-sizing:border-box; border:2px solid var(--line-ink); border-top:0; border-bottom:0; margin-top:-2px}
 .pc .foot{width:34%; height:auto; aspect-ratio:34 / 1.8; box-sizing:content-box; border:2px solid var(--line-ink); border-radius:6% 6% 3px 3px / 40% 40% 3px 3px}
 
@@ -1311,12 +1341,12 @@ html[data-theme="dark"] .ph .screen{border-color:#3a3c43}
   display:flex; flex-direction:column; gap:calc(var(--u) * 20); padding:calc(var(--u) * 58) calc(var(--u) * 20) 0}
 .ph .status{position:absolute; inset:0 0 auto; height:15cqw; display:flex; align-items:center; justify-content:space-between;
   padding:0 9cqw; font-size:4.8cqw; font-weight:650; color:var(--ink)}
-.ph .power{display:flex; align-items:center; gap:2.2cqw}
-.ph .wifi{width:5.2cqw; height:5.2cqw; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.ph .power{display:flex; align-items:center; gap:.46em}
+.ph .wifi{width:1.08em; height:1.08em; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
 .ph .wifi circle{fill:currentColor; stroke:none}
-.ph .batt{position:relative; width:8.4cqw; height:4.2cqw; border:1px solid var(--ink-2); border-radius:1.2cqw; padding:.6cqw; display:block}
-.ph .batt::after{content:""; position:absolute; right:-1.6cqw; top:28%; width:1cqw; height:44%; border-radius:0 1cqw 1cqw 0; background:var(--ink-2)}
-.ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.6cqw; background:var(--ink)}
+.ph .batt{position:relative; width:1.75em; height:.875em; border:1px solid var(--ink-2); border-radius:.25em; padding:.125em; display:block}
+.ph .batt::after{content:""; position:absolute; right:-.33em; top:28%; width:.21em; height:44%; border-radius:0 .21em .21em 0; background:var(--ink-2)}
+.ph .batt i{display:block; height:100%; width:calc(var(--b, .8) * 100%); border-radius:.125em; background:var(--ink)}
 .ph .batt.low i{background:#d93025}
 
 /* ---------- the apps: one on each line, the icon with the name and the line under it. Sizes are given as they are
@@ -1365,6 +1395,24 @@ html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
   html[dir="rtl"] .dev-top{right:auto; left:14px}
   /* the app's name keeps clear of it */
   #apps.devices-on .a-head{padding-inline-end:50px}
+}
+/* side by side, none chosen yet: the same readable sizes on both screens, whatever their width (design review,
+   2026-12-08: the words were 5 to 9 px); once one is chosen, the sizes follow the device again (--u) */
+.dicon .logo{transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s, width .55s cubic-bezier(.3,.7,.2,1), height .55s cubic-bezier(.3,.7,.2,1)}
+.dicon .name, .dicon .sub, .dev-note{transition:font-size .55s cubic-bezier(.3,.7,.2,1)}
+.devices:not([data-focus]) .dicon{gap:10px}
+.devices:not([data-focus]) .dicon .logo{--d:36px}
+.devices:not([data-focus]) .dicon .name{font-size:14px}
+.devices:not([data-focus]) .dicon .sub{font-size:12px}
+.devices:not([data-focus]) .dev-note{font-size:12px}
+.devices:not([data-focus]) .pc .bar{font-size:max(11px, 1.55cqw); height:max(2.8cqw, 22px)}
+.devices:not([data-focus]) .ph .status{font-size:max(11px, 4.8cqw)}
+/* on a phone, none chosen: the computer on top across the width, the phone under it, so both can be read */
+@media (max-width:900px){
+  .device{transition:width .55s cubic-bezier(.3,.7,.2,1), left .55s cubic-bezier(.3,.7,.2,1), top .55s cubic-bezier(.3,.7,.2,1), translate .55s cubic-bezier(.3,.7,.2,1), opacity .35s ease}
+  .devices:not([data-focus]){--PCm:min(92cqw, 70cqh)}
+  .devices:not([data-focus]) .pc{width:var(--PCm); left:calc((100cqw - var(--PCm)) / 2); top:0; translate:0 0}
+  .devices:not([data-focus]) .ph{--PHm:min(60cqw, calc((100cqh - .8 * var(--PCm) - 30px) * 9 / 19)); width:var(--PHm); left:calc((100cqw - var(--PHm)) / 2); top:calc(.8 * var(--PCm) + 22px); translate:0 0}
 }
 @media (prefers-reduced-motion: reduce){ .devices, .device{transition:none} }
 
@@ -1479,11 +1527,13 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
   try { t = localStorage.getItem('theme'); } catch (e) {}
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
-  document.documentElement.classList.add('pre');   /* the greeting is up until it moves on, or a click */
+  /* the greeting is kept in the code but not shown; set GREETING to true to bring it back */
+  window.GREETING = false;
+  document.documentElement.classList.add(window.GREETING ? 'pre' : 'no-greet');   /* the greeting is up until it moves on, or a click */
 })();
 </script>
-<script>window.I18N={"lang":"ar","locale":"ar-EG-u-nu-latn","t":{"Hello.":"أهلًا.","Good morning.":"صباح الخير.","Good afternoon.":"مساء الخير.","Good evening.":"مساء الخير.","{a}. It is {time} in Basel.":"{a}. الساعة الآن {time} في بازل.","{a}, it is {time} in Basel.":"{a}، الساعة الآن {time} في بازل.","countries":"دولة","places":"مكانًا","Click the model to zoom":"انقر على النموذج للتكبير","Last updated: {d}":"آخر تحديث: {d}","A-Z":"أ-ي","Z-A":"ي-أ","Newest first":"الأحدث أولًا","Oldest first":"الأقدم أولًا","By continent":"حسب القارة","By country":"حسب الدولة","By posting date":"حسب تاريخ النشر","Europe":"أوروبا","Asia":"آسيا","Africa":"أفريقيا","North America":"أمريكا الشمالية","South America":"أمريكا الجنوبية","Oceania":"أوقيانوسيا","Elsewhere":"أماكن أخرى","Click for the punchline":"انقر لترى القفلة","Tap for the punchline":"المس لترى القفلة","Open image: {c}":"افتح الصورة: {c}","Image to come":"الصورة قريبًا","The numbers are refreshed from the channel every day; last update {d}.":"تُحدَّث الأرقام من القناة يوميًا؛ آخر تحديث {d}.","World map of {p} places documented in {c} countries":"خريطة العالم للأماكن الموثّقة: {p} مكانًا في {c} دولة","Not documented yet":"لم يُوثَّق بعد","All the walks from here":"كل الجولات من هنا","Watch a video":"شاهد فيديو","The map got lost on the way. Reload and it should find its way back.":"ضلّت الخريطة طريقها. أعد تحميل الصفحة وستجد طريق العودة.","England | UK":"إنجلترا | المملكة المتحدة","Scotland | UK":"اسكتلندا | المملكة المتحدة","Wales | UK":"ويلز | المملكة المتحدة","Northern Ireland | UK":"أيرلندا الشمالية | المملكة المتحدة","Gibraltar | UK":"جبل طارق | المملكة المتحدة","Computer":"الحاسوب","Phone":"الهاتف","Back to the apps":"العودة إلى التطبيقات","1 application, 1 plugin":"تطبيق واحد وإضافة واحدة","3 phone applications":"3 تطبيقات للهاتف","6th of October City":"مدينة السادس من أكتوبر","Alexandria":"ألكساندريا","Algeciras":"الجزيرة الخضراء","Almada":"ألمادا","Andorra la Vella":"أندورا لا فيلا","Arles":"آرل","Arlington":"أرلينغتون","Arosa":"أروزا","Ayia Napa":"آيا نابا","Ballynahinch":"بالينهينش","Barcelona":"برشلونة","Basel":"بازل","Belgrade":"بلغراد","Berlin":"برلين","Bern":"برن","Bilbao":"بلباو","Bucharest":"بوخارست","Cahir":"كاهير","Cannes":"كان","Carmel-by-the-Sea":"كارمل باي ذا سي","Clovis":"كلوفيس","Colmar":"كولمار","Cologne":"كولونيا","Cottbus":"كوتبوس","Dessau":"ديساو","Dublin":"دبلن","Döttingen":"دوتينغن","Edinburgh":"إدنبرة","Famagusta":"فاماغوستا","Faro":"فارو","Fes":"فاس","Flims Dorf":"فليمس دورف","Florence":"فلورنسا","Flúðir":"فلوذير","Fort Lauderdale":"فورت لودرديل","Galway":"غالواي","Geneva":"جنيف","Geysir":"غيسير","Gibraltar":"جبل طارق","Giza":"الجيزة","Glasgow":"غلاسكو","Gullfoss Falls":"شلالات غولفوس","Hamburg":"هامبورغ","Helsinki":"هلسنكي","Ibaraki":"إيباراكي","Keflavík":"كيفلافيك","Kraków":"كراكوف","Kyoto":"كيوتو","Lagos":"لاغوس","Liencres":"ليينكريس","Lisbon":"لشبونة","London":"لندن","Los Angeles":"لوس أنجلوس","Lucerne":"لوسيرن","Luxembourg":"لوكسمبورغ","Malibu":"ماليبو","Marrakesh":"مراكش","Marseille":"مرسيليا","Miami":"ميامي","Milan":"ميلانو","Monaco":"موناكو","Montreuil":"مونتروي","Mount Fuji":"جبل فوجي","Mulhouse":"مولوز","Munich":"ميونخ","Nantes":"نانت","Nara":"نارا","New York":"نيويورك","Newcastle upon Tyne":"نيوكاسل أبون تاين","Nicosia":"نيقوسيا","Nîmes":"نيم","Olney":"أولني","Osaka":"أوساكا","Oslo":"أوسلو","Paris":"باريس","Plovdiv":"بلوفديف","Portland":"بورتلاند","Pristina":"بريشتينا","Rabat":"الرباط","Redwood National and State Parks":"متنزهات ريدوود الوطنية","Reykjavík":"ريكيافيك","Rimini":"ريميني","Ronchamp":"رونشان","Roundstone":"راوندستون","Rovinj":"روفينيه","San Diego":"سان دييغو","San Francisco":"سان فرانسيسكو","San Marino":"سان مارينو","Santa Cruz de Bezana":"سانتا كروث دي بيثانا","Santa Monica":"سانتا مونيكا","Santander":"سانتاندير","Santoña":"سانتونيا","Siwa Oasis":"واحة سيوة","Skopje":"سكوبيه","Sofia":"صوفيا","Tallinn":"تالين","Tangier":"طنجة","Thingvellir National Park":"منتزه ثينغفيلير الوطني","Tokyo":"طوكيو","Varna":"فارنا","Washington":"واشنطن","Weil am Rhein":"فايل آم راين","Wrocław":"فروتسواف","Wörthsee":"فيرتزيه","Zagreb":"زغرب","Zürich":"زيورخ"},"plurals":{"place":{"zero":"{n} مكان","one":"مكان واحد","two":"مكانان","few":"{n} أماكن","many":"{n} مكانًا","other":"{n} مكان"},"video":{"zero":"{n} فيديو","one":"فيديو واحد","two":"فيديوهان","few":"{n} فيديوهات","many":"{n} فيديو","other":"{n} فيديو"}}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Giraffe Diary","description":"تحفظ الزرافة أهم ذكرياتك وتبقيك بعيدًا عن هاتفك. Giraffe Diary مذكّرات هادئة وخاصة: اكتب ما كان مهمًا اليوم، فيُحفظ يومك. يومياتك مشفّرة دائمًا وتبقى ملكك.","url":"https://ramymaher.com/ar/apps/giraffe-diary/","inLanguage":"ar","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/app-giraffediary-1.jpg"}</script>
+<script>window.I18N={"lang":"ar","locale":"ar-EG-u-nu-latn","t":{"Hello.":"أهلًا.","Good morning.":"صباح الخير.","Good afternoon.":"مساء الخير.","Good evening.":"مساء الخير.","{a}. It is {time} in Basel.":"{a}. الساعة الآن {time} في بازل.","{a}, it is {time} in Basel.":"{a}، الساعة الآن {time} في بازل.","countries":"دولة","places":"مكانًا","Click the model to zoom":"انقر على النموذج للتكبير","Last updated: {d}":"آخر تحديث: {d}","A-Z":"أ-ي","Z-A":"ي-أ","Newest first":"الأحدث أولًا","Oldest first":"الأقدم أولًا","By continent":"حسب القارة","By country":"حسب الدولة","By posting date":"حسب تاريخ النشر","Europe":"أوروبا","Asia":"آسيا","Africa":"أفريقيا","North America":"أمريكا الشمالية","South America":"أمريكا الجنوبية","Oceania":"أوقيانوسيا","Elsewhere":"أماكن أخرى","Click for the punchline":"انقر لترى القفلة","Tap for the punchline":"المس لترى القفلة","Open image: {c}":"افتح الصورة: {c}","Image to come":"الصورة قريبًا","The numbers are refreshed from the channel every day; last update {d}.":"تحدث الأرقام من القناة يوميًا؛ آخر تحديث {d}.","World map of {p} places documented in {c} countries":"خريطة العالم للأماكن الموثقة: {p} مكانًا في {c} دولة","Not documented yet":"لم يوثق بعد","All the walks from here":"كل الجولات من هنا","Watch a video":"شاهد فيديو","The map got lost on the way. Reload and it should find its way back.":"ضلت الخريطة طريقها. أعد تحميل الصفحة وستجد طريق العودة.","England | UK":"إنجلترا | المملكة المتحدة","Scotland | UK":"اسكتلندا | المملكة المتحدة","Wales | UK":"ويلز | المملكة المتحدة","Northern Ireland | UK":"أيرلندا الشمالية | المملكة المتحدة","Gibraltar | UK":"جبل طارق | المملكة المتحدة","Computer":"الحاسوب","Phone":"الهاتف","Back to the apps":"العودة إلى التطبيقات","1 application, 1 plugin":"تطبيق واحد وإضافة واحدة","3 phone applications":"3 تطبيقات للهاتف","6th of October City":"مدينة السادس من أكتوبر","Alexandria":"ألكساندريا","Algeciras":"الجزيرة الخضراء","Almada":"ألمادا","Andorra la Vella":"أندورا لا فيلا","Arles":"آرل","Arlington":"أرلينغتون","Arosa":"أروزا","Ayia Napa":"آيا نابا","Ballynahinch":"بالينهينش","Barcelona":"برشلونة","Basel":"بازل","Belgrade":"بلغراد","Berlin":"برلين","Bern":"برن","Bilbao":"بلباو","Bucharest":"بوخارست","Cahir":"كاهير","Cannes":"كان","Carmel-by-the-Sea":"كارمل باي ذا سي","Clovis":"كلوفيس","Colmar":"كولمار","Cologne":"كولونيا","Cottbus":"كوتبوس","Dessau":"ديساو","Dublin":"دبلن","Döttingen":"دوتينغن","Edinburgh":"إدنبرة","Famagusta":"فاماغوستا","Faro":"فارو","Fes":"فاس","Flims Dorf":"فليمس دورف","Florence":"فلورنسا","Flúðir":"فلوذير","Fort Lauderdale":"فورت لودرديل","Galway":"غالواي","Geneva":"جنيف","Geysir":"غيسير","Gibraltar":"جبل طارق","Giza":"الجيزة","Glasgow":"غلاسكو","Gullfoss Falls":"شلالات غولفوس","Hamburg":"هامبورغ","Helsinki":"هلسنكي","Ibaraki":"إيباراكي","Keflavík":"كيفلافيك","Kraków":"كراكوف","Kyoto":"كيوتو","Lagos":"لاغوس","Liencres":"ليينكريس","Lisbon":"لشبونة","London":"لندن","Los Angeles":"لوس أنجلوس","Lucerne":"لوسيرن","Luxembourg":"لوكسمبورغ","Malibu":"ماليبو","Marrakesh":"مراكش","Marseille":"مرسيليا","Miami":"ميامي","Milan":"ميلانو","Monaco":"موناكو","Montreuil":"مونتروي","Mount Fuji":"جبل فوجي","Mulhouse":"مولوز","Munich":"ميونخ","Nantes":"نانت","Nara":"نارا","New York":"نيويورك","Newcastle upon Tyne":"نيوكاسل أبون تاين","Nicosia":"نيقوسيا","Nîmes":"نيم","Olney":"أولني","Osaka":"أوساكا","Oslo":"أوسلو","Paris":"باريس","Plovdiv":"بلوفديف","Portland":"بورتلاند","Pristina":"بريشتينا","Rabat":"الرباط","Redwood National and State Parks":"متنزهات ريدوود الوطنية","Reykjavík":"ريكيافيك","Rimini":"ريميني","Ronchamp":"رونشان","Roundstone":"راوندستون","Rovinj":"روفينيه","San Diego":"سان دييغو","San Francisco":"سان فرانسيسكو","San Marino":"سان مارينو","Santa Cruz de Bezana":"سانتا كروث دي بيثانا","Santa Monica":"سانتا مونيكا","Santander":"سانتاندير","Santoña":"سانتونيا","Siwa Oasis":"واحة سيوة","Skopje":"سكوبيه","Sofia":"صوفيا","Tallinn":"تالين","Tangier":"طنجة","Thingvellir National Park":"منتزه ثينغفيلير الوطني","Tokyo":"طوكيو","Varna":"فارنا","Washington":"واشنطن","Weil am Rhein":"فايل آم راين","Wrocław":"فروتسواف","Wörthsee":"فيرتزيه","Zagreb":"زغرب","Zürich":"زيورخ"},"plurals":{"place":{"zero":"{n} مكان","one":"مكان واحد","two":"مكانان","few":"{n} أماكن","many":"{n} مكانًا","other":"{n} مكان"},"video":{"zero":"{n} فيديو","one":"فيديو واحد","two":"فيديوهان","few":"{n} فيديوهات","many":"{n} فيديو","other":"{n} فيديو"}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Giraffe Diary","description":"صنعت Giraffe Diary لأسجل ثم أترك: أكتب ما كان مهمًا كل يوم، ثم أضع الهاتف جانبًا.","url":"https://ramymaher.com/ar/apps/giraffe-diary/","inLanguage":"ar","creator":{"@id":"https://ramymaher.com/#person"},"image":"https://ramymaher.com/assets/img/projects/app-giraffediary-1.jpg"}</script>
 </head>
 <body>
 <!-- dark mode draws the white models inverted; these lift their black to the colour around them, so a model's
@@ -1528,13 +1578,13 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
   <div class="hrow">
     <h1 class="brand-h"><a class="brand" href="#about" data-go="about">Ramy Maher</a></h1>
     <div class="hright">
-      <button class="contact" id="contactBtn" aria-expanded="false" aria-controls="contactPop">تواصل معي</button>
+      <button class="theme mail" id="contactBtn" aria-label="تواصل معي" title="تواصل معي" aria-expanded="false" aria-controls="contactPop"><svg viewBox="0 0 24 24"><path d="M3.6 7.4c0-1 .8-1.8 1.8-1.8h13.2c1 0 1.8.8 1.8 1.8v9.2c0 1-.8 1.8-1.8 1.8H5.4c-1 0-1.8-.8-1.8-1.8z"/><path d="M4.2 6.3l7.8 6.1 7.8-6.1"/><path d="M4.4 17.7l5.4-5M19.6 17.7l-5.4-5"/><circle cx="12" cy="12.6" r="1.35" fill="currentColor" stroke="none"/></svg></button>
       <button class="theme" id="themeBtn" aria-label="التبديل بين الوضع الفاتح والداكن" title="فاتح أو داكن">
         <svg class="moon" viewBox="0 0 24 24"><path d="M12.8 4.2A8.2 8.2 0 1 0 19.8 15.6A6.6 6.6 0 0 1 12.8 4.2Z"/></svg>
         <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M18.80 12.00L21.60 12.00M16.81 16.81L18.79 18.79M12.00 18.80L12.00 21.60M7.19 16.81L5.21 18.79M5.20 12.00L2.40 12.00M7.19 7.19L5.21 5.21M12.00 5.20L12.00 2.40M16.81 7.19L18.79 5.21"/></svg>
       </button>
       <button class="theme" id="cookieBtn" aria-label="الخصوصية وملفات تعريف الارتباط" title="الخصوصية وملفات تعريف الارتباط" aria-expanded="false" aria-controls="privacyPop">
-        <svg viewBox="0 0 24 24"><path d="M20.6 12.4A8.6 8.6 0 1 1 11.6 3.4A3.1 3.1 0 0 0 15.2 7.2A3.1 3.1 0 0 0 20.6 12.4Z"/><circle cx="8.6" cy="10.4" r="1" fill="currentColor" stroke="none"/><circle cx="13.2" cy="15.6" r="1" fill="currentColor" stroke="none"/><circle cx="8.8" cy="15.4" r=".8" fill="currentColor" stroke="none"/><circle cx="12.6" cy="11" r=".7" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M20.6 12.4A8.6 8.6 0 1 1 11.6 3.4A3.1 3.1 0 0 0 15.2 7.2A3.1 3.1 0 0 0 20.6 12.4Z"/><circle cx="8.4" cy="10.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="13.4" cy="15.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="13" cy="10.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="17" cy="14.4" r=".9" fill="currentColor" stroke="none"/></svg>
       </button>
       <button class="theme lang" id="langBtn" aria-label="اللغة: العربية" title="العربية" aria-expanded="false" aria-controls="langPop"><span class="flag"><svg viewBox="0 0 30 30"><rect width="30" height="10" fill="#CE1126"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#000"/><g fill="#C09300"><circle cx="15" cy="11.4" r=".95"/><path d="M15 12.3 l1.5 1.3 v3.6 l-1.5 1.5 l-1.5-1.5 v-3.6 Z"/><path d="M13.3 13.4 C11.3 13 10.2 14.6 10 17 L13.3 16.1 Z"/><path d="M16.7 13.4 C18.7 13 19.8 14.6 20 17 L16.7 16.1 Z"/></g></svg></span></button>
     </div>
@@ -1552,12 +1602,12 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 <div class="pop note" id="privacyPop" role="dialog" aria-label="الخصوصية وملفات تعريف الارتباط">
   <section>
     <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.2-3 3 3 0 0 1-2.8-2.8A3 3 0 0 1 12 3z"/><circle cx="8.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="15" r="1" fill="currentColor" stroke="none"/><circle cx="9.5" cy="15.8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11.6" r=".7" fill="currentColor" stroke="none"/></svg></span>ملفات تعريف الارتباط</h2>
-    <p>الكوكيز لذيذة، لكنها مليئة بالسكر، فتناولها بحذر. هذا الموقع لا يقدّم أيًّا منها.</p>
+    <p>الكوكيز لذيذة، لكنها مليئة بالسكر، فتناولها بحذر. هذا الموقع لا يقدم أيًا منها.</p>
     <a class="chip" href="https://www.youtube.com/shorts/THi6shUHTpU" target="_blank" rel="noopener">شاهد Cookie Policy على YouTube</a>
   </section>
   <section>
     <h2><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>الخصوصية</h2>
-    <p>تُحصى الزيارات دون الكشف عن الهوية عبر GoatCounter، الذي يسجّل الصفحة وبلد الزائر، دون ملفات تعريف ارتباط ولا بيانات شخصية. الموقع مستضاف على GitHub Pages ويحمّل شيفرة الخريطة من jsDelivr، وكلاهما، مثل أي خادم ويب، يرى عنوان IP الخاص بك؛ أما اختيارك بين الوضع الفاتح والداكن فيبقى في متصفحك. للاستفسارات: <a href="mailto:contact@ramymaher.com">contact@ramymaher.com</a>.</p>
+    <p>تحصى الزيارات دون الكشف عن الهوية عبر GoatCounter، الذي يسجل الصفحة وبلد الزائر، دون ملفات تعريف ارتباط ولا بيانات شخصية. الموقع مستضاف على GitHub Pages ويحمل شيفرة الخريطة من jsDelivr، وكلاهما، مثل أي خادم ويب، يرى عنوان IP الخاص بك؛ أما اختيارك بين الوضع الفاتح والداكن فيبقى في متصفحك. للاستفسارات: <a href="mailto:contact@ramymaher.com">contact@ramymaher.com</a>.</p>
   </section>
 </div>
 
@@ -1570,7 +1620,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 </div>
 
 <div class="pop" id="contactPop" role="dialog" aria-label="تواصل معي">
-  <p class="pop-note">يسعدني التواصل. تجدني عبر</p>
+  <p class="pop-note">يمكنك التواصل معي عبر</p>
   <a href="mailto:contact@ramymaher.com"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span><span>البريد الإلكتروني<small>contact@ramymaher.com</small></span></a>
   <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><span>Wandering Wayfarer<small>YouTube</small></span></a>
   <a href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener"><span class="ico"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7.5 10.5v6M7.5 7.5v.01M11.5 16.5v-6M11.5 13c0-1.6 1-2.5 2.4-2.5s2.1.9 2.1 2.5v3.5"/></svg></span><span>LinkedIn<small>linkedin.com/in/ramyamaher</small></span></a>
@@ -1578,7 +1628,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 </div>
 
 <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="عارض الصور" aria-hidden="true">
-  <figure><div class="stage"><img id="lbImg" alt="صورة مكبّرة"></div><figcaption id="lbCap"></figcaption></figure>
+  <figure><div class="stage"><img id="lbImg" alt="صورة مكبرة"></div><figcaption id="lbCap"></figcaption></figure>
   <button class="lb-btn lb-close" id="lbClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
   <button class="lb-btn lb-next" id="lbNext" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -1593,11 +1643,10 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">نبذة</h2>
           <figure class="me"><img src="/assets/img/ramy-maher.webp" width="408" height="408" alt="Ramy Maher" decoding="async"></figure>
           <div class="prose">
-            <p class="first">أنا معماري. عملت في عدة دول، في مشروعات بكل أحجامها، من أكبر متحف في ألمانيا إلى أشياء صغيرة. عشت في أكثر من ثقافة وأفكّر بأكثر من لغة، وقد ترك كل منها أثره في الطريقة التي أقرأ بها شارعًا أو مسقطًا أو جملة. ومن يرى الأمر من زاويتين، ينفتح أفقه على زوايا أخرى.</p>
-            <p>معظم ما أصنعه، داخل العمارة أو خارجها، بدأ بموضوع أثار فضولي كثيرًا. بعض هذه الموضوعات جاء من قطاع البناء، وبعضها من التكنولوجيا والبرمجة، وبعضها من عالم المال، وكثير منها من الثقافات والسفر.</p>
+            <p class="first">أنا معماري. عملت في مصر وألمانيا وسويسرا، على بار لحفلة طلابية في ديساو، وعلى متحف برلين الجديد لفن القرن العشرين. نشأت في ثقافة وأعيش في أخرى. أفكر بالعربية والإنجليزية والألمانية، وأحيانًا بالفرنسية. ومن يرى الأمر من زاويتين، ينفتح أفقه على زوايا أخرى.</p>
 
             <h2>الخبرة المهنية</h2>
-            <p>تمتد مسيرتي المهنية لأكثر من عشر سنوات في العمارة والبرمجة وBIM والتحوّل الرقمي في قطاع العمارة والهندسة والتشييد، بين مصر وألمانيا وسويسرا أساسًا. أحمل اعتماد LEED Accredited Professional، وأكتب البرمجيات التي أحتاج إليها: حتى الآن أربعة تطبيقات وإضافة مفتوحة المصدر لبرنامج Revit.</p>
+            <p>أكثر من عشر سنوات معماريًا، وفي الفترة الأخيرة أكثر فأكثر في BIM والبرمجة. حتى الآن أربعة تطبيقات وإضافة مفتوحة المصدر لبرنامج Revit. معتمد بصفة LEED Accredited Professional.</p>
             <p class="updated" data-updated="2026-12"></p>
             <div class="chips"><a class="chip" href="https://www.linkedin.com/in/ramyamaher/" target="_blank" rel="noopener">ملفي الكامل على LinkedIn</a></div>
 
@@ -1612,46 +1661,61 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 <p data-w="open">افتح المشروع</p>
                 <p data-w="none">لا توجد نتائج</p>
                 <p data-w="archive">الأرشيف</p>
-                <p data-w="archive-meta">Wandering Wayfarer: أماكن وثّقتها</p>
+                <p data-w="archive-meta">Wandering Wayfarer: أماكن وثقتها</p>
+                <div data-for="architecture-0">
+                <p>بعد الحرب بقيت قطعة أرض في الكولتورفوروم في برلين فارغة، بين مبان لميس وشارون. وعملت في Herzog &amp; de Meuron على المتحف المخصص لها، وعلى الممرات التي تعبره إلى قطع الشطرنج من حوله.</p>
+                </div>
+                <div data-for="architecture-1">
+                <p>تحفر ميونخ خطًا ثانيًا لقطار S-Bahn تحت وسط المدينة، على عمق تسعة طوابق عند المحطة الرئيسية. ومع Atelier 4d عملت على التصميم الداخلي للمحطات.</p>
+                </div>
+                <div data-for="architecture-2">
+                <p>كان من المقرر أن تفسح محطة تحويل كهربائي قديمة في نورنبرغ المجال لمساكن للصغار والكبار، بحضانة ومتجر بقالة خاصين بها. وفي 2016 دعينا إلى المسابقة وفزنا بالجائزة الأولى.</p>
+                </div>
+                <div data-for="architecture-3">
+                <p>مبنى البلدية التقني الجديد في مانهايم برج بجوار المحطة الرئيسية. عملت على رسوماته التنفيذية في 2017 و2018.</p>
+                </div>
+                <div data-for="architecture-4">
+                <p>فندق مؤتمرات في ميونخ، تمر القطارات على أحد جانبيه أمام النوافذ مباشرة. وفي ATP عملت عليه من التصميم حتى صار جاهزًا للبناء.</p>
+                </div>
+                <div data-for="writing-0">
+                <p>في أكتوبر 2025 استضافت فروتسواف المؤتمر الدولي الأول للحكمة القصيرة، Magnum in Parvo. وكانت فيه مسابقة لليمريك، فشاركت بخمسة مما كتبت وفزت بالجائزة الأولى.</p>
+                </div>
                 <div data-for="design-0">
                 <h4>طبقات مصر</h4>
-                <p>نشأت في مصر وحلمت دائمًا بأن أمثّلها، ولكن بصدق تام. كان هذا المشروع رؤية مفعمة بالأمل لمصر وهي تنفض غبار حاضرها المضطرب وتتقدم نحو مستقبل مشرق، وكانت أشبه بغرفة عمليات في مستشفى: فضاء أبيض، كأنه برزخ، يشارك فيه الزوار في صنع عمارة مصر الجديدة. نال هذا المقترح المركز الثاني من وزارة الثقافة، فبقي رسالة كُتبت لكنها لم تُرسل قط.</p>
+                <p>نشأت في مصر وأردت دائمًا أن أمثلها بصدق، بما في ذلك جوانبها القاسية. وفي 2016 نال مقترحنا لجناح مصر في بينالي البندقية المركز الثاني في مسابقة وزارة الثقافة، ولم يذهب إلى البندقية إلا الفائز. فبقي مقترحنا رسالة كتبت ولم ترسل.</p>
                 </div>
                 <div data-for="design-1">
                 <h4>Extended Threads</h4>
-                <p>في رسالة الماجستير هذه، فككت العمارة حتى أبسط حروفها لأفهم ما الذي أرغب في ربطه بهذه المهنة. ولما أدركت أن العمارة كانت دائمًا خدمة لا يقدر عليها إلا الأغنياء، صار المشروع النهائي أداة تتيح للناس البناء عن بُعد وبأسلوبهم المحلي. واستُخدمت فيه مستشعرات (سنسورات) الحركة والواقع الافتراضي والتلبيد.</p>
+                <p>في رسالة الماجستير فككت العمارة حتى مقاطعها، لأعرف أي أجزاء هذه المهنة أريدها فعلًا. كنت قد صرت أرى العمارة في الغالب خدمة للأغنياء، وأردت أن يتمكن عدد أكبر من الناس من البناء. وكانت النتيجة لعبة.</p>
                 </div>
                 <div data-for="design-2">
                 <h4>أثاث ترسمه الخطوات</h4>
-                <p>راقبت كيف يتحرك الناس في مبنى تعليمي، كل مسار وكل توقف. ثم تركت خطواتهم تقرر أين يقف الأثاث وأي شكل يتخذ. ومن تلك الآثار نشأ بار ومقاعد لفعالية طلابية.</p>
+                <p>راقبت كيف يتحرك الناس في مبنى تعليمي، أين يمشون وأين يتوقفون. سجلت كاميرا كل من مر، ووضع الأثاث حيث لم يمش أحد.</p>
                 </div>
                 <div data-for="design-3">
-                <h4>درج حلزوني مصمَّم خصيصًا في برلين</h4>
-                <p>تبيّن أن لعلم المثلثات فائدة في النهاية. عند تصميم هذا الدرج الخارجي لمقهى، كان أمامنا خياران. الأول جدار بسيط بارتفاع ثابت، بلا أي إطلالة. والثاني معادلة. وبعد عدة محاولات وجدت المعادلة المناسبة. ينفتح الجدار تمامًا حيث تحتاجه عيناك، ومن الشارع لا يلاحظ أحد أن ارتفاعه يتغير.</p>
+                <h4>درج حلزوني مصمم خصيصًا في برلين</h4>
+                <p>هذا الدرج الخارجي لمقهى في برلين. أردت أن يتيح جداره للناس رؤية ما حولهم أثناء الصعود، وأن يبدو مع ذلك مستويًا من الشارع. رسمت ثلاث نسخ من الجدار.</p>
                 </div>
                 <div data-for="apps-0">
                 <h4>Shuin</h4>
-                <p>أنا شغوف بالسفر. بعد أن زرت أكثر من 50 دولة، أردت دائمًا تطبيق سفر شاملًا أرى فيه حجوزات الإقامة والرحلات الجوية وكم كلفتني الرحلات ومع من أسافر أكثر. هذا التطبيق طريقة ممتعة لعرض الرحلات بصريًا ورؤية مؤشرات كثيرة: المسافات المقطوعة، وعدد الدول، وانبعاثات ثاني أكسيد الكربون، والمسارات، وشركات التأجير، وغير ذلك.</p>
+                <p>صنعت Shuin لأحفظ رحلاتي، وكل بلد يحصل على ختمه الخاص في جواز سفر تطبيقي.</p>
                 </div>
                 <div data-for="apps-2">
                 <h4>Bancanca</h4>
-                <p>حين بلغت الثلاثين، لاحظت أن معظم من أعرفهم يجدون المال موضوعًا محرجًا، ونادرًا ما يتحدثون عنه. الرياضيات صعبة على الجميع. هذا التطبيق <b>يحفظ كل شيء على جهازك</b>: يتابع حسابات بعملات مختلفة، ويشرح أساسيات الاقتصاد والاستثمار. ولا يوصي بأي شيء محدد.</p>
+                <p>سجلت مصروفاتي في جداول بيانات لسنوات، وقرأت عن المال والاقتصاد. ثم كتبت Bancanca. تبقى البيانات على الهاتف.</p>
                 </div>
                 <div data-for="apps-3">
-                <h4>دوِّن ثم امضِ</h4>
-                <p>صُمِّمت معظم التطبيقات لتُبقيك على هاتفك. أردت دفتر يوميات يفعل العكس: تكتب ما كان مهمًا، ثم تمضي. لا يتسع كل يوم إلا لثلاث صور، لتحتفظ باللحظات المهمة بدلًا من كل شيء. ذكرياتك لا تخص أحدًا غيرك، لذلك تبقى اليوميات مشفّرة دائمًا وعلى أجهزتك أنت. وإن أردت، يمكن أيضًا حفظ نسخة مشفّرة في iCloud Drive أو Google Drive الخاص بك.</p>
+                <p>أكتب بضعة أسطر عن اليوم، وأضيف صورًا، ثم أغلقه. اليوميات مشفرة وتبقى على الهاتف، إلا إذا نسختها إلى مساحتي السحابية.</p>
                 </div>
                 <div data-for="apps-4">
                 <h4>RealStage</h4>
-                <p>مع صعود الواقع الافتراضي في 2016، شاركت في تأسيس PLUG Interactive لمساعدة وكالات العقارات على تسويق مشروعاتها، وربطها لحظيًا بما بيع أو حُجز. كان بإمكان عملائها التجول في المشروع وتغيير قطع الأثاث وألوان الطلاء وورق الحائط، بل وأنواع المباني كاملة على قطعة أرضهم.</p>
+                <p>شاركت في تأسيس PLUG Interactive في 2016، حين كان الواقع الافتراضي ينطلق. كان عملاؤنا مطوري عقارات، وكان المشترون في الغالب لا يملكون إلا مخططًا ليقرروا على أساسه.</p>
                 </div>
                 <div data-for="Revitesse">
-                <p>برامج العمارة والهندسة مصمَّمة لتخدم 90 إلى 95 في المئة من السوق. أما الـ5 إلى 10 في المئة الباقية، ففيها يصبح العمل شديد التخصص، وفيها يضيع معظم الوقت.</p>
-                <p>خلال عملي في مكاتب مختلفة، صادفت المشكلات نفسها مرة بعد مرة. نشأ Revitesse من الرغبة في حلّها نهائيًا، وفي مساعدة المهنيين الآخرين على قضاء وقت أقل في المهام المتكررة في Revit. ما بدأ حزمةً بلغة C# انتهى مكتبةً مفتوحة المصدر لـ pyRevit.</p>
+                <p>في كل مكتب عملت فيه، أضعت ساعات في Revit على المهام الصغيرة نفسها. فبدأت أكتب أدواتي الخاصة لها.</p>
                 </div>
                 <div data-for="archive">
-                <p>بدأته بعد غياب طويل عن وطني. أدركت أنني صرت مواطنًا للعالم: رحّالًا في الزمان بقدر ما أنا رحّال في المكان، لا أنتمي إلى أي مكان إلا في لحظة بعينها. الحنين عندي مشروط، لأنه يشير إلى لقطة من مكان وزمان، لا إلى مكان أو زمان على وجه العموم.</p>
-                <p>يُروى أن جيمس جويس، حين كان يكتب <em>يوليسيس</em>، اتصل بعمّته ليطلب منها أن تزور بيتًا في دبلن وتتحقّق مما إذا كان رجل بدين يستطيع فعلًا أن يتسلّق سياجه. أراد، إن احترقت المدينة يومًا عن آخرها، أن يكون ممكنًا إعادة بنائها من الرواية. خيال واحد من أعظم ما كُتب بالإنجليزية، ودقّته في وصف تفصيلة قد تبدو تافهة، أمانةً تجاه القارئ، هما ما ألهماني هذا الأرشيف.</p>
+                <p>بدأت التصوير بعد غياب طويل عن مصر، حين أدركت أن كل شيء هناك قد تغير، وأنني صرت غريبًا.</p>
                 </div>
               </div>
             </div>
@@ -1664,7 +1728,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">عمارة</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="archCount">1/5</div></div>
+              <div class="t"><div class="num pips" id="archCount"><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="archPrev" aria-label="المشروع السابق"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="archNext" aria-label="المشروع التالي"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="archCar"><div class="car-track" id="archTrack">
@@ -1679,9 +1743,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>يُكمل المتحف الجديد، الذي يضم مجموعة المتحف الوطني (Nationalgalerie) لفن القرن العشرين، الكولتورفوروم (Kulturforum) في برلين. ويقوم على آخر أرض شاغرة في المجمّع، بين المتحف الوطني الجديد لميس فان دير روه، وقاعة الفيلهارموني لهانز شارون، وكنيسة القديس متّى.</p>
-                    <p>تحت سقف واحد عريض مائل، وبواجهات من الطوب المفرّغ، صُمّم المبنى كأنه جزء من المدينة تحت سقف. يعبره ممرّان من الداخل ويصلانه بالشوارع والساحات من كل جانب، فيلتقي الزائر بالفن على أطراف المبنى بقدر ما يلتقيه في قاعات العرض. وإلى جانب مقتنيات المتحف الوطني سيعرض مجموعات ماركس وبيتش ومارتسونا، ويربطه نفق تحت الأرض بالمتحف الوطني الجديد.</p>
-                    <p>كان هذا المشروع علامة فارقة في مسيرتي معماريًا وفي فهمي للجماليات.</p>
+                    <p>من 2019 إلى 2021 عملت على هذا المتحف في Herzog &amp; de Meuron معماريًا ومنسقًا لـ BIM. ويشغل آخر أرض شاغرة في الكولتورفوروم ببرلين، بين المتحف الوطني الجديد لميس فان دير روه، وقاعة الفيلهارموني لشارون، وكنيسة القديس متى.</p>
+                    <p>يغطي سقف واحد عريض مائل نحو 9000 متر مربع من مساحة العرض، خلف واجهات من الطوب المفرغ. يعبره ممران من الداخل ويصلانه بالشوارع والساحات من كل جانب، ويعرض الفن على امتدادهما، لا في قاعات العرض وحدها. وإلى جانب مقتنيات المتحف الوطني سيعرض مجموعات ماركس وبيتش ومارتسونا، ويربطه نفق تحت الأرض بالمتحف الوطني الجديد.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري و BIM Coordinator</dd></div>
@@ -1689,27 +1752,27 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                     <div><dt>الصور</dt><dd>© Herzog &amp; de Meuron</dd></div>
                   </dl>
                 </div>
-                <div class="thumbs" data-imgs="ng-001|الواجهة الرئيسية;ng-002|المتحف في الكولتورفوروم، بجوار كنيسة القديس متّى;ng-003|القاعة المركزية"></div>
+                <div class="thumbs" data-imgs="ng-001|الواجهة الرئيسية;ng-002|المتحف في الكولتورفوروم، بجوار كنيسة القديس متى;ng-003|القاعة المركزية"></div>
                 <div class="chips"><a class="chip" href="https://www.herzogdemeuron.com/projects/469-museum-der-moderne-berlin-modern/" target="_blank" rel="noopener">المشروع على موقع Herzog &amp; de Meuron</a></div>
                 <figure class="b8-build ng-build">
-                  <div class="b8-3d ng-3d" role="img" aria-label="المتحف في الكولتورفوروم ثلاثي الأبعاد، مع ممرّيه. اسحب لتدويره، ومرّر أو اقرص للتكبير.">
+                  <div class="b8-3d ng-3d" role="img" aria-label="المتحف في الكولتورفوروم ثلاثي الأبعاد، مع ممريه. اسحب لتدويره، ومرر أو اقرص للتكبير.">
                     <button class="b8-play b8-round" type="button" aria-pressed="false" aria-label="تشغيل" title="تشغيل"><span class="b8-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg></span><span class="b8-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg></span></button>
-                    <div class="ng-hint">قرّب لرؤية الأسماء</div>
+                    <div class="ng-hint">قرب لرؤية الأسماء</div>
                   </div>
                   <div class="b8-ctl"><label for="ngRange">الخطوة</label><input id="ngRange" type="range" min="0" max="4" step="1" value="0"><span class="ng-name">الموقع</span><output for="ngRange">1 / 5</output></div>
                   <p class="ng-cap" aria-live="polite"></p>
                   <div hidden>
                     <ol class="ng-steps"><li>الموقع</li><li>المتحف</li><li>الطوابق</li><li>شرق–غرب</li><li>شمال–جنوب</li></ol>
                     <div class="ng-caps">
-                      <p>آخر قطعة أرض خالية في الكولتورفوروم، بين فيلهارمونية شارون ومكتبة الدولة، والمتحف الوطني الجديد لميس فان دير روه، وكنيسة القديس متّى، مع شجرة الدلب في ساحة ماتيكيرشبلاتس.</p>
+                      <p>قطعة الأرض في الكولتورفوروم، بين فيلهارمونية شارون ومكتبة الدولة، والمتحف الوطني الجديد لميس فان دير روه، وكنيسة القديس متى، مع شجرة الدلب في ساحة ماتيكيرشبلاتس.</p>
                       <p>المتحف: كتلة واحدة طويلة تحت سقف جملوني، 113 في 71 م، مقطوعة من جهتها الشمالية الغربية حول شجرة الدلب.</p>
-                      <p>طابقاه: الطابق الأرضي وطابق المعارض السفلي على عمق 7 م. لا تُرسم إلا جدران الممرّين والدرج الرئيسي.</p>
+                      <p>طابقاه: الطابق الأرضي وطابق المعارض السفلي على عمق 7 م. لا ترسم إلا جدران الممرين والدرج الرئيسي.</p>
                       <p>شرق–غرب، في الطابق الأرضي: من شارع بوتسدامر ومكتبة الدولة مباشرةً عبر المتحف إلى الساحة أمام الكولتورفوروم.</p>
                       <p>شمال–جنوب: من الساحة بجوار قاعة موسيقى الحجرة إلى الداخل، ثم نزولًا بالدرج الرئيسي إلى الطابق السفلي، ومن تحت شارع زيغيسموند إلى المتحف الوطني الجديد.</p>
                     </div>
-                    <ul class="ng-names"><li data-en="Philharmonie">الفيلهارمونية</li><li data-en="Chamber Music Hall">قاعة موسيقى الحجرة</li><li data-en="Staatsbibliothek">مكتبة الدولة</li><li data-en="Neue Nationalgalerie">المتحف الوطني الجديد</li><li data-en="St. Matthäus">كنيسة القديس متّى</li><li data-en="Kulturforum">الكولتورفوروم</li><li data-en="Plane tree">شجرة الدلب</li><li data-en="Museum of the 20th Century">متحف القرن العشرين</li><li data-en="Lower floor, Neue Nationalgalerie">الطابق السفلي، المتحف الوطني الجديد</li></ul>
+                    <ul class="ng-names"><li data-en="Philharmonie">الفيلهارمونية</li><li data-en="Chamber Music Hall">قاعة موسيقى الحجرة</li><li data-en="Staatsbibliothek">مكتبة الدولة</li><li data-en="Neue Nationalgalerie">المتحف الوطني الجديد</li><li data-en="St. Matthäus">كنيسة القديس متى</li><li data-en="Kulturforum">الكولتورفوروم</li><li data-en="Plane tree">شجرة الدلب</li><li data-en="Museum of the 20th Century">متحف القرن العشرين</li><li data-en="Lower floor, Neue Nationalgalerie">الطابق السفلي، المتحف الوطني الجديد</li></ul>
                   </div>
-                  <p class="b8-note">نموذج مجرّد: المتحف من نموذج التصميم لعام 2019، والمباني المجاورة والشوارع من OpenStreetMap.</p>
+                  <p class="b8-note">نموذج مجرد: المتحف من نموذج التصميم لعام 2019، والمباني المجاورة والشوارع من OpenStreetMap.</p>
                 </figure>
               </article>
 
@@ -1718,13 +1781,13 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <span class="logo"><svg class="p-logo zs-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 26 200 56" role="img" aria-label="شعار الخط الرئيسي الثاني: قطار ICE يصل"><line x1="0" y1="77" x2="200" y2="77" stroke="rgb(190,190,190)" stroke-width="3"/><g class="zs-t1"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g><g class="zs-t2"><path fill="rgb(35,35,35)" d="M-154 71 Q-164 71 -164 61 C-164 47 -134 37 -96 37 L128 37 C166 37 196 47 196 61 Q196 71 186 71 Z"/></g></svg></span>
                   <div>
                     <h2>الخط الرئيسي الثاني في ميونخ (Zweite Stammstrecke)</h2>
-                    <p class="p-meta">ميونخ، ألمانيا <i></i> Atelier 4d Architekten <i></i> 2022-2023 <i></i> المحطة الرئيسية (Hauptbahnhof) ومحطتا ماريينهوف (Marienhof) وأوستبانهوف (Ostbahnhof)</p>
+                    <p class="p-meta">ميونخ، ألمانيا <i></i> Atelier 4d Architekten <i></i> 2022-2023 <i></i> المحطة الرئيسية ومحطتا ماريينهوف وأوستبانهوف</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>مشروع بنية تحتية عملاق يتشكّل تحت مدينة الأوكتوبرفست، بينما تمضي الحياة فوقها بإيقاعها المعتاد. الخط الرئيسي الثاني هو ثاني خط S-Bahn يعبر وسط ميونخ، بمحطات جديدة على عمق كبير تحت المحطة الرئيسية (Hauptbahnhof) وماريينهوف (Marienhof) وأوستبانهوف (Ostbahnhof). عملت مع Atelier 4d على التصميم الداخلي للمحطات تحت الأرض.</p>
-                    <p>ما جذبني إلى هذا المشروع هو تحدياته الإنشائية والتشغيلية: كل ذلك يُبنى بينما تواصل قطارات المحطة الرئيسية سيرها. تُبنى المحطة من الأعلى إلى الأسفل. تُحفر الأرض وتُصبّ بلاطة الأرضية؛ ثم يُحفر المستوى التالي تحتها ويُسند إلى أعمدة مؤقتة قبل أن تُصبّ بلاطته، وهكذا حتى عمق تسعة مستويات. بعد ذلك فقط تُصبّ الأعمدة الدائمة وتُزال المؤقتة.</p>
+                    <p>الخط الرئيسي الثاني هو ثاني خط S-Bahn يعبر وسط ميونخ، بمحطات جديدة على عمق كبير تحت المحطة الرئيسية وماريينهوف وأوستبانهوف. عملت مع Atelier 4d على التصميم الداخلي للمحطات تحت الأرض.</p>
+                    <p>تبقى المحطة الرئيسية مفتوحة بينما يحفر تحتها، والقطارات تسير طوال الوقت. تبنى المحطة من الأعلى إلى الأسفل. تحفر الأرض وتصب بلاطة الأرضية؛ ثم يحفر المستوى التالي تحتها ويسند إلى أعمدة مؤقتة قبل أن تصب بلاطته، وهكذا حتى عمق تسعة مستويات. بعد ذلك فقط تصب الأعمدة الدائمة وتزال المؤقتة.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري و BIM Manager</dd></div>
@@ -1738,26 +1801,26 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
 
               <article class="slide project">
                 <div class="p-head has-logo">
-                  <span class="logo"><svg class="p-logo gb-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="12 12 58 76" role="img" aria-label="شعار حيّ غيبرسدورف السكني: مخطط مبناه على شكل حرف P"><path class="jelly" fill="rgb(35,35,35)" fill-rule="evenodd" d="M15.50,45.50 L52.27,14.64 L64.48,29.19 L43.04,47.19 L62.97,70.94 L47.65,83.80 Z M37.05,38.51 L50.07,27.58 L53.29,31.41 L40.27,42.34 Z"/></svg></span>
+                  <span class="logo"><svg class="p-logo gb-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="12 12 58 76" role="img" aria-label="شعار حي غيبرسدورف السكني: مخطط مبناه على شكل حرف P"><path class="jelly" fill="rgb(35,35,35)" fill-rule="evenodd" d="M15.50,45.50 L52.27,14.64 L64.48,29.19 L43.04,47.19 L62.97,70.94 L47.65,83.80 Z M37.05,38.51 L50.07,27.58 L53.29,31.41 L40.27,42.34 Z"/></svg></span>
                   <div>
-                    <h2>حيّ غيبرسدورف السكني (Wohnpark Gebersdorf)</h2>
+                    <h2>حي غيبرسدورف السكني (Wohnpark Gebersdorf)</h2>
                     <p class="p-meta">نورنبرغ، ألمانيا <i></i> ATP architects engineers <i></i> مسابقة بالدعوة، 2016</p>
                   </div>
                 </div>
                 <div class="prize-line top"><span class="medal sm">الأول</span><p><b>الجائزة الأولى</b> في المسابقة بالدعوة، ديسمبر 2016.</p></div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>حيّ سكني جديد على أرض محطة تحويل كهربائي سابقة بين شارعي غيبرسدورفر (Gebersdorfer Straße) وبيبرت (Bibertstraße) في نورنبرغ. وإلى جانب المساكن، طلب البرنامج دار حضانة وشققًا لكبار السن ومتجر بقالة للحيّ.</p>
-                    <p>يصفّ المقترح الفائز بيوتًا متلاصقة على امتداد ممشى أخضر يعبر الموقع، تتوزّع على طوله مسطحات للعب وملعب للأطفال وجناح بيضاوي للحضانة. تطلّ عمارات سكنية من أربعة طوابق على شارع غيبرسدورفر وتحمي الحيّ من حركة المرور، بينما تحيط مساكن كبار السن ومتجر البقالة ومقهى بساحة صغيرة. ويمتد ممشى في الغابة على الحافة الغربية، وتُستخدم مرجة الزهور البرية أيضًا لتجميع مياه الأمطار. وكان أول مشروع عملت عليه قبل الفوز بالمسابقة وبعده.</p>
+                    <p>حي سكني جديد على أرض محطة تحويل كهربائي سابقة بين شارعي غيبرسدورفر وبيبرت في نورنبرغ. وإلى جانب المساكن، طلب البرنامج دار حضانة وشققًا لكبار السن ومتجر بقالة للحي.</p>
+                    <p>يصف المقترح الفائز بيوتًا متلاصقة على امتداد ممشى أخضر يعبر الموقع، تتوزع على طوله مسطحات للعب وملعب للأطفال وجناح بيضاوي للحضانة. تطل عمارات سكنية من أربعة طوابق على شارع غيبرسدورفر وتحمي الحي من حركة المرور، بينما تحيط مساكن كبار السن ومتجر البقالة ومقهى بساحة صغيرة. ويمتد ممشى في الغابة على الحافة الغربية، وتخزن مرجة الزهور البرية مياه الأمطار أيضًا. وكان أول مشروع عملت عليه قبل الفوز بالمسابقة وبعده.</p>
                   </div>
                   <dl class="facts">
-                    <div><dt>الدور</dt><dd>معماري في فريق البحث والتطوير</dd></div>
+                    <div><dt>الدور</dt><dd>معماري في فريق البحث والتطوير: دراسات الجدوى والتصميم والعرض والصور المرئية</dd></div>
                     <div><dt>العميل</dt><dd>Deutsche Reihenhaus AG</dd></div>
                     <div><dt>تنسيق المواقع</dt><dd>logo verde، لاندسهوت</dd></div>
                     <div><dt>المسابقة</dt><dd>بالدعوة، 7 مشاركات</dd></div>
                   </dl>
                 </div>
-                <div class="thumbs" data-imgs="gb-0002|منظر من الشارع على امتداد الممشى;gb-0004|مخطط الموقع;gb-0001|الموقع في محيطه;gb-0003|قطاع عبر الحيّ;gb-0005|قطاع"></div>
+                <div class="thumbs" data-imgs="gb-0002|منظر من الشارع على امتداد الممشى;gb-0004|مخطط الموقع;gb-0001|الموقع في محيطه;gb-0003|قطاع عبر الحي;gb-0005|قطاع"></div>
                 <div class="chips"><a class="chip" href="https://www.wettbewerbe-aktuell.de/ergebnis/wohnpark-gebersdorf-nurnberg-14702" target="_blank" rel="noopener">نتيجة المسابقة</a></div>
               </article>
 
@@ -1771,8 +1834,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>يجمع المبنى الفني الجديد لبلدية مانهايم نحو 700 موظف في البلدية تحت سقف واحد في حي غلوكشتاين (Glücksteinquartier) بجوار المحطة الرئيسية. صمّمه مكتب schneider + schumacher ونفّذته ATP بوصفها المكتب المعماري المنفّذ، وبنته Implenia بصفتها المقاول العام في عامين ونصف، من مايو 2017 إلى ديسمبر 2020.</p>
-                    <p>يرتفع برج من ثلاثة عشر طابقًا من كتلة طويلة منخفضة على أحد المحاور المرورية الرئيسية في المدينة. خلف واجهات زجاجية بإطارات ذهبية تقع مكاتب وقاعات اجتماعات ومطعم للموظفين وحضانة لأطفال الموظفين، في مبنى أُريد له أن يكون مفتوحًا للمواطنين الذين يخدمهم. يستوفي معيار KfW Efficiency House 55 ويوفّر نحو 157 طنًا من ثاني أكسيد الكربون سنويًا. في ATP عملت ضمن فريق التنفيذ على المخططات التنفيذية. بعد سنوات، رأيت المبنى مكتملًا لأول مرة من نافذة قطار. شعرت بأنني رأيته من قبل، واحتجت إلى بضع ثوانٍ لأتذكر من أين أعرف هذا المبنى.</p>
+                    <p>يجمع المبنى الفني الجديد لبلدية مانهايم نحو 700 موظف في البلدية تحت سقف واحد في حي غلوكشتاين بجوار المحطة الرئيسية. صممه مكتب schneider + schumacher ونفذته ATP بوصفها المكتب المعماري المنفذ، وبنته Implenia بصفتها المقاول العام.</p>
+                    <p>يرتفع برج من ثلاثة عشر طابقًا من كتلة طويلة منخفضة على أحد المحاور المرورية الرئيسية في المدينة. للواجهات الزجاجية إطارات ذهبية. وفي الداخل مكاتب وقاعات اجتماعات ومطعم للموظفين وحضانة لأطفال الموظفين. في ATP عملت ضمن فريق التنفيذ على المخططات التنفيذية. بعد سنوات، رأيت المبنى مكتملًا لأول مرة من نافذة قطار. عرفته، لكنني احتجت إلى بضع ثوان لأتذكر من أين أعرفه.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري في فريق التنفيذ</dd></div>
@@ -1780,10 +1843,10 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                     <div><dt>العميل</dt><dd>GBG Mannheim</dd></div>
                     <div><dt>تصميم</dt><dd>schneider + schumacher، فرانكفورت</dd></div>
                     <div><dt>المقاول</dt><dd>Implenia، بنظام تسليم المفتاح</dd></div>
-                    <div><dt>الصور</dt><dd>الصور © Implenia؛ المجسّم والمخططات © schneider + schumacher</dd></div>
+                    <div><dt>الصور</dt><dd>الصور © Implenia؛ المجسم والمخططات © schneider + schumacher</dd></div>
                   </dl>
                 </div>
-                <div class="thumbs" data-imgs="ntr-001|البرج والكتلة المنخفضة بإطارات ذهبية. الصورة © Implenia;ntr-002|قيد الإنشاء بجوار المحطة الرئيسية. الصورة © Implenia;ntr-003|مبنى البلدية من شارع غلوكشتاين (Glücksteinallee). الصورة © Implenia;ntr-004|مجسّم المسابقة، 2016. © schneider + schumacher;ntr-005|مسقط أفقي يظهر فيه مركز خدمة المواطنين حول الفناء الداخلي. © schneider + schumacher;ntr-006|مخطط الموقع بين السكك الحديدية وشارع غلوكشتاين (Glücksteinallee). © schneider + schumacher"></div>
+                <div class="thumbs" data-imgs="ntr-001|البرج والكتلة المنخفضة بإطارات ذهبية. الصورة © Implenia;ntr-002|قيد الإنشاء بجوار المحطة الرئيسية. الصورة © Implenia;ntr-003|مبنى البلدية من شارع غلوكشتاين. الصورة © Implenia;ntr-004|مجسم المسابقة، 2016. © schneider + schumacher;ntr-005|مسقط أفقي يظهر فيه مركز خدمة المواطنين حول الفناء الداخلي. © schneider + schumacher;ntr-006|مخطط الموقع بين السكك الحديدية وشارع غلوكشتاين. © schneider + schumacher"></div>
                 <div class="chips"><a class="chip" href="https://implenia.com/en/references/detail/ref/neues-technisches-rathaus/" target="_blank" rel="noopener">المشروع على موقع Implenia</a><a class="chip" href="https://german-architects.com/de/architecture-news/podest/selbstsicher-und-reprasentativ" target="_blank" rel="noopener">المسابقة على german-architects</a></div>
               </article>
 
@@ -1792,24 +1855,24 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <span class="logo"><svg class="p-logo mm-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 36 100 44" role="img" aria-label="شعار فندق ماريوت ميونخ سيتي ويست: أربع كتل فوق كتلة طويلة"><rect class="mm-block" x="4" y="66" width="92" height="9" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m1" x="4.0" y="51" width="19" height="15" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m2" x="28.33" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m3" x="52.66" y="45" width="19" height="21" fill="rgb(35,35,35)"/><rect class="mm-mass mm-m4" x="76.99" y="45" width="19" height="21" fill="rgb(35,35,35)"/></svg></span>
                   <div>
                     <h2>فندق ماريوت ميونخ سيتي ويست (Munich Marriott Hotel City West)</h2>
-                    <p class="p-meta">ميونخ، ألمانيا <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> افتُتح عام 2023</p>
+                    <p class="p-meta">ميونخ، ألمانيا <i></i> ATP architects engineers <i></i> 2017-2018 <i></i> افتتح عام 2023</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>فندق مؤتمرات يضم 398 غرفة وجناحًا في حي فيستإند (Westend) بميونخ، على شارع لاندسبرغر (Landsberger Straße) حيث تدخل السكك الحديدية إلى المحطة الرئيسية. فوق طابق أرضي زجاجي قائم على أعمدة نحيلة، تتدرّج واجهات فاتحة ذات نوافذ عالية وضيقة في عدة أجنحة. وفي داخله نحو 2400 م² من قاعات الاجتماعات والفعاليات مع قاعة احتفالات تبلغ نحو 900 م²، وشرفة على السطح تطل على المدينة حتى جبال الألب. افتُتح في سبتمبر 2023، بتصميم داخلي من Studio Lux. وكان أصعب ما في الأمر تنسيق رسومات مصمم الديكور الداخلي الدقيقة حتى المليمتر مع أحدث المخططات ومقاسات الغرف.</p>
-                    <p>كان العزل الصوتي من أكبر التحديات: فالفندق يقع مباشرة بجوار سكك Deutsche Bahn. في هذه الجهة، للغرف نوافذ مزدوجة بزجاج ثلاثي، فتبقى هادئة بينما تمر القطارات. في ATP عملت من التصميم حتى المخططات التنفيذية، بالتنسيق مع مكتب التصميم الداخلي Studio Lux، ومع مهندسي الخدمات الفنية للمبنى (MEP، وبالألمانية HKLS).</p>
+                    <p>في ATP عملت على فندق المؤتمرات هذا من التصميم حتى المخططات التنفيذية. يقع بجوار السكك المؤدية إلى المحطة الرئيسية في ميونخ، لذلك زودت الغرف المطلة على تلك الجهة بنوافذ مزدوجة بزجاج ثلاثي. صمم Studio Lux الديكور الداخلي ورسمه بدقة المليمتر، وكان علينا أن ندخل تلك الرسومات في مخططات ومقاسات غرف كانت لا تزال تتغير.</p>
+                    <p>يضم الفندق 398 غرفة وجناحًا، ونحو 2400 م² من قاعات الاجتماعات مع قاعة احتفالات تبلغ نحو 900 م²، وشرفة على السطح. افتتح في سبتمبر 2023.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>الدور</dt><dd>معماري</dd></div>
                     <div><dt>النطاق</dt><dd>من التصميم إلى المخططات التنفيذية (المراحل 3–5)</dd></div>
                     <div><dt>المالك</dt><dd>صناديق تديرها EuroAtlantic Group</dd></div>
-                    <div><dt>المشغّل</dt><dd>Marriott International</dd></div>
+                    <div><dt>المشغل</dt><dd>Marriott International</dd></div>
                     <div><dt>التصميم الداخلي</dt><dd>Studio Lux، برلين</dd></div>
                     <div><dt>الصور</dt><dd>© Marriott International</dd></div>
                   </dl>
                 </div>
-                <div class="thumbs" data-imgs="mm-001|الفندق على شارع لاندسبرغر (Landsberger Straße) بجوار السكك;mm-002|عند الغروب مع شرفة السطح (تصوّر);mm-003|الواجهات مضاءة عند الغسق;mm-004|غرفة نزلاء من تصميم Studio Lux;mm-005|المكتب بجوار النافذة;mm-006|جناح;mm-007|صالة M Club تحت المنور"></div>
+                <div class="thumbs" data-imgs="mm-001|الفندق على شارع لاندسبرغر بجوار السكك;mm-002|عند الغروب مع شرفة السطح (تصور);mm-003|الواجهات مضاءة عند الغسق;mm-004|غرفة نزلاء من تصميم Studio Lux;mm-005|المكتب بجوار النافذة;mm-006|جناح;mm-007|صالة M Club تحت المنور"></div>
                 <div class="chips"><a class="chip" href="https://www.marriott.com/en-us/hotels/mucwe-munich-marriott-hotel-city-west/overview/" target="_blank" rel="noopener">الفندق على موقع Marriott</a></div>
               </article>
 
@@ -1824,7 +1887,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
           <h2 class="sr-title">تصميم</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="desCount">1/4</div></div>
+              <div class="t"><div class="num pips" id="desCount"><span class="sr-title">1/4</span><i class="on"></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="desPrev" aria-label="المشروع السابق"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="desNext" aria-label="المشروع التالي"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="desCar"><div class="car-track" id="desTrack">
@@ -1854,8 +1917,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 <div class="prize-line silver top"><span class="medal sm">الثاني</span><p><b>الجائزة الثانية</b>، من وزارة الثقافة المصرية.</p></div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>مشاركة في مسابقة الجناح الوطني لمصر في بينالي البندقية للعمارة 2016. الجناح ممرّ يعبر ثلاث مراحل من مصر. الماضي، حيث يقرأ الزوار عن عمارة مصر ومعمارييها. والحاضر: مصر في 2016، في قلب زمن مضطرب، متاهة من فضاءات خافتة الإضاءة وصور لمعاناة اعتادها المصريون. والمستقبل، الجنة: الغرفة المضيئة التي ينتهي إليها الممرّ، حيث يضم مجسّم كبير للمدينة جزءًا فارغًا على الخريطة، ويستخدم الزوار الواقع المعزّز لبناء مستقبل مصر.</p>
-                    <p>يتكشّف تصميم ذلك المستقبل على ثلاث مراحل. الأولى تحافظ على عمارة المدينة القائمة، مع مساحات خضراء وعامة أكثر. والثانية تتبع محاور المدينة الرئيسية: ترتفع المباني على امتدادها، وحيث تبقى منخفضة تفسح المجال لمزيد من المساحات الخضراء. والثالثة حيّ للأعمال، يعزّز فرص المدينة في أن تصبح عاصمة مالية لشمال أفريقيا والشرق الأوسط.</p>
+                    <p>مشاركة في مسابقة الجناح الوطني لمصر في بينالي البندقية للعمارة 2016. الجناح ممر يعبر ثلاث مراحل من مصر. الماضي، حيث يقرأ الزوار عن عمارة مصر ومعمارييها. والحاضر: مصر في 2016، في قلب زمن مضطرب، متاهة من فضاءات خافتة الإضاءة وصور لمعاناة اعتادها المصريون. والمستقبل، الجنة: الغرفة المضيئة التي ينتهي إليها الممر، حيث يضم مجسم كبير للمدينة جزءًا فارغًا على الخريطة، ويستخدم الزوار الواقع الافتراضي لبناء مستقبل مصر.</p>
+                    <p>تعرض رؤية ذلك المستقبل ثلاثة تصاميم لأحياء. الأول يحافظ على عمارة المدينة القائمة، مع مساحات خضراء وعامة أكثر. والثاني يتبع محاور المدينة الرئيسية: ترتفع المباني على امتدادها، وحيث تبقى منخفضة تفسح المجال لمزيد من المساحات الخضراء. والثالث حي للأعمال، يعزز فرص المدينة في أن تصبح عاصمة مالية لشمال أفريقيا والشرق الأوسط.</p>
                   </div>
                   <div class="p-aside">
                     <div class="thumbs solo" data-imgs="vb-001|طبقات مصر: من المتاهة للجنة، عنوان المشاركة"></div>
@@ -1872,7 +1935,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <button class="vb-dot" type="button" data-f="vb-004" data-zone="1" style="left:82.6%; top:68.8%" aria-label="الماضي: نصوص عن عمارة مصر"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-dot" type="button" data-f="vb-003" data-zone="2" style="left:84.5%; top:40.4%" aria-label="صور على جدران المتاهة"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-dot" type="button" data-f="vb-002" data-zone="2" style="left:71.6%; top:53.6%" aria-label="الحاضر: المتاهة"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
-                  <button class="vb-dot" type="button" data-f="vb-005" data-zone="3" style="left:67.2%; top:23.0%" aria-label="الجنة: مجسّم المدينة، حيث يبني الزوار المستقبل بالواقع المعزّز"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
+                  <button class="vb-dot" type="button" data-f="vb-005" data-zone="3" style="left:67.2%; top:23.0%" aria-label="الجنة: مجسم المدينة، حيث يبني الزوار المستقبل بالواقع الافتراضي"><svg viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pulse" r="7"/><circle r="9.5"/></svg></button>
                   <button class="vb-cut l" type="button" style="left:1.9%; top:35.4%" aria-label="القطاع A-A"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 21H36"/><path class="vb-tip" d="M20 1 30 16H10Z"/><text x="20" y="39">A</text></svg></button>
                   <svg class="vb-zones" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="z1"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M5.3 12H94.9V72.5H60.6V99.2H39.5V72.5H5.3Z M8.6 19.4H91.5V65.8H8.6Z"/><path class="lit" d="M5.3 12H94.9V72.5H60.6V99.2H39.5V72.5H5.3Z M8.6 19.4H91.5V65.8H8.6Z"/></g><g class="z2"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M70.2 19.4H91.5V65.8H70.2Z"/><path class="lit" d="M70.2 19.4H91.5V65.8H70.2Z"/></g><g class="z3"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M8.6 19.4H70.2V65.8H8.6Z"/><path class="lit" d="M8.6 19.4H70.2V65.8H8.6Z"/></g><g class="z4"><path class="dim" d="M4.4 10H95.8V74.5H61.5V100H38.6V74.5H4.4Z M16.5 27.5H62.5V55.3H16.5Z"/><path class="lit" d="M16.5 27.5H62.5V55.3H16.5Z"/></g></svg>
                   <svg class="vb-flow" viewBox="0 0 214 100" aria-hidden="true"><defs><filter id="vbBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter></defs><g class="vb-bands"></g></svg>
@@ -1881,8 +1944,8 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                 </div>
                   <div class="vb-stage">
                   <figure class="b8-build city-build" hidden>
-                    <div class="b8-3d" role="img" aria-label="نموذج ثلاثي الأبعاد للمدينة المستقبلية على ثلاث مراحل، يُبنى كلما حرّكت شريط التمرير"></div>
-                    <div class="b8-ctl"><label for="cityRange">ابنِ مستقبل القاهرة</label><input id="cityRange" type="range" min="1" max="100" step="1" value="1"><output for="cityRange">1 %</output></div>
+                    <div class="b8-3d" role="img" aria-label="نموذج ثلاثي الأبعاد للمدينة المستقبلية على ثلاث مراحل، يبنى كلما حركت شريط التمرير"></div>
+                    <div class="b8-ctl"><label for="cityRange">ابن مستقبل القاهرة</label><input id="cityRange" type="range" min="1" max="100" step="1" value="1"><output for="cityRange">1 %</output></div>
                   </figure>
                   <img class="vb-rimg" src="/assets/img/projects/vb-007.webp" width="1400" height="637" alt="مستقبل القاهرة" loading="lazy" decoding="async" hidden>
                   <button class="vb-pill vb-render" type="button" hidden><span>عرض الصورة</span><span hidden>عرض شريط التمرير</span></button>
@@ -1898,7 +1961,7 @@ html[data-theme="dark"] .b8-play:hover{background:#262833}
                   <button class="vb-pill vb-go" type="button">ابدأ السرد</button>
                   <div class="vb-steps" hidden>
                     <div class="vb-texts" aria-live="polite">
-                      <section data-pics="vb-004"><h3>الماضي</h3><p>يدخل الزائر ويسير في الممر المحيط بالمتاهة والغرفة البيضاء. تعرض الإسقاطات على جدرانه معماريي مصر في الماضي والطرق التي مورست بها العمارة من قبل.</p></section>
+                      <section data-pics="vb-004"><h3>الماضي</h3><p>يدخل الزائر ويسير في الممر المحيط بالمتاهة والغرفة البيضاء. تعرض جدران الممر الزمن الذي كانت فيه مصر رائدة في الحضارة والبناء، بإسقاطات لمعمارييها وكيف كانوا يصممون ويبنون.</p></section>
                       <section data-pics="vb-003 vb-002"><h3>الحاضر</h3><p>يقود الممر إلى المتاهة: ممرات ضيقة معتمة تملؤها صور المعاناة والاضطراب، وصور عمارة فقدت اتجاهها. وفي النهاية، ما إن يظهر ضوء أبيض في آخره، حتى يجد الزائر هذه القصيدة مكتوبة بجوار مصدره:</p>
                       <div class="vb-poem" tabindex="0"></div><script type="text/plain" class="vb-poem-src">Species of men from different realms
 An unmistakable bond
@@ -1912,8 +1975,8 @@ A bright infinitely distant light.
 There comes a place,
 an Elysium,
 destined to guide.</script></section>
-                      <section data-pics="vb-005"><h3>الجنة</h3><p>تنفتح المتاهة على الغرفة البيضاء. تحمل طاولة طويلة نموذجًا للقاهرة كلها تُركت فيه منطقة دون تطوير، وبجانبه نظارات الواقع الافتراضي. يرمز البياض الساطع والطاولة، اللذان يذكّران بغرفة عمليات في مستشفى، وكأنهما في حالة برزخ، إلى الأمل في مستقبل القاهرة، ويعيدان إلى الحياة ماضي المدينة المجيد.</p></section>
-                      <section data-pics="vb-007"><h3>مستقبل القاهرة</h3><p class="city-step"><span><b>المرحلة 1</b>المدينة الشعبية: بيوت منخفضة متناثرة عشوائيًا ومتجهة في كل اتجاه، كما في أحياء القاهرة غير الرسمية، مع ترك قطع أرض خالية كحدائق.</span><span><b>المرحلة 2</b>النمو على امتداد المحاور: تتبع قطع الأراضي المحاور الرئيسية والحلقة حول الحديقة؛ والمباني أعلى ما تكون على المحاور وتنخفض كلما ابتعدت عنها.</span><span><b>المرحلة 3</b>حي الأعمال: شبكة من قطع الأراضي حول حدائق دائرية، ترتفع فيها الأبراج في مجموعات بين كتل أقل ارتفاعًا.</span></p><p class="city-step city-how"><span>كيف تنمو: تُبسط شبكة من قطع الأراضي فوق الموقع؛ تُترك بعض القطع فارغة عشوائيًا وتُجمع في مساحات خضراء، وتحصل كل قطعة أخرى على بيت منخفض بحجم وارتفاع عشوائيين.</span><span>كيف تنمو: تُنثر نقاط فوق قطع الأراضي وتُجذب نحو المحاور الرئيسية؛ ينخفض ارتفاع المبنى كلما ابتعد عن أقرب محور وفق منحنى محدد، ويُدار ليواجه ذلك المحور، وتُحذف النقاط القريبة جدًا من المحور ليبقى شارعًا.</span><span>كيف تنمو: تقسم نقاط عشوائية الحي إلى قطع عضوية الشكل؛ وتُترك ردود حول كل قطعة عن حدودها، وكلما اقتربت من مركز الحي ارتفع برجها أكثر.</span></p><p class="b8-note">مباني المشروع كما في نموذج المسابقة، مع المدينة القائمة من حولها.</p></section>
+                      <section data-pics="vb-005"><h3>الجنة</h3><p>تنفتح المتاهة على الغرفة البيضاء. تحمل طاولة طويلة نموذجًا للقاهرة كلها تركت فيه منطقة دون تطوير، وبجانبه نظارات الواقع الافتراضي. أردنا أن تبدو الغرفة البيضاء والطاولة الطويلة كغرفة عمليات، في اللحظة التي تسبق حسم مستقبل القاهرة.</p></section>
+                      <section data-pics="vb-007"><h3>مستقبل القاهرة</h3><p class="city-step"><span><b>المرحلة 1</b>المدينة الشعبية: بيوت منخفضة متناثرة عشوائيًا ومتجهة في كل اتجاه، كما في أحياء القاهرة غير الرسمية، مع ترك قطع أرض خالية كحدائق.</span><span><b>المرحلة 2</b>النمو على امتداد المحاور: تتبع قطع الأراضي المحاور الرئيسية والحلقة حول الحديقة؛ والمباني أعلى ما تكون على المحاور وتنخفض كلما ابتعدت عنها.</span><span><b>المرحلة 3</b>حي الأعمال: شبكة من قطع الأراضي حول حدائق دائرية، ترتفع فيها الأبراج في مجموعات بين كتل أقل ارتفاعًا.</span></p><p class="city-step city-how"><span>كيف تنمو: تبسط شبكة من قطع الأراضي فوق الموقع؛ تترك بعض القطع فارغة عشوائيًا وتجمع في مساحات خضراء، وتحصل كل قطعة أخرى على بيت منخفض بحجم وارتفاع عشوائيين.</span><span>كيف تنمو: تنثر نقاط فوق قطع الأراضي وتجذب نحو المحاور الرئيسية؛ ينخفض ارتفاع المبنى كلما ابتعد عن أقرب محور وفق منحنى محدد، ويدار ليواجه ذلك المحور، وتحذف النقاط القريبة جدًا من المحور ليبقى شارعًا.</span><span>كيف تنمو: تقسم نقاط عشوائية الحي إلى قطع عضوية الشكل؛ وتترك ردود حول كل قطعة عن حدودها، وكلما اقتربت من مركز الحي ارتفع برجها أكثر.</span></p><p class="b8-note">مباني المشروع كما في نموذج المسابقة، مع المدينة القائمة من حولها.</p></section>
                     </div>
                     <div class="vb-nav"><span class="vb-n">1/4</span><button class="vb-pill vb-back" type="button">السابق</button><button class="vb-pill vb-next" type="button">التالي</button><button class="vb-pill vb-end" type="button">أغلق القصة</button></div>
                   </div>
@@ -1950,20 +2013,8 @@ destined to guide.</script></section>
                     </div>
                   </div>
                 <div class="prize-line top faded"><span class="medal sm">تنويه</span><p><b>تنويه شرفي</b> لجائزة روبرت أوكسمان في كلية ديساو الدولية للدراسات العليا في العمارة.</p></div>
-                <div class="p-body">
-                  <div class="prose">
-                    <p>Extended Threads بحث روبوتي وفلسفي في العمارة، وهو مشروع الماجستير الذي أنجزته في ديساو. يجمع بين هذه القراءة للعمارة والتكنولوجيا. يفكّك معنى العمارة، وأنماط السلوك التي تتكرر في أثناء عملية البناء، ثم يعيد تركيب ذلك كله في صورة لعبة. إنه بحث في النقطة التي تنتهي عندها العمارة ويبدأ التصميم، يجرّد العمارة ويفكّكها حتى أبسط حروفها. ونتيجته أداة للبناء بالأسلوب الشعبي، دون الحاجة إلى معماريين محترفين.</p>
-                    <p>في لعبة فيديو تعتمد على الإيماءات وتُلعب في الواقع الافتراضي، يستخدم اللاعبون أيديهم للتحكّم في روبوتات عن بُعد. تبني الروبوتات بالتلبيد، فتدمج المادة السائبة طبقةً فوق طبقة في هيئة صلبة، على أرض قمرية. تعمل اللعبة على الحاسوب وعلى الهاتف داخل نظارة واقع افتراضي، ويمكن لعدد كبير من اللاعبين البناء معًا من أي مكان.</p>
-                  </div>
-                  <div class="p-aside">
-                    <dl class="facts">
-                      <div><dt>نوع المشروع</dt><dd>رسالة الماجستير</dd></div>
-                    </dl>
-                  </div>
-                </div>
-                <div class="thumbs" data-imgs="et-002|منشأ ملبَّد على سطح القمر;et-005|روبوتات أثناء العمل;et-000|اللعبة على الحاسوب;et-003|البناء في الواقع الافتراضي على الهاتف;et-004|العرض المجسّم لنظارة الواقع الافتراضي"></div>
                 <figure class="b8-build et-build">
-                  <div class="b8-3d et-3d" tabindex="0" role="img" aria-label="المحاكاة: روبوت متدحرج يصهر تربة القمر السائبة إلى شكل صلب بليزره. اسحب لتدوير المنظر؛ وعلى الحاسوب قُد باستخدام W A S D.">
+                  <div class="b8-3d et-3d" tabindex="0" role="img" aria-label="المحاكاة: روبوت متدحرج يصهر تربة القمر السائبة إلى شكل صلب بليزره. اسحب لتدوير المنظر؛ وعلى الحاسوب قد باستخدام W A S D.">
                     <div class="et-badge"></div>
                   </div>
                   <div class="b8-ctl et-ctl">
@@ -1984,12 +2035,24 @@ destined to guide.</script></section>
                     <li data-k="demo">عرض: يبني الروبوت جدارين منحنيين. اضغط القيادة أو توجيه الليزر لتتولى التحكم.</li>
                     <li data-k="drive">القيادة: المس الأرض لترسل الروبوت إليها.</li>
                     <li data-k="aim">توجيه الليزر: المس الأرض أو أعلى الشكل المبني لتبني هناك.</li>
-                    <li data-k="desk-drive">القيادة: حرّك الروبوت بمفاتيح W A S D أو بالأسهم. انقر لتوجيه الليزر.</li>
+                    <li data-k="desk-drive">القيادة: حرك الروبوت بمفاتيح W A S D أو بالأسهم. انقر لتوجيه الليزر.</li>
                     <li data-k="desk-aim">التوجيه: انقر على الأرض أو أعلى الشكل المبني لتبني هناك.</li>
-                    <li data-k="building">جارٍ البناء…</li>
+                    <li data-k="building">جار البناء…</li>
                     <li data-k="fused">الجسيمات المصهورة: {n}</li>
                   </ul>
                 </figure>
+                <div class="p-body">
+                  <div class="prose">
+                    <p>كان Extended Threads مشروع الماجستير الذي أنجزته في ديساو. سأل سؤالًا فلسفيًا عن ماهية العمارة، وداخل اللعبة كانت الروبوتات هي التي تبني. تفكك اللعبة معنى العمارة وأنماط السلوك التي تتكرر حين يبني الناس. واللعبة نفسها هي أداة البناء بالأسلوب الشعبي، دون الحاجة إلى معماريين محترفين.</p>
+                    <p>إنها لعبة فيديو في الواقع الافتراضي. يحرك اللاعبون أيديهم، فتلتقط مستشعرات الحركة حركاتهم، وتبني روبوتات في مكان بعيد. تبني الروبوتات بتلبيد المادة السائبة في طبقات صلبة، على أرض تشبه سطح القمر. تعمل اللعبة على حاسوب، أو على هاتف داخل نظارة واقع افتراضي، ويمكن لعدد كبير من اللاعبين أن يبنوا معًا عبر الإنترنت. والواقع الافتراضي نفسه كان يصيب الناس بالدوار.</p>
+                  </div>
+                  <div class="p-aside">
+                    <dl class="facts">
+                      <div><dt>نوع المشروع</dt><dd>رسالة الماجستير</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div class="thumbs" data-imgs="et-002|منشأ ملبد على سطح القمر;et-005|روبوتات أثناء العمل;et-000|اللعبة على الحاسوب;et-003|البناء في الواقع الافتراضي على الهاتف;et-004|العرض المجسم لنظارة الواقع الافتراضي"></div>
               </article>
 
               <article class="slide project">
@@ -1997,13 +2060,13 @@ destined to guide.</script></section>
                   <span class="logo"><svg class="p-logo b8-logo anim-logo" data-player="b8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="شعار المبنى 8: آثار الناس وهم يعبرون القاعة"><defs><mask id="b8Sense" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><g><rect width="300" height="300" fill="#fff"/></g></mask></defs><path fill="#e3120b" fill-rule="evenodd" mask="url(#b8Sense)" d="M 42.3 0 L 59.3 0 L 60.5 0.8 L 60 2.3 L 60.3 3.5 L 61 3.8 L 60 4.3 L 61 7.3 L 61.5 11.8 L 61.5 12.8 L 62.8 16 L 63.5 16.3 L 63 16.8 L 65.3 19 L 66.5 19.8 L 66.3 20.5 L 79.5 31.3 Q 87 39 92 49.3 L 93.5 55.3 L 94.5 69.3 L 98.8 78 L 100 78.8 L 101.3 81 L 103 82.3 L 103.3 83 L 105 84.3 L 105.3 85 Q 110.7 90.5 118.8 93.5 L 126.8 94 Q 132.6 98.4 141.3 100 Q 145.3 98.8 144 92.3 Q 142.1 90.7 142.5 86.8 L 145.8 81 Q 149.7 77.7 155.8 76.5 L 168.8 75.5 L 185.8 71 L 192.8 71 Q 204.7 73 210 81.8 L 214.8 90 Q 218.9 91.1 220 89.3 L 221.5 83.3 L 221.5 79.3 L 228.3 71.5 L 229.5 70.8 L 236 60.8 Q 241.2 43.5 249 28.8 L 253.5 12.8 L 257.5 5.3 L 257.5 4.3 L 258.8 0.5 L 268.8 0 L 269.8 2.5 L 270.5 2.8 L 271 3.8 L 271 6.8 L 274 16.3 L 274 17.3 Q 275.5 24.5 279.8 29 L 284 32.3 L 284.3 33 L 300 40.8 L 300 161.3 L 288.3 179 L 287.5 179.3 L 285.3 183 L 284.5 183.3 L 279.5 192.3 L 278.5 201.3 L 279.5 217.3 L 280.5 219.3 L 280.5 245.3 L 279 262.8 L 278.5 283.3 L 279 284.8 L 279 289.8 L 278.5 294.8 L 279 297.3 L 278.5 298.8 L 279 299.8 L 257.3 300 L 257 298.8 L 257.5 297.8 L 257 293.3 L 257.5 289.3 L 257.5 288.3 L 257 285.8 L 257 284.8 L 257.5 279.3 L 257 276.8 L 260 255.8 L 260 231.8 L 258 219.8 Q 256.4 215.1 252.8 212.5 L 248.3 211.5 L 242.5 215.3 Q 234.9 223.7 230 234.8 L 221.5 259.3 L 210 283.3 L 206.5 293.8 L 206.5 295.8 L 206 298.8 L 205.8 300 L 160.3 300 L 159.5 299.3 Q 161.8 297.9 160.8 296.5 L 160 296.3 L 161 295.8 L 161 293.8 L 161.5 289.3 L 161 288.3 L 161 286.3 L 161.5 284.8 L 161 283.8 L 161.5 282.8 L 160.5 280.3 L 161 279.3 L 160.5 268.8 L 162.5 260.8 L 165.5 255.3 L 165.5 252.8 Q 171 244.5 174 233.8 L 175.5 221.3 L 175 211.3 Q 177.1 197.6 182 186.8 L 183.5 176.8 L 181 169.8 L 176.3 165 L 168.3 163.5 L 160.8 165.5 L 154.3 166 L 148.8 165.5 L 141.3 162.5 L 132.8 162.5 L 128.8 161.5 L 121.3 156.5 L 117.3 156 L 115 157.8 L 110.5 165.3 L 108.5 171.3 L 106 182.8 L 106 193.8 L 108.5 220.8 L 113 241.3 L 114 260.3 L 115 265.3 Q 119.9 283.3 129 297.3 L 129 298.3 L 129.5 299.3 L 128.8 300 L 10.3 300 L 9.3 300 L 7.8 299.5 L 6.3 300 L 0 299.8 L 0 236.3 L 0.8 234 L 2.5 235.3 L 2.8 234 L 3.5 233.8 L 3.8 230.5 L 4.3 231.5 L 4.8 230 L 5.5 230.3 L 5.8 228.5 L 6.3 229.5 Q 8.1 225.4 7 218.3 L 6.3 216 L 5.8 217 L 5.3 215.5 L 4.5 215.8 L 4.3 214 L 3.5 213.8 L 3.3 212.5 L 2.5 212.3 L 2.3 211.5 L 0.8 212 L 0 209.8 L 0 183.8 L 0.5 172.8 L 0 137.3 L 0.8 136 L 2.5 135.8 L 2.8 134.5 L 3.8 134 L 5.5 134.3 L 5.8 133.5 L 6.3 134.5 L 9.3 131 L 11 130.8 L 11.3 129 L 12.5 128.8 L 12.8 127 L 13.5 127.3 L 14.3 121 L 15 121.3 Q 14.5 116 16.3 113 L 17 112.8 Q 17.2 107.2 19.8 104 L 20.5 104.3 L 26.5 92.3 L 26.5 85.3 L 27.5 83.3 L 28 73.3 Q 30.2 61.7 35.5 53.3 L 39.5 36.8 L 40.5 20.3 L 40 18.3 L 40.5 16.8 L 40.5 15.8 L 41 3.8 L 42 2.3 L 41.5 0.8 L 42.3 0 Z M 46 130 L 45 131 L 44 135 L 45 142 Q 46 144 49 144 L 52 137 L 50 131 L 46 130 Z M 45 178 L 44 179 L 41 180 L 40 183 L 38 185 L 38 189 L 39 190 L 40 191 L 41 192 L 51 192 L 52 193 L 56 195 L 55 219 L 50 228 Q 47 232 42 233 L 38 238 L 39 245 L 42 249 L 49 265 L 54 272 L 61 279 L 75 283 L 78 283 L 80 280 L 80 280 L 83 266 L 83 256 L 78 239 L 73 211 Q 70 201 64 195 L 61 194 L 60 193 L 57 192 L 56 189 L 55 188 L 54 185 L 53 184 L 52 183 L 49 180 L 48 179 L 45 178 Z "/></svg></span>
                   <div>
                     <h2>أثاث الحركة في المبنى 8</h2>
-                    <p class="p-meta">ديساو، ألمانيا <i></i> أثاث مصمَّم من الحركة <i></i> 2015</p>
+                    <p class="p-meta">ديساو، ألمانيا <i></i> أثاث مصمم من الحركة <i></i> 2015</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>المبنى 8 مبنى تعليمي في الجامعة، ومدخله يقود الناس إلى القاعة الرئيسية. برمجتُ مستشعر حركة (سنسور) في Processing باستخدام كاميرا حاسوب محمول عادية: إذا تجاوز التغير في قيم RGB لبكسل ما عتبةً محددة، تُقاس بـ √(x² + y² + z²) حيث x وy وz هي التغيرات في الأحمر والأخضر والأزرق، اعتبر المستشعر (السنسور) أن في ذلك البكسل حركة. ثم وضعتُ الكاميرا على الجسر الظاهر في الصورة أدناه لالتقاط حركة كل من يمر في طريقه إلى القاعة، فشكّلت آثارهم الفراغ الذي صُمّمت فيه قطعة الأثاث.</p>
-                    <p>ثم سطّحتُ تلك الحركة على المسقط الأفقي للقاعة. وفي المساحات الخالية، حيث لم يمشِ أحد، صمّمتُ قطعة أثاث من ألواح بسماكة 2 سم، مضغوطة وملصوقة: بارًا لحفلة، يقف تمامًا حيث لا يعترض طريق أحد.</p>
+                    <p>المبنى 8 مبنى تعليمي في الجامعة، ومدخله يقود الناس إلى القاعة الرئيسية. برمجت مستشعر حركة (سنسور) في Processing باستخدام كاميرا حاسوب محمول عادية: إذا تجاوز التغير في قيم RGB لبكسل ما عتبةً محددة، تقاس بـ √(x² + y² + z²) حيث x وy وz هي التغيرات في الأحمر والأخضر والأزرق، اعتبر المستشعر (السنسور) أن في ذلك البكسل حركة. ثم وضعت الكاميرا على الجسر الظاهر في الصورة أدناه لالتقاط حركة كل من يمر في طريقه إلى القاعة، فشكلت آثارهم الفراغ الذي صممت فيه قطعة الأثاث.</p>
+                    <p>ثم رسمت تلك الحركة على المسقط الأفقي للقاعة. وحيث لم يمش أحد، وضعت قطعة أثاث من ألواح بسماكة 2 سم، مضغوطة وملصوقة. إنها بار بمقاعد لحفلة طلابية، وفي الحفلة لم يعترض طريق أحد.</p>
                   </div>
                   <dl class="facts">
                     <div><dt>المنهج</dt><dd>التقاط الحركة وتسطيحها على المسقط</dd></div>
@@ -2013,43 +2076,43 @@ destined to guide.</script></section>
                 <div class="b8-row">
                 <figure class="b8-stage" tabindex="0">
                   <img class="b8-still" src="/assets/img/projects/b8-render-1200.webp" srcset="/assets/img/projects/b8-render-1200.webp 1200w, /assets/img/projects/b8-render.webp 2400w" sizes="(max-width: 900px) 100vw, 860px" width="2400" height="1200" alt="البار في قاعة مدخل المبنى 8" loading="lazy" decoding="async">
-                  <img class="b8-anim" alt="الحركة في قاعة المدخل، والبار قائم في المساحات التي لم يمشِ فيها أحد" hidden>
+                  <img class="b8-anim" alt="الحركة في قاعة المدخل، والبار قائم في المساحات التي لم يمش فيها أحد" hidden>
                   <button class="b8-play" type="button" aria-pressed="false"><span class="b8-go">تحريك</span><span class="b8-stop">عرض الصورة</span></button>
                 </figure>
                 <figure class="b8-flip" tabindex="0" role="img" aria-label="الصور الأربع واحدة تلو الأخرى: الحركة وهي تتراكم">
-                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 501" loading="lazy" decoding="async">
-                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 1236" loading="lazy" decoding="async">
-                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 2255" loading="lazy" decoding="async">
-                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.webp" width="640" height="480" alt="الحركة كما تُرى من الجسر، الإطار 3765" loading="lazy" decoding="async">
+                  <img style="--k:0" src="/assets/img/projects/b8-screen-0501.webp" width="640" height="480" alt="الحركة كما ترى من الجسر، الإطار 501" loading="lazy" decoding="async">
+                  <img style="--k:1" src="/assets/img/projects/b8-screen-1236.webp" width="640" height="480" alt="الحركة كما ترى من الجسر، الإطار 1236" loading="lazy" decoding="async">
+                  <img style="--k:2" src="/assets/img/projects/b8-screen-2255.webp" width="640" height="480" alt="الحركة كما ترى من الجسر، الإطار 2255" loading="lazy" decoding="async">
+                  <img style="--k:3" src="/assets/img/projects/b8-screen-3765.webp" width="640" height="480" alt="الحركة كما ترى من الجسر، الإطار 3765" loading="lazy" decoding="async">
                 </figure>
                 </div>
                 <figure class="b8-build">
-                  <div class="b8-3d" role="img" aria-label="النموذج ثلاثي الأبعاد للبار: تستقر ألواحه في مكانها طبقةً بعد طبقة كلما حرّكت شريط التمرير"></div>
+                  <div class="b8-3d" role="img" aria-label="النموذج ثلاثي الأبعاد للبار: تستقر ألواحه في مكانها طبقةً بعد طبقة كلما حركت شريط التمرير"></div>
                   <div class="b8-ctl"><label for="b8Range">ضع الألواح</label><input id="b8Range" type="range" min="0" max="40" step="1" value="6"><output for="b8Range">6 / 40</output></div>
-                  <p class="b8-note">النموذج مبسّط: طبقاته بسماكة 5 سم، بينما البار نفسه مصنوع من ألواح بسماكة 2 سم.</p>
+                  <p class="b8-note">النموذج مبسط: طبقاته بسماكة 5 سم، بينما البار نفسه مصنوع من ألواح بسماكة 2 سم.</p>
                 </figure>
               </article>
 
               <article class="slide project">
                 <div class="p-head has-logo">
-                  <span class="logo"><svg class="p-logo ss-logo anim-logo" data-player="ss" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="شعار الدرج الحلزوني المصمَّم خصيصًا في برلين: الدرج من الجانب، وجداره الخارجي ينفتح"><defs><linearGradient id="ssEdgeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c3a0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path class="ss-fixed" d="M77.9 33.2L77.9 32.3L77.9 31.4L77.9 30.5L77.9 29.6L77.9 28.7L77.9 27.7L77.9 26.8L77.9 25.9L77.9 25.0L77.9 24.1L77.9 23.2L77.9 22.2L77.9 21.3L77.9 20.4L77.9 19.5L77.9 18.6L77.9 17.7L77.9 16.7L77.9 15.8L77.9 14.9M82.2 33.3L82.2 32.4L82.2 31.4L82.2 30.5L82.2 29.6L82.2 28.7L82.2 27.8L82.2 26.9L82.2 25.9L82.2 25.0L82.2 24.1L82.2 23.2L82.2 22.3L82.2 21.4L82.2 20.5L82.2 19.5L82.2 18.6L82.2 17.7L82.2 16.8L82.2 15.9L82.2 15.0M17.8 33.3L17.8 32.4L17.8 31.4L17.8 30.5L17.8 29.6L17.8 28.7L17.8 27.8L17.8 26.9L17.8 25.9L17.8 25.0L17.8 24.1L17.8 23.2L17.8 22.3L17.8 21.4L17.8 20.5L17.8 19.5L17.8 18.6L17.8 17.7L17.8 16.8L17.8 15.9L17.8 15.0M96.0 33.3L50.5 33.4M50.5 33.4L4.0 33.3M4.0 33.3L49.5 33.2M4.0 33.3L4.0 33.3M49.5 33.1L4.0 33.3M49.5 33.2L96.0 33.3M49.5 33.1L49.5 33.2M96.0 33.3L96.0 33.3M96.0 33.3L49.5 33.1M51.4 33.3L51.0 33.2M51.0 33.2L50.6 33.2M50.6 33.2L50.2 33.2M50.2 33.2L49.7 33.2M49.7 33.2L49.3 33.2M49.3 33.2L48.9 33.2M48.9 33.2L48.4 33.2M48.4 33.2L48.0 33.2M48.0 33.2L47.2 33.2M47.2 33.2L45.7 33.2M45.7 33.2L43.5 33.2M43.5 33.2L41.7 33.2M41.7 33.2L39.9 33.2M39.9 33.2L37.3 33.2M37.3 33.2L37.0 33.2M37.0 33.2L36.0 33.2M36.0 33.2L35.1 33.2M35.1 33.2L34.2 33.2M34.2 33.2L33.3 33.2M33.3 33.2L32.5 33.2M32.5 33.2L31.6 33.2M31.6 33.2L30.8 33.2M30.8 33.2L30.0 33.2M30.0 33.2L29.2 33.2M29.2 33.2L28.5 33.2M28.5 33.2L27.8 33.2M27.8 33.2L27.1 33.2M27.1 33.2L26.4 33.2M26.4 33.2L25.8 33.2M25.8 33.2L25.2 33.2M25.2 33.2L24.6 33.2M24.6 33.2L24.1 33.2M24.1 33.2L23.5 33.2M23.5 33.2L23.1 33.2M23.1 33.2L22.6 33.2M22.6 33.2L22.2 33.2M22.2 33.2L21.8 33.2M21.8 33.2L21.5 33.2M21.5 33.2L21.2 33.2M21.2 33.2L20.9 33.3M20.9 33.3L20.7 33.3M20.7 33.3L20.5 33.3M20.5 33.3L20.3 33.3M20.3 33.3L20.2 33.3M20.2 33.3L20.1 33.3M20.1 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.1 33.3M20.1 33.3L20.0 33.3M20.1 33.3L20.3 33.3M20.3 33.3L20.1 33.3M20.3 33.3L20.4 33.3M20.4 33.3L20.3 33.3M20.4 33.3L20.6 33.3M20.6 33.3L20.4 33.3M20.6 33.3L20.8 33.3M20.8 33.3L20.6 33.3M20.8 33.3L21.1 33.3M21.1 33.3L20.8 33.3M21.1 33.3L21.4 33.3M21.4 33.3L21.1 33.3M21.4 33.3L21.8 33.3M21.8 33.3L21.4 33.3M21.8 33.3L22.1 33.3M22.1 33.3L21.8 33.3M22.1 33.3L22.5 33.3M22.5 33.3L22.1 33.3M22.5 33.3L23.0 33.3M23.0 33.3L22.5 33.3M23.0 33.3L23.4 33.3M23.4 33.3L23.0 33.3M23.4 33.3L23.9 33.3M23.9 33.3L23.4 33.3M23.9 33.3L24.5 33.3M24.5 33.3L23.9 33.3M24.5 33.3L25.0 33.3M25.0 33.3L24.5 33.3M25.0 33.3L25.6 33.3M25.6 33.3L25.0 33.3M25.6 33.3L26.3 33.3M26.3 33.3L25.6 33.3M26.3 33.3L26.9 33.3M26.9 33.3L26.3 33.3M26.9 33.3L27.6 33.3M27.6 33.3L26.9 33.3M27.6 33.3L28.3 33.3M28.3 33.3L27.6 33.3M28.3 33.3L29.0 33.3M29.0 33.3L28.3 33.3M29.0 33.3L29.8 33.3M29.8 33.3L29.0 33.3M29.8 33.3L30.6 33.3M30.6 33.3L29.8 33.3M30.6 33.3L31.4 33.3M31.4 33.3L30.6 33.3M31.4 33.3L32.2 33.3M32.2 33.3L31.4 33.3M32.2 33.3L33.1 33.3M33.1 33.3L32.2 33.3M33.1 33.3L34.0 33.3M34.0 33.3L33.1 33.3M34.0 33.3L34.9 33.3M34.9 33.3L34.0 33.3M34.9 33.3L35.8 33.3M35.8 33.3L34.9 33.3M35.8 33.3L36.7 33.3M36.7 33.3L35.8 33.3M36.7 33.3L37.6 33.3M37.6 33.3L36.7 33.3M37.6 33.3L38.6 33.3M38.6 33.3L37.6 33.3M38.6 33.3L39.6 33.3M39.6 33.3L38.6 33.3M39.6 33.3L40.6 33.3M40.6 33.3L39.6 33.3M40.6 33.3L41.6 33.3M41.6 33.3L40.6 33.3M41.6 33.3L42.6 33.3M42.6 33.3L41.6 33.3M42.6 33.3L43.6 33.3M43.6 33.3L42.6 33.3M43.6 33.3L44.6 33.3M44.6 33.3L43.6 33.3M44.6 33.3L45.6 33.3M45.6 33.3L44.6 33.3M45.6 33.3L46.7 33.3M46.7 33.3L45.6 33.3M46.7 33.3L47.7 33.3M47.7 33.3L46.7 33.3M47.7 33.3L48.7 33.3M48.7 33.3L47.7 33.3M48.7 33.3L49.8 33.3M49.8 33.3L48.7 33.3M49.8 33.3L50.8 33.3M50.8 33.3L49.8 33.3M50.8 33.3L51.9 33.3M51.9 33.3L50.8 33.3M51.9 33.3L52.9 33.3M52.9 33.3L51.9 33.3M52.9 33.3L54.0 33.3M54.0 33.3L52.9 33.3M54.0 33.3L55.0 33.3M55.0 33.3L54.0 33.3M55.0 33.3L56.0 33.3M56.0 33.3L55.0 33.3M56.0 33.3L57.0 33.3M57.0 33.3L56.0 33.3M57.0 33.3L58.0 33.3M58.0 33.3L57.0 33.3M58.0 33.3L59.1 33.3M59.1 33.3L58.0 33.3M59.1 33.3L60.0 33.3M60.0 33.3L59.1 33.3M60.0 33.3L61.0 33.3M61.0 33.3L60.0 33.3M61.0 33.3L62.0 33.3M62.0 33.3L61.0 33.3M62.0 33.3L62.9 33.3M62.9 33.3L62.0 33.3M62.9 33.3L63.9 33.3M63.9 33.3L62.9 33.3M63.9 33.3L64.8 33.3M64.8 33.3L63.9 33.3M64.8 33.3L65.7 33.3M65.7 33.3L64.8 33.3M65.7 33.3L66.6 33.3M66.6 33.3L65.7 33.3M66.6 33.3L67.4 33.3M67.4 33.3L66.6 33.3M67.4 33.3L68.3 33.3M68.3 33.3L67.4 33.3M68.3 33.3L69.1 33.3M69.1 33.3L68.3 33.3M69.1 33.3L69.9 33.3M69.9 33.3L69.1 33.3M69.9 33.3L70.7 33.3M70.7 33.3L69.9 33.3M70.7 33.3L71.4 33.3M71.4 33.3L70.7 33.3M71.4 33.3L72.1 33.3M72.1 33.3L71.4 33.3M72.1 33.3L72.8 33.3M72.8 33.3L72.1 33.3M72.8 33.3L73.5 33.3M73.5 33.3L72.8 33.3M73.5 33.3L74.1 33.3M74.1 33.3L73.5 33.3M74.1 33.3L74.7 33.3M74.7 33.3L74.1 33.3M74.7 33.3L75.3 33.3M75.3 33.3L74.7 33.3M75.3 33.3L75.9 33.3M75.9 33.3L75.3 33.3M75.9 33.3L76.4 33.3M76.4 33.3L75.9 33.3M76.4 33.3L76.9 33.3M76.9 33.3L76.4 33.3M76.9 33.3L77.3 33.3M77.3 33.3L76.9 33.3M77.3 33.3L77.7 33.3M77.7 33.3L77.3 33.3M77.7 33.3L78.1 33.3M78.1 33.3L77.7 33.3M78.1 33.3L78.5 33.3M78.5 33.3L78.1 33.3M78.5 33.3L78.8 33.3M78.8 33.3L79.1 33.3M79.1 33.3L79.3 33.3M73.1 15.1L72.1 15.1M72.1 15.1L71.0 15.1M71.0 15.1L69.9 15.1M69.9 15.1L68.7 15.1M68.7 15.1L67.4 15.1M67.4 15.1L66.1 15.1M66.1 15.1L64.8 15.1M64.8 15.1L63.4 15.1M63.4 15.1L62.0 15.1M62.0 15.1L60.6 15.1M60.6 15.1L59.1 15.1M59.1 15.1L57.6 15.1M57.6 15.1L56.1 15.1M56.1 15.1L54.6 15.1M79.7 14.9L80.3 14.9M80.3 14.9L80.8 14.9M80.8 14.9L81.2 14.9M81.2 14.9L81.6 14.9M81.6 14.9L81.9 14.9M81.9 14.9L82.1 15.0M82.1 15.0L82.2 15.0M82.2 15.0L82.2 15.0M17.8 15.0L17.9 15.0M17.9 15.0L18.0 15.0M18.0 15.0L18.2 14.9M18.2 14.9L18.4 14.9M18.4 14.9L18.8 14.9M18.8 14.9L19.3 14.9M19.3 14.9L19.8 14.9M19.8 14.9L20.4 14.9M20.4 14.9L21.1 14.9M21.1 14.9L21.9 14.9M21.9 14.9L22.7 14.9M22.7 14.9L23.7 14.9M23.7 14.9L24.7 14.9M24.7 14.9L25.7 14.9M25.7 14.9L26.9 14.9M26.9 14.9L28.1 14.9M28.1 14.9L29.3 14.9M29.3 14.9L30.6 14.8M30.6 14.8L32.0 14.8M32.0 14.8L33.4 14.8M33.4 14.8L34.9 14.8M34.9 14.8L36.4 14.8M79.7 33.2L80.3 33.2M80.3 33.2L80.8 33.2M80.8 33.2L81.3 33.2M81.3 33.2L81.6 33.2M81.6 33.2L81.9 33.2M81.9 33.2L82.1 33.2M82.1 33.2L82.2 33.2M82.2 33.2L82.2 33.2M17.8 33.2L17.8 33.2M17.8 33.2L17.9 33.2M17.9 33.2L18.1 33.2M18.1 33.2L18.4 33.2M18.4 33.2L18.8 33.2M18.8 33.2L19.2 33.2M19.2 33.2L19.8 33.2M19.8 33.2L20.4 33.2M20.4 33.2L21.1 33.2M21.1 33.2L21.9 33.2M21.9 33.2L22.7 33.2M22.7 33.2L23.6 33.2M23.6 33.2L24.6 33.2M24.6 33.2L25.7 33.2M25.7 33.2L26.8 33.2M26.8 33.2L28.0 33.2M28.0 33.2L29.3 33.2M29.3 33.2L30.6 33.2M30.6 33.2L32.0 33.2M32.0 33.2L33.4 33.2M33.4 33.2L34.8 33.2M34.8 33.2L36.3 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.6 14.9M73.5 33.2L73.6 33.2M73.6 14.9L73.7 14.9M73.6 33.2L73.7 33.2M73.7 14.9L73.8 14.9M73.7 33.2L73.8 33.2M73.8 14.9L74.0 14.9M73.8 33.2L74.0 33.2M74.0 14.9L74.2 14.9M74.0 33.2L74.2 33.2M74.2 14.9L74.4 14.9M74.2 33.2L74.4 33.2M74.6 14.9L74.9 14.9M74.6 33.2L74.9 33.2M74.9 14.9L75.2 14.9M74.9 33.2L75.2 33.2M75.2 14.9L75.4 14.9M75.2 33.2L75.4 33.2M75.4 14.9L75.7 14.9M75.4 33.2L75.7 33.2M75.7 14.9L76.0 14.9M75.7 33.2L76.0 33.2M76.0 14.9L76.4 14.9M76.0 33.2L76.4 33.2M76.4 14.9L76.7 14.9M76.4 33.2L76.7 33.2M76.7 14.9L77.0 14.9M76.7 33.2L77.0 33.2M77.0 14.9L77.3 14.9M77.0 33.2L77.3 33.2M77.3 14.9L77.6 14.9M77.3 33.2L77.6 33.2M77.6 14.9L77.9 14.9M77.6 33.2L77.9 33.2M77.9 14.9L78.2 14.9M77.9 33.2L78.2 33.2M78.2 14.9L78.5 14.9M78.2 33.2L78.5 33.2M78.5 14.9L78.7 14.9M78.5 33.2L78.7 33.2M78.7 14.9L79.0 14.9M78.7 33.2L79.0 33.2M79.0 14.9L79.2 14.9M79.0 33.2L79.2 33.2M79.2 14.9L79.4 14.9M79.2 33.2L79.4 33.2M79.4 14.9L79.5 14.9M79.4 33.2L79.5 33.2M79.5 14.9L79.7 14.9M79.5 33.2L79.7 33.2M36.3 33.2L36.9 33.2M36.9 33.2L37.5 33.2M37.5 33.2L38.0 33.2M38.0 33.2L38.6 33.2M38.6 33.2L39.2 33.2M39.2 33.2L39.8 33.2M39.8 33.2L40.4 33.2M40.4 33.2L41.1 33.2M41.1 33.2L41.7 33.2M41.7 33.2L42.3 33.2M42.3 33.2L43.0 33.2M43.0 33.2L43.6 33.2M43.6 33.2L44.2 33.2M44.2 33.2L44.9 33.2M36.4 14.8L36.9 14.8M36.9 14.8L37.5 14.8M37.5 14.8L38.0 14.8M38.0 14.8L38.6 14.8M38.6 14.8L39.2 14.8M39.2 14.8L39.8 14.8M39.8 14.8L40.4 14.8M40.4 14.8L41.1 14.8M41.1 14.8L41.7 14.8M41.7 14.8L42.3 14.8M42.3 14.8L43.0 14.8M43.0 14.8L43.6 14.8M43.6 14.8L44.3 14.8M44.3 14.8L44.9 14.8M44.9 14.8L45.5 14.8M45.5 14.8L46.1 14.8M46.1 14.8L46.7 14.8M46.7 14.8L47.3 14.9M47.3 14.9L47.9 14.9M47.9 14.9L48.4 14.9M48.4 14.9L48.9 14.9M48.9 14.9L49.3 14.9M49.3 14.9L49.7 14.9M49.7 14.9L50.0 14.9M50.0 14.9L50.3 14.9M50.3 14.9L50.5 14.9M50.5 14.9L50.8 14.9M50.8 14.9L51.0 14.9M51.0 14.9L51.2 14.9M51.2 14.9L51.4 14.9M51.4 14.9L51.6 14.9M51.6 14.9L51.7 14.9M51.7 14.9L51.9 14.9M51.9 14.9L52.0 14.9M52.0 14.9L52.1 14.9M52.1 14.9L52.2 14.9M52.2 14.9L52.3 14.9M52.3 14.9L52.4 14.9M52.4 14.9L52.6 14.9M52.6 14.9L52.6 14.9M52.6 14.9L52.8 14.9M52.8 14.9L52.9 14.9M52.9 14.9L52.9 14.9M52.9 14.9L53.0 14.9M53.0 14.9L53.1 14.9M53.1 14.9L53.2 14.9M53.2 14.9L53.3 14.9M53.3 14.9L53.3 14.9M53.3 14.9L53.4 14.9M53.4 14.9L53.5 14.9M53.5 14.9L53.6 14.9M53.6 14.9L53.6 14.9M53.6 14.9L53.7 14.9M53.7 14.9L53.7 14.9M53.7 14.9L53.8 14.9M53.8 14.9L53.8 14.9M53.8 14.9L53.9 14.9M53.9 14.9L54.0 14.9M54.0 14.9L54.0 14.9M54.0 14.9L54.1 14.9M54.1 14.9L54.1 14.9M54.1 14.9L54.2 14.9M54.2 14.9L54.2 14.9M54.2 14.9L54.3 14.9M54.3 14.9L54.3 14.9M54.3 14.9L54.4 14.9M54.4 14.9L54.4 14.9M54.4 14.9L54.4 14.9M54.4 14.9L54.5 14.9M54.5 14.9L54.6 14.9"/><path class="ss-wall" d="M77.9 85.1L77.2 85.1L76.5 85.1L75.7 85.2L75.1 85.2L74.3 85.2L73.4 85.2L72.8 85.2L72.1 85.2L71.4 85.2L70.7 85.2L69.9 85.2L69.1 85.2L68.3 85.2L67.4 85.2L66.5 85.2L65.6 85.2L64.7 85.2L63.7 85.2L62.7 85.2L61.7 85.0L60.7 84.7L59.7 84.3L58.6 84.0L57.5 83.6L56.4 83.3L55.3 82.9L54.2 82.5L53.1 82.2L52.0 81.8L50.9 81.5L49.8 81.1L48.7 80.7L47.5 80.4L46.4 80.0L45.3 79.7L44.2 79.3L43.1 78.9L42.1 78.6L41.0 78.2L39.9 77.9L38.9 77.5L37.9 77.1L36.9 76.8L35.9 76.4L34.9 76.1L34.0 75.7L33.1 75.3L32.2 75.0L31.4 74.6L30.6 74.3L29.8 73.9L29.0 73.5L28.3 73.2L27.6 72.8L27.0 72.5L26.4 72.1L25.8 71.7L25.3 71.4L24.8 71.0L24.1 70.5L23.5 69.9L23.0 69.4L22.7 68.9L22.4 68.3L22.2 67.6L22.1 67.1M37.9 57.0L38.9 56.7L39.9 56.3L41.0 56.0L42.0 55.6L43.1 55.3L44.2 54.9L45.3 54.5L46.4 54.2L47.5 53.8L48.6 53.5L49.7 53.1L50.8 52.8L51.9 52.4L53.1 52.0L54.2 51.7L55.3 51.3L56.3 51.0L57.4 50.6L58.5 50.3L59.5 49.9L60.6 49.5L61.6 49.2L62.6 48.8L63.6 48.5L64.5 48.1L65.5 47.8L66.4 47.4L67.3 47.0L68.1 46.7L69.0 46.3L69.8 46.0L70.5 45.6L71.3 45.3L72.0 44.9L72.7 44.5L73.3 44.2L73.9 43.8L74.4 43.5L75.0 43.1L75.7 42.6L76.3 42.0L76.8 41.5L77.2 40.9L77.3 33.3L76.7 33.2L75.9 33.2L75.7 33.2M77.9 85.1L77.9 83.9L77.9 82.7L77.9 81.5L77.9 80.2L77.9 79.0L77.9 77.7L77.9 76.5L77.9 75.3L77.9 74.0L77.9 72.8L77.9 71.5L77.9 70.3L77.9 69.1L77.9 67.8L77.9 66.6L77.9 65.3L77.9 64.1L77.9 62.9L77.9 61.6L77.9 60.4M22.1 67.1L22.1 66.1L22.1 65.1L22.1 64.2L22.1 63.2L22.1 62.2L22.1 61.2L22.1 60.3L22.1 59.3L22.1 58.3L22.1 57.3L22.1 56.4L22.1 55.4L22.1 54.4L22.1 53.5L22.1 52.5L22.1 51.5L22.1 50.5L22.1 49.6L22.1 48.6L22.1 47.6"/><path class="ss-edge" stroke="url(#ssEdgeGrad)" d="M77.9 60.4L77.7 59.7L77.2 59.3L76.7 59.0L76.0 58.9L75.3 58.8L74.5 58.8L73.7 58.8L73.1 58.9L72.4 58.9L71.8 59.0L71.0 59.1L70.3 59.2L69.5 59.3L68.7 59.5L67.9 59.6L67.0 59.7L66.1 59.8L65.2 59.9L64.2 60.1L63.2 60.2L62.2 60.2L61.2 60.3L60.2 60.4L59.1 60.4L58.1 60.4L57.0 60.4L55.9 60.4L54.8 60.4L53.7 60.3L52.6 60.2L51.5 60.1L50.3 60.0L49.2 59.9L48.1 59.7L47.0 59.5L45.9 59.3L44.8 59.1L43.7 58.9L42.6 58.6L41.5 58.4L40.5 58.1L39.4 57.8L38.4 57.5L37.4 57.2L36.4 56.9L35.4 56.6L34.5 56.2L33.6 55.9L32.7 55.6L31.8 55.2L31.0 54.9L30.2 54.5L29.4 54.2L28.7 53.8L28.0 53.5L27.3 53.1L26.7 52.8L26.1 52.4L25.5 52.1L25.0 51.7L24.3 51.2L23.7 50.6L23.2 50.1L22.8 49.6L22.5 49.0L22.2 48.3L22.1 47.6L22.2 46.9L22.5 46.2L22.8 45.6L23.2 45.1L23.7 44.5L24.3 44.0L25.1 43.5L25.6 43.1L26.1 42.7L26.7 42.4L27.3 42.0L28.0 41.6L28.7 41.3L29.5 40.9L30.2 40.5L31.0 40.1L31.9 39.7L32.7 39.3L33.6 39.0L34.5 38.6L35.5 38.2L36.4 37.7L37.4 37.3L38.4 36.9L39.4 36.5L40.5 36.0L41.5 35.6L42.6 35.1L43.7 34.6L44.7 34.1L45.3 33.9L45.8 33.6L46.4 33.4L46.9 33.1L47.5 32.9L48.1 32.6L48.6 32.4L49.2 32.1L49.7 31.8L50.3 31.6L50.8 31.3L51.4 31.0L51.9 30.7L52.5 30.5L53.1 30.2L53.6 29.9L54.2 29.6L54.7 29.3L55.3 29.0L55.8 28.8L56.3 28.5L56.9 28.2L57.4 27.9L58.0 27.6L58.5 27.3L59.0 27.0L60.1 26.5L61.1 25.9L62.1 25.3L63.1 24.8L64.1 24.2L65.0 23.7L65.9 23.1L66.8 22.6L67.7 22.1L68.6 21.6L69.4 21.1L70.2 20.6L70.9 20.1L71.6 19.7L72.3 19.2L73.0 18.8L73.6 18.4L74.2 18.0L74.7 17.6L75.2 17.2L75.9 16.7L76.4 16.3L76.9 15.9L77.4 15.6L77.9 15.1L77.9 15.0"/><path class="ss-slabs" d="M4.0 85.2L96.0 85.2M4.0 33.3L96.0 33.3"/></svg></span>
+                  <span class="logo"><svg class="p-logo ss-logo anim-logo" data-player="ss" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="شعار الدرج الحلزوني المصمم خصيصًا في برلين: الدرج من الجانب، وجداره الخارجي ينفتح"><defs><linearGradient id="ssEdgeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c3a0"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path class="ss-fixed" d="M77.9 33.2L77.9 32.3L77.9 31.4L77.9 30.5L77.9 29.6L77.9 28.7L77.9 27.7L77.9 26.8L77.9 25.9L77.9 25.0L77.9 24.1L77.9 23.2L77.9 22.2L77.9 21.3L77.9 20.4L77.9 19.5L77.9 18.6L77.9 17.7L77.9 16.7L77.9 15.8L77.9 14.9M82.2 33.3L82.2 32.4L82.2 31.4L82.2 30.5L82.2 29.6L82.2 28.7L82.2 27.8L82.2 26.9L82.2 25.9L82.2 25.0L82.2 24.1L82.2 23.2L82.2 22.3L82.2 21.4L82.2 20.5L82.2 19.5L82.2 18.6L82.2 17.7L82.2 16.8L82.2 15.9L82.2 15.0M17.8 33.3L17.8 32.4L17.8 31.4L17.8 30.5L17.8 29.6L17.8 28.7L17.8 27.8L17.8 26.9L17.8 25.9L17.8 25.0L17.8 24.1L17.8 23.2L17.8 22.3L17.8 21.4L17.8 20.5L17.8 19.5L17.8 18.6L17.8 17.7L17.8 16.8L17.8 15.9L17.8 15.0M96.0 33.3L50.5 33.4M50.5 33.4L4.0 33.3M4.0 33.3L49.5 33.2M4.0 33.3L4.0 33.3M49.5 33.1L4.0 33.3M49.5 33.2L96.0 33.3M49.5 33.1L49.5 33.2M96.0 33.3L96.0 33.3M96.0 33.3L49.5 33.1M51.4 33.3L51.0 33.2M51.0 33.2L50.6 33.2M50.6 33.2L50.2 33.2M50.2 33.2L49.7 33.2M49.7 33.2L49.3 33.2M49.3 33.2L48.9 33.2M48.9 33.2L48.4 33.2M48.4 33.2L48.0 33.2M48.0 33.2L47.2 33.2M47.2 33.2L45.7 33.2M45.7 33.2L43.5 33.2M43.5 33.2L41.7 33.2M41.7 33.2L39.9 33.2M39.9 33.2L37.3 33.2M37.3 33.2L37.0 33.2M37.0 33.2L36.0 33.2M36.0 33.2L35.1 33.2M35.1 33.2L34.2 33.2M34.2 33.2L33.3 33.2M33.3 33.2L32.5 33.2M32.5 33.2L31.6 33.2M31.6 33.2L30.8 33.2M30.8 33.2L30.0 33.2M30.0 33.2L29.2 33.2M29.2 33.2L28.5 33.2M28.5 33.2L27.8 33.2M27.8 33.2L27.1 33.2M27.1 33.2L26.4 33.2M26.4 33.2L25.8 33.2M25.8 33.2L25.2 33.2M25.2 33.2L24.6 33.2M24.6 33.2L24.1 33.2M24.1 33.2L23.5 33.2M23.5 33.2L23.1 33.2M23.1 33.2L22.6 33.2M22.6 33.2L22.2 33.2M22.2 33.2L21.8 33.2M21.8 33.2L21.5 33.2M21.5 33.2L21.2 33.2M21.2 33.2L20.9 33.3M20.9 33.3L20.7 33.3M20.7 33.3L20.5 33.3M20.5 33.3L20.3 33.3M20.3 33.3L20.2 33.3M20.2 33.3L20.1 33.3M20.1 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.0 33.3M20.0 33.3L20.1 33.3M20.1 33.3L20.0 33.3M20.1 33.3L20.3 33.3M20.3 33.3L20.1 33.3M20.3 33.3L20.4 33.3M20.4 33.3L20.3 33.3M20.4 33.3L20.6 33.3M20.6 33.3L20.4 33.3M20.6 33.3L20.8 33.3M20.8 33.3L20.6 33.3M20.8 33.3L21.1 33.3M21.1 33.3L20.8 33.3M21.1 33.3L21.4 33.3M21.4 33.3L21.1 33.3M21.4 33.3L21.8 33.3M21.8 33.3L21.4 33.3M21.8 33.3L22.1 33.3M22.1 33.3L21.8 33.3M22.1 33.3L22.5 33.3M22.5 33.3L22.1 33.3M22.5 33.3L23.0 33.3M23.0 33.3L22.5 33.3M23.0 33.3L23.4 33.3M23.4 33.3L23.0 33.3M23.4 33.3L23.9 33.3M23.9 33.3L23.4 33.3M23.9 33.3L24.5 33.3M24.5 33.3L23.9 33.3M24.5 33.3L25.0 33.3M25.0 33.3L24.5 33.3M25.0 33.3L25.6 33.3M25.6 33.3L25.0 33.3M25.6 33.3L26.3 33.3M26.3 33.3L25.6 33.3M26.3 33.3L26.9 33.3M26.9 33.3L26.3 33.3M26.9 33.3L27.6 33.3M27.6 33.3L26.9 33.3M27.6 33.3L28.3 33.3M28.3 33.3L27.6 33.3M28.3 33.3L29.0 33.3M29.0 33.3L28.3 33.3M29.0 33.3L29.8 33.3M29.8 33.3L29.0 33.3M29.8 33.3L30.6 33.3M30.6 33.3L29.8 33.3M30.6 33.3L31.4 33.3M31.4 33.3L30.6 33.3M31.4 33.3L32.2 33.3M32.2 33.3L31.4 33.3M32.2 33.3L33.1 33.3M33.1 33.3L32.2 33.3M33.1 33.3L34.0 33.3M34.0 33.3L33.1 33.3M34.0 33.3L34.9 33.3M34.9 33.3L34.0 33.3M34.9 33.3L35.8 33.3M35.8 33.3L34.9 33.3M35.8 33.3L36.7 33.3M36.7 33.3L35.8 33.3M36.7 33.3L37.6 33.3M37.6 33.3L36.7 33.3M37.6 33.3L38.6 33.3M38.6 33.3L37.6 33.3M38.6 33.3L39.6 33.3M39.6 33.3L38.6 33.3M39.6 33.3L40.6 33.3M40.6 33.3L39.6 33.3M40.6 33.3L41.6 33.3M41.6 33.3L40.6 33.3M41.6 33.3L42.6 33.3M42.6 33.3L41.6 33.3M42.6 33.3L43.6 33.3M43.6 33.3L42.6 33.3M43.6 33.3L44.6 33.3M44.6 33.3L43.6 33.3M44.6 33.3L45.6 33.3M45.6 33.3L44.6 33.3M45.6 33.3L46.7 33.3M46.7 33.3L45.6 33.3M46.7 33.3L47.7 33.3M47.7 33.3L46.7 33.3M47.7 33.3L48.7 33.3M48.7 33.3L47.7 33.3M48.7 33.3L49.8 33.3M49.8 33.3L48.7 33.3M49.8 33.3L50.8 33.3M50.8 33.3L49.8 33.3M50.8 33.3L51.9 33.3M51.9 33.3L50.8 33.3M51.9 33.3L52.9 33.3M52.9 33.3L51.9 33.3M52.9 33.3L54.0 33.3M54.0 33.3L52.9 33.3M54.0 33.3L55.0 33.3M55.0 33.3L54.0 33.3M55.0 33.3L56.0 33.3M56.0 33.3L55.0 33.3M56.0 33.3L57.0 33.3M57.0 33.3L56.0 33.3M57.0 33.3L58.0 33.3M58.0 33.3L57.0 33.3M58.0 33.3L59.1 33.3M59.1 33.3L58.0 33.3M59.1 33.3L60.0 33.3M60.0 33.3L59.1 33.3M60.0 33.3L61.0 33.3M61.0 33.3L60.0 33.3M61.0 33.3L62.0 33.3M62.0 33.3L61.0 33.3M62.0 33.3L62.9 33.3M62.9 33.3L62.0 33.3M62.9 33.3L63.9 33.3M63.9 33.3L62.9 33.3M63.9 33.3L64.8 33.3M64.8 33.3L63.9 33.3M64.8 33.3L65.7 33.3M65.7 33.3L64.8 33.3M65.7 33.3L66.6 33.3M66.6 33.3L65.7 33.3M66.6 33.3L67.4 33.3M67.4 33.3L66.6 33.3M67.4 33.3L68.3 33.3M68.3 33.3L67.4 33.3M68.3 33.3L69.1 33.3M69.1 33.3L68.3 33.3M69.1 33.3L69.9 33.3M69.9 33.3L69.1 33.3M69.9 33.3L70.7 33.3M70.7 33.3L69.9 33.3M70.7 33.3L71.4 33.3M71.4 33.3L70.7 33.3M71.4 33.3L72.1 33.3M72.1 33.3L71.4 33.3M72.1 33.3L72.8 33.3M72.8 33.3L72.1 33.3M72.8 33.3L73.5 33.3M73.5 33.3L72.8 33.3M73.5 33.3L74.1 33.3M74.1 33.3L73.5 33.3M74.1 33.3L74.7 33.3M74.7 33.3L74.1 33.3M74.7 33.3L75.3 33.3M75.3 33.3L74.7 33.3M75.3 33.3L75.9 33.3M75.9 33.3L75.3 33.3M75.9 33.3L76.4 33.3M76.4 33.3L75.9 33.3M76.4 33.3L76.9 33.3M76.9 33.3L76.4 33.3M76.9 33.3L77.3 33.3M77.3 33.3L76.9 33.3M77.3 33.3L77.7 33.3M77.7 33.3L77.3 33.3M77.7 33.3L78.1 33.3M78.1 33.3L77.7 33.3M78.1 33.3L78.5 33.3M78.5 33.3L78.1 33.3M78.5 33.3L78.8 33.3M78.8 33.3L79.1 33.3M79.1 33.3L79.3 33.3M73.1 15.1L72.1 15.1M72.1 15.1L71.0 15.1M71.0 15.1L69.9 15.1M69.9 15.1L68.7 15.1M68.7 15.1L67.4 15.1M67.4 15.1L66.1 15.1M66.1 15.1L64.8 15.1M64.8 15.1L63.4 15.1M63.4 15.1L62.0 15.1M62.0 15.1L60.6 15.1M60.6 15.1L59.1 15.1M59.1 15.1L57.6 15.1M57.6 15.1L56.1 15.1M56.1 15.1L54.6 15.1M79.7 14.9L80.3 14.9M80.3 14.9L80.8 14.9M80.8 14.9L81.2 14.9M81.2 14.9L81.6 14.9M81.6 14.9L81.9 14.9M81.9 14.9L82.1 15.0M82.1 15.0L82.2 15.0M82.2 15.0L82.2 15.0M17.8 15.0L17.9 15.0M17.9 15.0L18.0 15.0M18.0 15.0L18.2 14.9M18.2 14.9L18.4 14.9M18.4 14.9L18.8 14.9M18.8 14.9L19.3 14.9M19.3 14.9L19.8 14.9M19.8 14.9L20.4 14.9M20.4 14.9L21.1 14.9M21.1 14.9L21.9 14.9M21.9 14.9L22.7 14.9M22.7 14.9L23.7 14.9M23.7 14.9L24.7 14.9M24.7 14.9L25.7 14.9M25.7 14.9L26.9 14.9M26.9 14.9L28.1 14.9M28.1 14.9L29.3 14.9M29.3 14.9L30.6 14.8M30.6 14.8L32.0 14.8M32.0 14.8L33.4 14.8M33.4 14.8L34.9 14.8M34.9 14.8L36.4 14.8M79.7 33.2L80.3 33.2M80.3 33.2L80.8 33.2M80.8 33.2L81.3 33.2M81.3 33.2L81.6 33.2M81.6 33.2L81.9 33.2M81.9 33.2L82.1 33.2M82.1 33.2L82.2 33.2M82.2 33.2L82.2 33.2M17.8 33.2L17.8 33.2M17.8 33.2L17.9 33.2M17.9 33.2L18.1 33.2M18.1 33.2L18.4 33.2M18.4 33.2L18.8 33.2M18.8 33.2L19.2 33.2M19.2 33.2L19.8 33.2M19.8 33.2L20.4 33.2M20.4 33.2L21.1 33.2M21.1 33.2L21.9 33.2M21.9 33.2L22.7 33.2M22.7 33.2L23.6 33.2M23.6 33.2L24.6 33.2M24.6 33.2L25.7 33.2M25.7 33.2L26.8 33.2M26.8 33.2L28.0 33.2M28.0 33.2L29.3 33.2M29.3 33.2L30.6 33.2M30.6 33.2L32.0 33.2M32.0 33.2L33.4 33.2M33.4 33.2L34.8 33.2M34.8 33.2L36.3 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.5 14.9M73.5 33.2L73.5 33.2M73.5 14.9L73.6 14.9M73.5 33.2L73.6 33.2M73.6 14.9L73.7 14.9M73.6 33.2L73.7 33.2M73.7 14.9L73.8 14.9M73.7 33.2L73.8 33.2M73.8 14.9L74.0 14.9M73.8 33.2L74.0 33.2M74.0 14.9L74.2 14.9M74.0 33.2L74.2 33.2M74.2 14.9L74.4 14.9M74.2 33.2L74.4 33.2M74.6 14.9L74.9 14.9M74.6 33.2L74.9 33.2M74.9 14.9L75.2 14.9M74.9 33.2L75.2 33.2M75.2 14.9L75.4 14.9M75.2 33.2L75.4 33.2M75.4 14.9L75.7 14.9M75.4 33.2L75.7 33.2M75.7 14.9L76.0 14.9M75.7 33.2L76.0 33.2M76.0 14.9L76.4 14.9M76.0 33.2L76.4 33.2M76.4 14.9L76.7 14.9M76.4 33.2L76.7 33.2M76.7 14.9L77.0 14.9M76.7 33.2L77.0 33.2M77.0 14.9L77.3 14.9M77.0 33.2L77.3 33.2M77.3 14.9L77.6 14.9M77.3 33.2L77.6 33.2M77.6 14.9L77.9 14.9M77.6 33.2L77.9 33.2M77.9 14.9L78.2 14.9M77.9 33.2L78.2 33.2M78.2 14.9L78.5 14.9M78.2 33.2L78.5 33.2M78.5 14.9L78.7 14.9M78.5 33.2L78.7 33.2M78.7 14.9L79.0 14.9M78.7 33.2L79.0 33.2M79.0 14.9L79.2 14.9M79.0 33.2L79.2 33.2M79.2 14.9L79.4 14.9M79.2 33.2L79.4 33.2M79.4 14.9L79.5 14.9M79.4 33.2L79.5 33.2M79.5 14.9L79.7 14.9M79.5 33.2L79.7 33.2M36.3 33.2L36.9 33.2M36.9 33.2L37.5 33.2M37.5 33.2L38.0 33.2M38.0 33.2L38.6 33.2M38.6 33.2L39.2 33.2M39.2 33.2L39.8 33.2M39.8 33.2L40.4 33.2M40.4 33.2L41.1 33.2M41.1 33.2L41.7 33.2M41.7 33.2L42.3 33.2M42.3 33.2L43.0 33.2M43.0 33.2L43.6 33.2M43.6 33.2L44.2 33.2M44.2 33.2L44.9 33.2M36.4 14.8L36.9 14.8M36.9 14.8L37.5 14.8M37.5 14.8L38.0 14.8M38.0 14.8L38.6 14.8M38.6 14.8L39.2 14.8M39.2 14.8L39.8 14.8M39.8 14.8L40.4 14.8M40.4 14.8L41.1 14.8M41.1 14.8L41.7 14.8M41.7 14.8L42.3 14.8M42.3 14.8L43.0 14.8M43.0 14.8L43.6 14.8M43.6 14.8L44.3 14.8M44.3 14.8L44.9 14.8M44.9 14.8L45.5 14.8M45.5 14.8L46.1 14.8M46.1 14.8L46.7 14.8M46.7 14.8L47.3 14.9M47.3 14.9L47.9 14.9M47.9 14.9L48.4 14.9M48.4 14.9L48.9 14.9M48.9 14.9L49.3 14.9M49.3 14.9L49.7 14.9M49.7 14.9L50.0 14.9M50.0 14.9L50.3 14.9M50.3 14.9L50.5 14.9M50.5 14.9L50.8 14.9M50.8 14.9L51.0 14.9M51.0 14.9L51.2 14.9M51.2 14.9L51.4 14.9M51.4 14.9L51.6 14.9M51.6 14.9L51.7 14.9M51.7 14.9L51.9 14.9M51.9 14.9L52.0 14.9M52.0 14.9L52.1 14.9M52.1 14.9L52.2 14.9M52.2 14.9L52.3 14.9M52.3 14.9L52.4 14.9M52.4 14.9L52.6 14.9M52.6 14.9L52.6 14.9M52.6 14.9L52.8 14.9M52.8 14.9L52.9 14.9M52.9 14.9L52.9 14.9M52.9 14.9L53.0 14.9M53.0 14.9L53.1 14.9M53.1 14.9L53.2 14.9M53.2 14.9L53.3 14.9M53.3 14.9L53.3 14.9M53.3 14.9L53.4 14.9M53.4 14.9L53.5 14.9M53.5 14.9L53.6 14.9M53.6 14.9L53.6 14.9M53.6 14.9L53.7 14.9M53.7 14.9L53.7 14.9M53.7 14.9L53.8 14.9M53.8 14.9L53.8 14.9M53.8 14.9L53.9 14.9M53.9 14.9L54.0 14.9M54.0 14.9L54.0 14.9M54.0 14.9L54.1 14.9M54.1 14.9L54.1 14.9M54.1 14.9L54.2 14.9M54.2 14.9L54.2 14.9M54.2 14.9L54.3 14.9M54.3 14.9L54.3 14.9M54.3 14.9L54.4 14.9M54.4 14.9L54.4 14.9M54.4 14.9L54.4 14.9M54.4 14.9L54.5 14.9M54.5 14.9L54.6 14.9"/><path class="ss-wall" d="M77.9 85.1L77.2 85.1L76.5 85.1L75.7 85.2L75.1 85.2L74.3 85.2L73.4 85.2L72.8 85.2L72.1 85.2L71.4 85.2L70.7 85.2L69.9 85.2L69.1 85.2L68.3 85.2L67.4 85.2L66.5 85.2L65.6 85.2L64.7 85.2L63.7 85.2L62.7 85.2L61.7 85.0L60.7 84.7L59.7 84.3L58.6 84.0L57.5 83.6L56.4 83.3L55.3 82.9L54.2 82.5L53.1 82.2L52.0 81.8L50.9 81.5L49.8 81.1L48.7 80.7L47.5 80.4L46.4 80.0L45.3 79.7L44.2 79.3L43.1 78.9L42.1 78.6L41.0 78.2L39.9 77.9L38.9 77.5L37.9 77.1L36.9 76.8L35.9 76.4L34.9 76.1L34.0 75.7L33.1 75.3L32.2 75.0L31.4 74.6L30.6 74.3L29.8 73.9L29.0 73.5L28.3 73.2L27.6 72.8L27.0 72.5L26.4 72.1L25.8 71.7L25.3 71.4L24.8 71.0L24.1 70.5L23.5 69.9L23.0 69.4L22.7 68.9L22.4 68.3L22.2 67.6L22.1 67.1M37.9 57.0L38.9 56.7L39.9 56.3L41.0 56.0L42.0 55.6L43.1 55.3L44.2 54.9L45.3 54.5L46.4 54.2L47.5 53.8L48.6 53.5L49.7 53.1L50.8 52.8L51.9 52.4L53.1 52.0L54.2 51.7L55.3 51.3L56.3 51.0L57.4 50.6L58.5 50.3L59.5 49.9L60.6 49.5L61.6 49.2L62.6 48.8L63.6 48.5L64.5 48.1L65.5 47.8L66.4 47.4L67.3 47.0L68.1 46.7L69.0 46.3L69.8 46.0L70.5 45.6L71.3 45.3L72.0 44.9L72.7 44.5L73.3 44.2L73.9 43.8L74.4 43.5L75.0 43.1L75.7 42.6L76.3 42.0L76.8 41.5L77.2 40.9L77.3 33.3L76.7 33.2L75.9 33.2L75.7 33.2M77.9 85.1L77.9 83.9L77.9 82.7L77.9 81.5L77.9 80.2L77.9 79.0L77.9 77.7L77.9 76.5L77.9 75.3L77.9 74.0L77.9 72.8L77.9 71.5L77.9 70.3L77.9 69.1L77.9 67.8L77.9 66.6L77.9 65.3L77.9 64.1L77.9 62.9L77.9 61.6L77.9 60.4M22.1 67.1L22.1 66.1L22.1 65.1L22.1 64.2L22.1 63.2L22.1 62.2L22.1 61.2L22.1 60.3L22.1 59.3L22.1 58.3L22.1 57.3L22.1 56.4L22.1 55.4L22.1 54.4L22.1 53.5L22.1 52.5L22.1 51.5L22.1 50.5L22.1 49.6L22.1 48.6L22.1 47.6"/><path class="ss-edge" stroke="url(#ssEdgeGrad)" d="M77.9 60.4L77.7 59.7L77.2 59.3L76.7 59.0L76.0 58.9L75.3 58.8L74.5 58.8L73.7 58.8L73.1 58.9L72.4 58.9L71.8 59.0L71.0 59.1L70.3 59.2L69.5 59.3L68.7 59.5L67.9 59.6L67.0 59.7L66.1 59.8L65.2 59.9L64.2 60.1L63.2 60.2L62.2 60.2L61.2 60.3L60.2 60.4L59.1 60.4L58.1 60.4L57.0 60.4L55.9 60.4L54.8 60.4L53.7 60.3L52.6 60.2L51.5 60.1L50.3 60.0L49.2 59.9L48.1 59.7L47.0 59.5L45.9 59.3L44.8 59.1L43.7 58.9L42.6 58.6L41.5 58.4L40.5 58.1L39.4 57.8L38.4 57.5L37.4 57.2L36.4 56.9L35.4 56.6L34.5 56.2L33.6 55.9L32.7 55.6L31.8 55.2L31.0 54.9L30.2 54.5L29.4 54.2L28.7 53.8L28.0 53.5L27.3 53.1L26.7 52.8L26.1 52.4L25.5 52.1L25.0 51.7L24.3 51.2L23.7 50.6L23.2 50.1L22.8 49.6L22.5 49.0L22.2 48.3L22.1 47.6L22.2 46.9L22.5 46.2L22.8 45.6L23.2 45.1L23.7 44.5L24.3 44.0L25.1 43.5L25.6 43.1L26.1 42.7L26.7 42.4L27.3 42.0L28.0 41.6L28.7 41.3L29.5 40.9L30.2 40.5L31.0 40.1L31.9 39.7L32.7 39.3L33.6 39.0L34.5 38.6L35.5 38.2L36.4 37.7L37.4 37.3L38.4 36.9L39.4 36.5L40.5 36.0L41.5 35.6L42.6 35.1L43.7 34.6L44.7 34.1L45.3 33.9L45.8 33.6L46.4 33.4L46.9 33.1L47.5 32.9L48.1 32.6L48.6 32.4L49.2 32.1L49.7 31.8L50.3 31.6L50.8 31.3L51.4 31.0L51.9 30.7L52.5 30.5L53.1 30.2L53.6 29.9L54.2 29.6L54.7 29.3L55.3 29.0L55.8 28.8L56.3 28.5L56.9 28.2L57.4 27.9L58.0 27.6L58.5 27.3L59.0 27.0L60.1 26.5L61.1 25.9L62.1 25.3L63.1 24.8L64.1 24.2L65.0 23.7L65.9 23.1L66.8 22.6L67.7 22.1L68.6 21.6L69.4 21.1L70.2 20.6L70.9 20.1L71.6 19.7L72.3 19.2L73.0 18.8L73.6 18.4L74.2 18.0L74.7 17.6L75.2 17.2L75.9 16.7L76.4 16.3L76.9 15.9L77.4 15.6L77.9 15.1L77.9 15.0"/><path class="ss-slabs" d="M4.0 85.2L96.0 85.2M4.0 33.3L96.0 33.3"/></svg></span>
                   <div>
-                    <h2>درج حلزوني مصمَّم خصيصًا في برلين</h2>
+                    <h2>درج حلزوني مصمم خصيصًا في برلين</h2>
                     <p class="p-meta">برلين، ألمانيا <i></i> تصميم حسابي <i></i> 2024</p>
                   </div>
                 </div>
                 <div class="p-body">
                   <div class="prose">
-                    <p>درج حلزوني خارجي لمقهى في برلين، مع بسطة بعد ثلاث درجات. كان المنظر أثناء الصعود هو الأهم: كان على الدرج أن ينفتح ويُظهر المزيد مما حوله كلما صعدت، بدلًا من أن يحبسك بين الجدران.</p>
-                    <p>الحافة العلوية لجداره الخارجي المنحني معرَّفة بمعادلة. إن كانت موازية للدرج بقي الجدار مغلقًا؛ ودالة الجيب تفتحه لكنها تلتقي بالدرابزين بانكسار؛ ومنحنى أنعم يفتحه وينساب إلى الدرابزين. في النموذج التفاعلي تغيّر المنحنى وترى الجدار يتغيّر، في المجسّم ثلاثي الأبعاد وفي الفرد المبسوط.</p>
+                    <p>درج حلزوني خارجي لمقهى في برلين، مع بسطة بعد ثلاث درجات. كان المنظر أثناء الصعود هو الأهم: كان على الدرج أن ينفتح ويظهر المزيد مما حوله كلما صعدت، بدلًا من أن يحبسك بين الجدران.</p>
+                    <p>تتبع الحافة العلوية للجدار الخارجي المنحني معادلة. كانت محاولتي الأولى موازية للدرج، فلم تترك فتحة كافية للنظر إلى الخارج. ثم فتحت دالة الجيب الجدار، لكنها التقت بالدرابزين بانكسار، ولم يعد الجدار يبدو بالارتفاع نفسه في كل مكان. ومنحنى أنعم يفتحه ويصل إلى الدرابزين دون انكسار، فتبدو حافته العلوية متصلة من الشارع. في النموذج التفاعلي يمكنك أن تغير المنحنى بنفسك وترى الجدار في المجسم ثلاثي الأبعاد وفي الفرد المبسوط.</p>
                   </div>
                   <dl class="facts">
-                    <div><dt>المنهج</dt><dd>الحافة العلوية للجدار، معرَّفة بمعادلة</dd></div>
+                    <div><dt>المنهج</dt><dd>الحافة العلوية للجدار، معرفة بمعادلة</dd></div>
                     <div><dt>الهندسة</dt><dd>20 قائمة، 3.63 م بين الطابقين، 3.90 م قطرًا</dd></div>
                   </dl>
                 </div>
                 <div class="ss-live">
-                  <p class="ss-hook">تبيّن أن لعلم المثلثات فائدة في النهاية.</p>
+                  <p class="ss-hook">أخيرًا وجدت فائدة لمعرفتي بحساب المثلثات.</p>
                   <iframe title="النموذج التفاعلي: الدرج ثلاثي الأبعاد وجداره الخارجي مبسوطًا" data-src="/design/bespoke-spiral-staircase-berlin/model/?embed" allow="fullscreen"></iframe>
                 </div>
               </article>
@@ -2065,7 +2128,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">كتابة</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="writCount">1/1</div></div>
+              <div class="t"><div class="num pips solo" id="writCount"></div></div>
               <div class="nav"><button class="arrow" id="writPrev" aria-label="المشروع السابق"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="writNext" aria-label="المشروع التالي"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="writCar"><div class="car-track" id="writTrack">
@@ -2078,19 +2141,20 @@ destined to guide.</script></section>
                     <p class="p-meta">المؤتمر الدولي الأول للحكمة القصيرة «Magnum in Parvo» <i></i> فروتسواف، بولندا <i></i> أكتوبر 2025</p>
                   </div>
                 </div>
-                <div class="prize-line top appear" id="awardCard"><span class="medal sm">الأول</span><p><b>الفائز بالجائزة الأولى</b> في مسابقة الليمريك في المؤتمر الدولي الأول للحكمة القصيرة «Magnum in Parvo»، أكتوبر 2025.</p></div>
+                <div class="prize-line top appear" id="awardCard"><span class="medal sm">الأول</span><p><b>الفائز بالجائزة الأولى</b> في مسابقة الليمريك.</p></div>
                 <div class="limericks">
                   <div class="card-head sub">
-                    <div class="t"><div class="num" id="poemCount">1/5</div><div><h3>قصائد الليمريك الخمس الفائزة</h3></div></div>
-                    <div class="nav"><button class="arrow sm" id="poemPrev" aria-label="قصيدة الليمريك السابقة"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow sm" id="poemNext" aria-label="قصيدة الليمريك التالية"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+                    <div class="t"><div class="num pips" id="poemCount" hidden><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div><div><h3>الليمريكات الخمسة التي شاركت بها</h3></div></div>
+                    <div class="nav" hidden><button class="arrow sm" id="poemPrev" aria-label="قصيدة الليمريك السابقة"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow sm" id="poemNext" aria-label="قصيدة الليمريك التالية"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
                   </div>
                   <div class="car" id="poemCar"><div class="car-track" id="poemTrack"></div></div>
                   <div class="dots" id="poemDots"></div>
                 </div>
-                <div class="thumbs row" data-imgs="mp-1|قراءة قصائد الليمريك الفائزة|1.85;mp-2|تسلّم الجائزة|1.88;mp-3|ميدالية المؤتمر|0.826"></div>
+                <div class="thumbs row" data-imgs="mp-1|قراءة الليمريكات|1.85;mp-2|الحفل|1.88;mp-3|ميدالية المؤتمر|0.826"></div>
                 <div class="prose">
-                  <p>كان Magnum in Parvo، أي «العظمة في الصِّغَر»، المؤتمر الدولي الأول للحكمة القصيرة، وقد عُقد يومي 24 و25 أكتوبر 2025 في معهد فقه اللغة الألمانية بجامعة فروتسواف. نظّمه المعهد مع فرع فروتسواف من Societas Humboldtiana Polonorum، وترأسه الكاتب أندجي ماييفسكي، وجمع باحثين وكتّاب حِكَم من اثنتي عشرة دولة.</p>
-                  <p>وإلى جانب محاضرات عن الحكمة القصيرة وترجمتها وتاريخها، ضمّ البرنامج معارض لطبعات تاريخية، وحفلًا موسيقيًا لموسيقى الحجرة، ومسابقة ليمريك حكّمها اللغوي يان ميودك. شاركت في مسابقة الليمريك وفزت بالجائزة الأولى.</p>
+                  <p>كثيرًا ما أعبر عن نفسي بالكتابة، ويجد المصريون في النكتة ملاذًا، فشاركت في مسابقة الليمريك، التي حكمها اللغوي يان ميودك. وحين قدمت قصائدي قلت: «بصفتي مصريًا يحمل اسم عائلة أيرلنديًا وجواز سفر ألمانيًا، ويعيش في سويسرا ويكتب بالإنجليزية، فمن الواضح أنني أتكلم الظرف كلغة أم».</p>
+                  <p>عقد Magnum in Parvo، أي «الكثير في القليل»، يومي 24 و25 أكتوبر 2025 في معهد فقه اللغة الألمانية بجامعة فروتسواف. ونظمه المعهد مع فرع فروتسواف من Societas Humboldtiana Polonorum، وترأسه الكاتب أندجي ماييفسكي. وتعرفت إلى باحثين وكتاب حكم من اثنتي عشرة دولة.</p>
+                  <p>كانت هناك محاضرات عن تاريخ الحكمة القصيرة وترجمتها، وقراءات بالإنجليزية والألمانية. وفي إحدى المحاضرات، دغدغ عقلي أن أعرف تلاعب كافكا بكلمة «sein»، التي تعني في الألمانية «له» و«أن يكون» معًا.</p>
                 </div>
                 <div class="chips"><a class="chip" href="https://magnuminparvo.com/en.php" target="_blank" rel="noopener">موقع المؤتمر</a></div>
 
@@ -2107,7 +2171,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">أرشيف</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num">1/1</div></div>
+              <div class="t"><div class="num pips solo"></div></div>
               <div class="nav"><button class="arrow" type="button" aria-label="المشروع السابق" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" type="button" aria-label="المشروع التالي" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="card-scroll archive-fit">
@@ -2116,17 +2180,17 @@ destined to guide.</script></section>
                 <span class="logo dex-archive"><img src="/assets/img/logos/wandering-wayfarer.webp" width="192" height="192" alt="شعار Wandering Wayfarer" decoding="async"></span>
                 <div>
                   <h2>Wandering Wayfarer</h2>
-                  <p class="p-meta">قناة على YouTube <i></i> جولات في المدن ورحلات وعمارة</p>
+                  <p class="p-meta">قناة على YouTube</p>
                 </div>
               </div>
               <div class="stats">
-                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong">0</b><span>فيديوهات</span></a>
-                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts">0</b><span>Shorts</span></a>
-                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries">0</b><span>دول</span></button>
-                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces">0</b><span>أماكن</span></button>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/videos" target="_blank" rel="noopener"><b id="sLong"></b><span>فيديوهات</span></a>
+                <a class="stat stat-open" href="https://www.youtube.com/@WanderingWayfarer/shorts" target="_blank" rel="noopener"><b id="sShorts"></b><span>Shorts</span></a>
+                <button class="stat stat-open" type="button" data-list="countries" aria-haspopup="dialog"><b id="sCountries"></b><span>دول مصورة</span></button>
+                <button class="stat stat-open" type="button" data-list="places" aria-haspopup="dialog"><b id="sPlaces"></b><span>مكانًا</span></button>
               </div>
               <div class="map" id="map">
-                <div class="loading">نحزم الحقائب…</div>
+                <div class="loading">جار تحميل الخريطة…</div>
                 <div class="tip" id="mapTip"></div>
                 <div class="zoom">
                   <button class="arrow" id="zIn" aria-label="تكبير"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2134,8 +2198,10 @@ destined to guide.</script></section>
                 </div>
               </div>
               </div>
-              <p class="lead arc-lead">أماكن وثّقتها لقناة <a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">Wandering Wayfarer</a>، قناتي على YouTube التي توثّق أماكن حول العالم: جولات مشي في المدن، ورحلات بالحافلة والترام، وعمارة، ومعظمها بدقة 4K. نُشر أول فيديو في <a id="sFirstLink" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">مارس 2023</a>.</p>
-              <p class="maphint">اختر دولة لترى أين تجوّلت، والمس نقطة حمراء لترى المدينة. اسحب للتنقل، وكبّر لترى التفاصيل.</p>
+              <p class="lead arc-lead"><a href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">Wandering Wayfarer</a> هي قناتي على YouTube. أصور فيها جولات مشي في المدن، ورحلات بالحافلة والترام، وعمارة من حول العالم، ومعظمها بدقة 4K. نشر أول فيديو في <a id="sFirstLink" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">مارس 2023</a>.</p>
+              <p class="arc-note">حين كان جيمس جويس يكتب <em>يوليسيس</em>، كتب إلى عمته في دبلن يسألها إن كان رجل عادي يستطيع أن يتسلق سياج البيت رقم 7 في شارع إكلس. وقال لصديقه فرانك بدجن إنه يريد أن يرسم صورة لدبلن كاملة إلى حد أنه لو اختفت المدينة يومًا، لأمكن إعادة بنائها من كتابه.</p>
+              <p class="arc-note">أصور المكان كما هو في اليوم الذي أكون فيه هناك.</p>
+              <p class="maphint">اختر دولة لترى أين تجولت، والمس نقطة حمراء لترى المدينة. اسحب للتنقل، وكبر لترى التفاصيل.</p>
               <div class="chips"><button class="chip" type="button" id="takeMe">خذني إلى مكان ما</button><a class="chip" href="https://www.youtube.com/@WanderingWayfarer" target="_blank" rel="noopener">شاهد على YouTube</a></div>
             </div>
           </section>
@@ -2147,7 +2213,7 @@ destined to guide.</script></section>
           <h2 class="sr-title">تطبيقات</h2>
           <section class="glass card">
             <div class="card-head">
-              <div class="t"><div class="num" id="appCount">1/5</div></div>
+              <div class="t"><div class="num pips" id="appCount"><span class="sr-title">1/5</span><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
               <div class="nav"><button class="arrow" id="appPrev" aria-label="التطبيق السابق"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="arrow" id="appNext" aria-label="التطبيق التالي"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
             </div>
             <div class="car" id="appCar"><div class="car-track" id="appTrack">
@@ -2155,48 +2221,28 @@ destined to guide.</script></section>
               <article class="slide app" style="--acc:#dc2626">
                 <div class="a-head">
                   <span class="logo shuin-logo anim-logo" data-player="shuin"><img class="light" src="/assets/img/logos/shuin-seal.svg" alt="شعار Shuin"><img class="dark" src="/assets/img/logos/shuin-seal-dark.svg" alt="شعار Shuin"><span class="shuin-splash" aria-hidden="true"></span></span>
-                  <div><h3>Shuin <span class="sub-ja">朱印</span></h3><p class="tag">ختم سفر عالمي.</p></div>
+                  <div><h3>Shuin <span class="sub-ja">朱印</span></h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>أريد أن أتعلم كل ما أستطيع عن الثقافات والشعوب الأخرى، وأحب الأرقام والتوثيق. بتطبيق Shuin أوثّق رحلاتي وأشاركها مع أصدقائي ومع محبي السفر.</p>
-                  <p>وهو تطبيق سفر متكامل. يرافقك من مكان إلى مكان ويحفظ كل رحلة، ثم يعيد عرض رحلاتك رسومًا متحركة.</p>
-                    <p>أيًّا كان البلد الذي جئت منه، يمنح Shuin كل مسافر جواز السفر نفسه، صالحًا إلى الأبد.</p>
-                    <p>يمكنك استخدامه دون اتصال بالإنترنت تمامًا والاحتفاظ بكل شيء على جهازك، أو إضافة أصدقائك ومقارنة رحلاتك برحلاتهم في لوحات الصدارة.</p>
+                    <p>أوثق كل شيء، وكنت قد زرت أكثر من 50 بلدًا قبل أن أبدأ Shuin. أردت أن أعرف أشياء مثل السنوات التي رأيت فيها أكبر عدد من البلدان الجديدة، وكم أنفقت على الطيران. ويحفظ التطبيق أيضًا كل رحلة بتفاصيلها: أين أقمت، وكم كلفت، وكيف انتقلت من مكان إلى آخر، ومن قابلت.</p>
+                    <p>توضع الصور في مجلد لكل رحلة، ويمكن تشغيل الرحلة كفيديو قصير لإرساله إلى الأصدقاء. وكل بلد يضيف ختمًا إلى جواز سفر يبدو واحدًا للجميع، أيًا كان موطنهم. وبعد إضافة الأصدقاء نقارن رحلاتنا في لوائح ترتيب. ويعمل أيضًا دون إنترنت.</p>
                     <div class="chips"><a class="chip" href="/apps/shuin/privacy/">عرض سياسة الخصوصية</a><a class="chip" href="/apps/shuin/terms/">عرض شروط الاستخدام</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>الزيارات والتنقّلات والإقامات على خريطة عالمية واحدة</li>
-                    <li>مجلدات صور لكل رحلة</li>
-                    <li>جواز سفر واحد للجميع، مع ختم لكل دولة</li>
-                    <li>رحلات تُعرض في رسوم متحركة لمشاركتها مع الأصدقاء</li>
-                    <li>لوحات صدارة لمقارنة رحلاتك برحلات أصدقائك</li>
-                    <li>دون اتصال تمامًا، وكل شيء يبقى على جهازك</li>
-                    <li>إحصاءات ومصروفات وانبعاثات CO2 لكل مرحلة</li>
-                  </ul>
                 </div>
-                <div class="thumbs phones" data-dark data-imgs="app-shuin-1|الخريطة، مع رحلات تجريبية;app-shuin-2|رحلات مجمّعة حسب المسار، مع انبعاثات CO2 لكل مرحلة;app-shuin-3|جواز السفر;app-shuin-4|رحلة تُعرض من جديد"></div>
+                <div class="thumbs phones" data-dark data-imgs="app-shuin-1|الخريطة، مع رحلات تجريبية;app-shuin-2|رحلات مجمعة حسب المسار، مع انبعاثات CO2 لكل مرحلة;app-shuin-3|جواز السفر;app-shuin-4|رحلة تعرض من جديد"></div>
               </article>
 
               <article class="slide app" data-device="pc" style="--acc:#7d9b6a">
                 <div class="a-head">
                   <span class="logo"><svg class="rv-logo anim-logo" data-player="rv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 460" role="img" aria-label="شعار Revitesse"><defs><linearGradient id="rvShade0" gradientUnits="userSpaceOnUse" x1="57" y1="62.37" x2="57" y2="231.59"><stop offset=".1218" stop-color="#82996d" stop-opacity=".0025"/><stop offset=".5297" stop-opacity=".25"/><stop offset=".5297" stop-color="#82996d" stop-opacity=".5"/><stop offset="1" stop-opacity=".5"/></linearGradient></defs><g fill="#82996d" stroke="#82996d" stroke-width=".8" stroke-linejoin="round"><path d="M84.87 67.32L169.75 152L63.25 408.92Q57 424 57 407.68L57 78.88Q57 39.51 84.87 67.32Z"/><path stroke="none" fill="url(#rvShade0)" d="M84.87 67.32L169.75 152L63.25 408.92Q57 424 57 407.68L57 78.88Q57 39.51 84.87 67.32Z"/><path d="M57 152L57 407.68Q57 424 73.32 424L289.62 424Q329 424 301.16 396.16L57 152Z"/></g></svg></span>
-                  <div><h3>Revitesse</h3><p class="tag">Revit، لكن أسرع.</p></div>
+                  <div><h3>Revitesse</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>أينما عملت واجهت المشكلات نفسها في Revit، فصنعت أداة تؤدي عنك المهام المرهقة، وجعلتها مجانية للجميع.</p>
-                  <p>Revitesse إضافة لبرنامج Autodesk Revit تُخلّص إنتاج الرسومات من العمل المتكرر. بدأت منتجًا مدفوعًا، وهي الآن مجانية بالكامل ومفتوحة المصدر، وتُثبَّت امتدادًا لـ pyRevit.</p>
-                    <p>توجد أدواتها في خمسة أقسام على شريط Revit: الفيوز (Views)، والشيتات (Sheets)، والبارامترز (Parameters)، والريفيجن كلاودز (Revision Clouds)، والأنوتيشنز (Annotations).</p>
+                    <p>أصدرت Revitesse أولًا بلغة C# كنسخة تجريبية مجانية. وكان من المقرر إصدار نسخة مدفوعة، لكن ذلك لم يحدث. وبعد ذلك قررت أن أجعله مجانيًا، فأعدت كتابته بلغة Python لـ pyRevit، وهو الآن مفتوح المصدر.</p>
+                    <p>ينشئ الشيتات ويضع الفيوز عليها، ويرقم الأبواب والنوافذ. وهناك أدوات أصغر للشيرد بارامترز والتحديد ونصوص الأنوتيشنز والريفيجن كلاودز.</p>
                   </div>
-                  <ul class="feats">
-                    <li>أنشئ شيتات كثيرة دفعة واحدة وضع الفيوز عليها بخطوة واحدة</li>
-                    <li>أنشئ الشيرد بارامترز (Shared Parameters) على دفعات، وانقل قيمها أو ادمجها</li>
-                    <li>حدّد العناصر أو التاجات (Tags) المرتبطة بها وصفِّها حسب الكاتيجوري (Category) أو البارامتر</li>
-                    <li>رقّم كل باب ونافذة في المشروع دفعة واحدة</li>
-                    <li>رقّم الريفيجن كلاودز وغيّر مظهرها واعرضها في قائمة وصدّرها</li>
-                    <li>ابحث عن النصوص في الأنوتيشنز وحدّدها واستبدلها</li>
-                  </ul>
                 </div>
                 <div class="thumbs row" data-imgs="app-revitesse-ribbon|تبويب Revitesse في Revit، من درس قسم الشيتات (Sheets)|1.778;app-revitesse-sheet|ريفيجن كلاودز على شيت، من درس قسم الأنوتيشنز (Annotations)|1.778"></div>
                 <div class="chips">
@@ -2208,51 +2254,31 @@ destined to guide.</script></section>
               <article class="slide app" style="--acc:#16a34a">
                 <div class="a-head">
                   <span class="logo"><svg class="p-logo bc-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 446 347" role="img" aria-label="شعار Bancanca: موزة تهبط على بنك وتكسر سقفه"><defs><mask id="bcMask" maskUnits="userSpaceOnUse" x="-100" y="-500" width="700" height="900"><rect x="-100" y="-500" width="700" height="900" fill="#fff"/><g class="bc-fall"><path fill="#000" d="M137.3,224.2c-7.1-0.4-12.3-1-21-2.4C88.4,217.4,61,206.9,34,190.5c-2.7-1.7-5.3-2.9-6.1-3.1l-1.5-0.2l2.7-4.7c4.8-8.3,4.5-7.9,6.6-7.9c1,0,2.5,0.2,3.4,0.4c3.5,0.8,13,1.9,22.8,2.7c12.8,1,20.4,1.7,31,2.9c34.2,3.9,52.9,3.6,78.8-1.4c37-7.2,74.4-24.9,103-48.7c5.9-4.9,16.4-15.3,22-21.5c2.4-2.8,7.9-9.4,12.2-14.7c12-14.9,16.9-19.6,28-27.1c11.9-8,16.6-13,21.2-22.1c4.2-8.5,6.5-19,6.5-30.7c0-4.2-0.4-3.9,4.9-3.2c2.8,0.4,10.1,2.1,10.5,2.4c0.1,0.1,0,1-0.3,2.1c-0.2,1-0.8,4.4-1.4,7.5c-4.5,25.4-12.5,50.2-23.3,72c-25.5,51.5-72.7,94-127.6,114.7C197.8,221.1,168.3,225.8,137.3,224.2L137.3,224.2z"/><path fill="#000" d="M216.5,259.2c-73.2,11.1-112.4-1.5-115.5-2.5c-13.8-4.4-28.3-12-40.2-20.9c-13.5-10.1-25.5-24-33.7-38.9c-2.8-5-2.9-5.9-1.6-8.6c2-3.9,1.7-3.9,8.2,0c14.6,8.9,26.4,14.8,40.5,20.3c37.5,14.6,76.9,18.1,116,10.2c57-11.6,108.7-45,143.8-93.1C356.4,95.1,371.5,57,377.9,15c0.1-1,0.5-1.7,0.8-1.7c1.4,0,17.5,6.5,18.7,7.6c0.1,0.1-1,1.4-2.3,2.9c-6.4,7.4-11,17.3-13.6,29c-0.7,3.3-0.9,5.2-0.9,11.2c0,6.7,0.1,7.6,1.4,13.9c2.3,11.2,3,16,3.3,23.2c0.4,11.3-1.1,20.6-5.1,32.7c-7.8,23.5-22.2,46.1-41,64.3l-5.6,5.5C333.6,203.7,290,247.9,216.5,259.2z"/><rect x="-100" y="-450" width="700" height="470" fill="#000"/></g></mask></defs><g class="bc-cols"><g fill="#EAB81E"><rect x="84.1" y="307.4" width="270.1" height="14" rx="2"/><polygon points="155.4,293.3 155.4,222.4 120.8,222.4 120.8,293.3 111.1,293.3 111.1,307.4 165.1,307.4 165.1,293.3"/><polygon points="236.5,293.3 236.5,222.4 201.9,222.4 201.9,293.3 192.2,293.3 192.2,307.4 246.2,307.4 246.2,293.3"/><polygon points="317.5,293.3 317.5,215.2 282.9,215.2 282.9,293.3 273.2,293.3 273.2,307.4 327.2,307.4 327.2,293.3"/></g></g><g mask="url(#bcMask)"><path class="bc-ped" fill="#EAB81E" d="M219.2,222.4H102.1c-7.4,0-9.6-10-3-13.1l122.8-58.7c2-0.9,4.2-0.9,6.2,0.1l113.5,58.7c6.4,3.3,4.1,13-3.2,13 H219.2z"/></g><g class="bc-fall"><path fill="#FBD228" d="M137.3,224.2c-7.1-0.4-12.3-1-21-2.4C88.4,217.4,61,206.9,34,190.5c-2.7-1.7-5.3-2.9-6.1-3.1l-1.5-0.2l2.7-4.7c4.8-8.3,4.5-7.9,6.6-7.9c1,0,2.5,0.2,3.4,0.4c3.5,0.8,13,1.9,22.8,2.7c12.8,1,20.4,1.7,31,2.9c34.2,3.9,52.9,3.6,78.8-1.4c37-7.2,74.4-24.9,103-48.7c5.9-4.9,16.4-15.3,22-21.5c2.4-2.8,7.9-9.4,12.2-14.7c12-14.9,16.9-19.6,28-27.1c11.9-8,16.6-13,21.2-22.1c4.2-8.5,6.5-19,6.5-30.7c0-4.2-0.4-3.9,4.9-3.2c2.8,0.4,10.1,2.1,10.5,2.4c0.1,0.1,0,1-0.3,2.1c-0.2,1-0.8,4.4-1.4,7.5c-4.5,25.4-12.5,50.2-23.3,72c-25.5,51.5-72.7,94-127.6,114.7C197.8,221.1,168.3,225.8,137.3,224.2L137.3,224.2z"/><path fill="#EAB81E" d="M216.5,259.2c-73.2,11.1-112.4-1.5-115.5-2.5c-13.8-4.4-28.3-12-40.2-20.9c-13.5-10.1-25.5-24-33.7-38.9c-2.8-5-2.9-5.9-1.6-8.6c2-3.9,1.7-3.9,8.2,0c14.6,8.9,26.4,14.8,40.5,20.3c37.5,14.6,76.9,18.1,116,10.2c57-11.6,108.7-45,143.8-93.1C356.4,95.1,371.5,57,377.9,15c0.1-1,0.5-1.7,0.8-1.7c1.4,0,17.5,6.5,18.7,7.6c0.1,0.1-1,1.4-2.3,2.9c-6.4,7.4-11,17.3-13.6,29c-0.7,3.3-0.9,5.2-0.9,11.2c0,6.7,0.1,7.6,1.4,13.9c2.3,11.2,3,16,3.3,23.2c0.4,11.3-1.1,20.6-5.1,32.7c-7.8,23.5-22.2,46.1-41,64.3l-5.6,5.5C333.6,203.7,290,247.9,216.5,259.2z"/></g><rect class="bc-chip" style="--x:-120px;--y:-95px;--r:-160deg" x="212" y="189" width="22" height="17.6" rx="2" fill="#EAB81E"/><rect class="bc-chip" style="--x:-60px;--y:-130px;--r:200deg" x="214" y="191" width="18" height="14.4" rx="2" fill="#FBD228"/><rect class="bc-chip" style="--x:10px;--y:-150px;--r:-240deg" x="213" y="190" width="20" height="16" rx="2" fill="#D69E12"/><rect class="bc-chip" style="--x:70px;--y:-120px;--r:280deg" x="211" y="188" width="24" height="19.200000000000003" rx="2" fill="#EAB81E"/><rect class="bc-chip" style="--x:130px;--y:-85px;--r:-320deg" x="214" y="191" width="18" height="14.4" rx="2" fill="#C49010"/><rect class="bc-chip" style="--x:-20px;--y:-105px;--r:360deg" x="216" y="193" width="14" height="11.200000000000001" rx="2" fill="#FBD228"/><rect class="bc-chip" style="--x:100px;--y:-140px;--r:-400deg" x="215.5" y="192.5" width="15" height="12" rx="2" fill="#D69E12"/></svg></span>
-                  <div><h3>Bancanca</h3><p class="tag">اعرف أين تذهب أموالك.</p></div>
+                  <div><h3>Bancanca</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>يساعدك Bancanca على تحليل مصروفاتك ومعرفة أين تذهب أموالك.</p>
-                    <p>ويضم أيضًا قسمًا تفاعليًا للتعلّم يشرح إدارة المال الشخصي: الاستثمار، والعقارات، وصناديق ETFs والأسهم، والفائدة المركّبة وغيرها.</p>
-                    <p>لا حسابات ولا خوادم؛ تبقى بياناتك على جهازك والنسخ الاحتياطية مشفّرة. إنه أداة تعليمية، وليس نصيحة مالية.</p>
+                    <p>حين بلغت الثلاثين، لاحظت أن معظم من أعرفهم يجدون المال موضوعًا محرجًا، والحسابات صعبة. يستورد Bancanca كشوف الحسابات المصرفية ويظهر أين ذهب المال، عبر الحسابات والعملات.</p>
+                    <p>ويشرح أيضًا الاستثمار والفائدة المركبة بالأمثلة. لا يرسل أي شيء إلى أي مكان، والنسخ الاحتياطية مشفرة. وهو ليس استشارة مالية.</p>
                     <div class="chips"><a class="chip" href="/apps/bancanca/privacy/">عرض سياسة الخصوصية</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>دفتر حسابات لعدة أشخاص وحسابات وعملات</li>
-                    <li>استيراد كشوف الحساب البنكية ومطابقتها</li>
-                    <li>تحليل الإنفاق والميزانيات والمدفوعات المتكررة</li>
-                    <li>توقّعات للاستثمارات والعقارات، معدّلة حسب التضخم</li>
-                    <li>تقارير ملخّصة وتقارير ضريبية</li>
-                    <li>قفل برمز PIN والوضع الداكن</li>
-                  </ul>
                 </div>
-                <div class="thumbs phones" data-dark data-imgs="app-bancanca-1|دفتر الحسابات، مع بيانات تجريبية;app-bancanca-2|أين تذهب الأموال: التدفق النقدي;app-bancanca-3|توقّع لصندوق ETF على مدى عشرين عامًا;app-bancanca-4|التعلّم: ما يفعله التضخم بالأموال غير المستثمرة"></div>
+                <div class="thumbs phones" data-dark data-imgs="app-bancanca-1|دفتر الحسابات، مع بيانات تجريبية;app-bancanca-2|أين تذهب الأموال: التدفق النقدي;app-bancanca-3|توقع لصندوق ETF على مدى عشرين عامًا;app-bancanca-4|التعلم: ما يفعله التضخم بالأموال غير المستثمرة"></div>
               </article>
 
               <article class="slide app" style="--acc:#f59e0b">
                 <div class="a-head">
                   <span class="logo gd-tile"><svg class="gd-logo anim-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="شعار Giraffe Diary: زرافة تقرأ كتابًا مفتوحًا"><defs><linearGradient id="gdLogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><g stroke="var(--logo-ink,var(--ink,#232323))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 31.5c9.5-3.2 18.5-3.2 27 1V57c-8.5-4-17.5-4-27-1z" fill="var(--page,#fff)"/><path d="M59 31.5c-9.5-3.2-18.5-3.2-27 1V57c8.5-4 17.5-4 27-1z" fill="var(--page,#fff)"/></g><g fill="none" stroke="var(--logo-ink,var(--ink,#232323))" stroke-width="1.9" stroke-linecap="round" opacity=".5"><path d="M9.5 38c3.8-1.1 8-1.1 12 .3M9.5 43.5c3.8-1.1 8-1.1 12 .3M9.5 49c3.8-1.1 7-1.1 9.5.2M54.5 38c-3.8-1.1-8-1.1-12 .3M54.5 43.5c-3.8-1.1-8-1.1-12 .3M54.5 49c-3.8-1.1-7-1.1-9.5.2"/></g><g stroke="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M27.2 24 25.4 54.5c2.4.5 4.6 1.3 6.6 2.6 2-1.3 4.2-2.1 6.6-2.6L36.8 24" fill="url(#gdLogo)"/></g><g fill="#b45309" opacity=".85"><path d="M30.2 31.5c1.4-.6 3.2-.4 3.8.6.5 1-.4 2.3-1.9 2.6-1.5.3-2.8-.4-2.9-1.4-.1-.7.3-1.4 1-1.8z"/><path d="M28.6 39.5c1-.5 2.2-.2 2.5.7.3.9-.3 1.9-1.3 2.1-1 .2-1.9-.4-1.9-1.3 0-.6.2-1.2.7-1.5z"/><path d="M33.6 42.6c1.2-.5 2.6-.2 3 .8.3 1-.4 2-1.6 2.3-1.2.2-2.2-.4-2.3-1.3 0-.8.3-1.5.9-1.8z"/><path d="M29.8 49.2c1.2-.4 2.6 0 2.9 1 .3.9-.5 1.9-1.7 2.1-1.2.2-2.2-.5-2.2-1.4 0-.7.4-1.4 1-1.7z"/></g><g class="gir-head"><g stroke="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M28.6 9.6 27.4 4.2M35.4 9.6l1.2-5.4" fill="none"/><path d="M25.6 15.4c-3.2-1.4-6.3-.7-7.3 1 2 1.8 4.9 2 7.5.9M38.4 15.4c3.2-1.4 6.3-.7 7.3 1-2 1.8-4.9 2-7.5.9" fill="url(#gdLogo)"/><path d="M32 8.2c-5.4 0-8 4.4-7.4 9.6.4 3.7 2 7.4 3.3 9.4.9 1.4 2.3 2 4.1 2s3.2-.6 4.1-2c1.3-2 2.9-5.7 3.3-9.4.6-5.2-2-9.6-7.4-9.6z" fill="url(#gdLogo)"/></g><circle cx="27.2" cy="3.6" r="1.7" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="36.8" cy="3.6" r="1.7" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="29" cy="16.4" r="1.35" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="35" cy="16.4" r="1.35" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="30.4" cy="25.2" r=".8" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><circle cx="33.6" cy="25.2" r=".8" fill="var(--gir-ink,var(--logo-ink,var(--ink,#232323)))"/><g fill="#b45309" opacity=".85"><circle cx="32" cy="12.4" r="1.1"/><circle cx="27.2" cy="21" r=".8"/><circle cx="36.8" cy="21" r=".8"/></g></g></svg></span>
-                  <div><h3>Giraffe Diary</h3><p class="tag">دوِّن ثم امضِ.</p></div>
+                  <div><h3>Giraffe Diary</h3></div>
                 </div>
                 <div class="a-body">
                   <div>
-                    <p>تحفظ الزرافة أهم ذكرياتك وتبقيك بعيدًا عن هاتفك.</p>
-                    <p>Giraffe Diary مذكّرات هادئة وخاصة: اكتب ما كان مهمًا اليوم، فيُحفظ يومك.</p>
-                    <p>يومياتك مشفّرة دائمًا وتبقى ملكك. لا حسابات ولا خوادم؛ فهي محفوظة على جهازك، مع نسخة اختيارية في iCloud Drive أو Google Drive الخاص بك.</p>
-                    <p>يعمل على iPhone وAndroid وفي المتصفح، بالإنجليزية والفرنسية والألمانية والإسبانية.</p>
+                    <p>صنعت Giraffe Diary لأسجل ثم أترك: أكتب ما كان مهمًا كل يوم، ثم أضع الهاتف جانبًا. يمكن أن يضم الإدخال أماكن ورسومات أو ملاحظات صوتية، ووسومًا مثل سارة أو شاطئ للعثور عليه لاحقًا. ويمكن أن يضم كل يوم حتى ثلاث صور.</p>
+                    <p>تشفر المدونات على الجهاز. وإن أردت نسخة في مكان آخر، فيمكن أن تذهب إلى iCloud أو Google Drive. لا توجد حسابات. يعمل التطبيق على iPhone وAndroid بالإنجليزية والفرنسية والألمانية والإسبانية.</p>
                     <div class="chips"><a class="chip" href="/apps/giraffe-diary/privacy/">عرض سياسة الخصوصية</a></div>
                   </div>
-                  <ul class="feats">
-                    <li>الأيام حسب السنة والشهر والأسبوع، أو كتقويم</li>
-                    <li>مُدخلات بأوقات وألوان وتكرار</li>
-                    <li>صور وأماكن ورسومات وملاحظات صوتية</li>
-                    <li>البحث بالوسوم: سارة، شاطئ، أطفال</li>
-                    <li>«في مثل هذا اليوم» والمواعيد القادمة، وكذلك كأدوات على الشاشة الرئيسية</li>
-                    <li>مشفّر دائمًا، مع رمز PIN وFace ID</li>
-                    <li>فاتح وداكن، على كل جهاز</li>
-                  </ul>
                 </div>
-                <div class="thumbs phones seven" data-dark data-imgs="app-giraffediary-1|شاشة البداية;app-giraffediary-2|اليوميات، مع أيام تجريبية;app-giraffediary-3|يوم فيه مُدخلات ومكان وصور;app-giraffediary-4|الفئات تمنح المُدخلات والأيام ألوانها;app-giraffediary-5|التقويم بألوان الفئات;app-giraffediary-6|البحث عن مُدخَل;app-giraffediary-7|البحث بالوسوم"></div>
+                <div class="thumbs phones seven" data-dark data-imgs="app-giraffediary-1|شاشة البداية;app-giraffediary-2|اليوميات، مع أيام تجريبية;app-giraffediary-3|يوم فيه مدخلات ومكان وصور;app-giraffediary-4|الفئات تمنح المدخلات والأيام ألوانها;app-giraffediary-5|التقويم بألوان الفئات;app-giraffediary-6|البحث عن مدخل;app-giraffediary-7|البحث بالوسوم"></div>
               </article>
 
               <article class="slide app" data-device="pc" style="--acc:#e8775a">
@@ -2261,17 +2287,10 @@ destined to guide.</script></section>
                   <div><h3>RealStage</h3><p class="tag p-meta">العقارات في الواقع الافتراضي <i></i> PLUG Interactive <i></i> 2016-2018</p></div>
                 </div>
                 <div class="a-body">
-                  <p>كان RealStage تطبيقًا لتسويق العقارات مزوّدًا بخاصية الواقع الافتراضي، طُوِّر بين 2016 و2018 في PLUG Interactive، الشركة التي شاركت في تأسيسها. أردنا أن نساعد مطوّري العقارات على تسويق مبانيهم وتوثيق ما بيع منها أو حُجز. وبصفتنا معماريين شغوفين بالتكنولوجيا، قدّمنا ما لم يكن هذا السوق يعرفه في ذلك الوقت.</p>
-                  <p>كان بإمكان المشترين التجوّل بالسيارة في الحيّ وتصفية الوحدات حسب المساحة والسعر والاتجاه وعدد الغرف. وكانت الوحدة المختارة تضيء على المبنى، ومخططها على بُعد نقرة واحدة. ثم يمكنهم التجوّل داخل الشقة المفروشة على الشاشة. وما ميّز RealStage هو وضع الواقع الافتراضي: بنظارة الواقع الافتراضي يتجوّل المشترون في الشقة كأنهم فيها.</p>
-                  <ul class="feats">
-                    <li>تجوّل بالسيارة وسيرًا داخل مشروع قبل بنائه</li>
-                    <li>صفِّ الوحدات حسب غرف النوم والمساحة والسعر والاتجاه</li>
-                    <li>الوحدة المختارة مميّزة على المبنى</li>
-                    <li>المخططات وتفاصيل الوحدات</li>
-                    <li>تصميمات داخلية مفروشة، في الواقع الافتراضي</li>
-                  </ul>
+                  <p>من 2016 إلى 2018 صنعنا RealStage في PLUG Interactive، وهو تطبيق لبيع الشقق، فيه وضع للواقع الافتراضي. استخدمه المطورون ليعرضوا مبانيهم على المشترين وليروا فورًا أي الوحدات بيعت أو حجزت. وكان الواقع الافتراضي عندهم في الغالب وسيلة استعراض ليثبتوا لعملائهم أنهم في القمة.</p>
+                  <p>كان بإمكان المشترين التجول بالسيارة في الحي وتصفية الوحدات حسب المساحة والسعر والاتجاه وعدد الغرف. وكانت الوحدة المختارة تضيء على المبنى، ويفتح مخططها بنقرة واحدة. ثم يمكنهم التجول داخل الشقة المفروشة، على الشاشة أو بنظارة الواقع الافتراضي، وتغيير طلاء الجدران أو ورق الحائط. وفي الغالب كانوا يبدلون الأثاث، ليروا كيف تبدو قطع مختلفة في الغرفة نفسها. وكان بإمكان المطور أيضًا أن يجرب أنواعًا مختلفة من المباني على قطعة الأرض.</p>
                 </div>
-                <div class="thumbs" data-imgs="rs-street|التجوّل بالسيارة في الحيّ;rs-filter|البحث عن وحدة، مميّزة على المبنى;rs-plans|المخططات وتفاصيل الوحدات;rs-kitchen|داخل الشقة: المطبخ وغرفة الطعام;rs-living|داخل الشقة: غرفة المعيشة"></div>
+                <div class="thumbs" data-imgs="rs-street|التجول بالسيارة في الحي;rs-filter|البحث عن وحدة، مميزة على المبنى;rs-plans|المخططات وتفاصيل الوحدات;rs-kitchen|داخل الشقة: المطبخ وغرفة الطعام;rs-living|داخل الشقة: غرفة المعيشة"></div>
                 <div class="chips"><a class="chip" href="https://www.youtube.com/watch?v=9KXrOeaFHTE" target="_blank" rel="noopener">شاهد العرض التوضيحي</a></div>
               </article>
 
@@ -2288,7 +2307,7 @@ destined to guide.</script></section>
 <footer>صممه وبناه رامي ماهر من بازل</footer>
 </main>
 
-<script defer src="/assets/data/places.js?v=e06ffa0812"></script>
-<script defer src="/assets/app.js?v=229c53e198"></script>
+<script defer src="/assets/data/places.js?v=ed6edce70e"></script>
+<script defer src="/assets/app.js?v=81c4773d1f"></script>
 </body>
 </html>

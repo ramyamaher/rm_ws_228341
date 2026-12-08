@@ -16,6 +16,7 @@
 // 13. Every tab but the first starts hidden, so the browser does not lay it out until it is opened
 // 14. No script from another site loads with the page: those load when they are needed (the map's, on the Archive)
 // 15. The start-up in app.js runs in short parts, the page painted first
+// 16. A page counter is dots with a dash for the page one is on, and a card with only one page has none ("solo")
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -123,5 +124,14 @@ for (const m of html.matchAll(/<script\b[^>]*\bsrc="https?:\/\/[^"]*"[^>]*>/g)) 
 // 15
 if (!/requestAnimationFrame\(\(\) => setTimeout\(start, 0\)\)/.test(app.slice(0, 600))) problems.push('app.js no longer waits for the first paint before it starts');
 if ((app.match(/^await pause\(\);$/gm) || []).length < 15) problems.push('app.js starts up in too few parts: keep an "await pause();" before each section');
+
+// 16
+for (const m of html.matchAll(/<div class="num([^"]*)"[^>]*>([\s\S]*?)<\/div>/g)) {
+  const dots = (m[2].match(/<i\b/g) || []).length, solo = /\bsolo\b/.test(m[1]);
+  if (!/\bpips\b/.test(m[1])) problems.push(`a page counter is not dots, index.html line ${lineOf(html, m.index)}`);
+  else if (dots === 1 && !solo) problems.push(`a card with one page shows a counter, index.html line ${lineOf(html, m.index)}`);
+  else if (solo && dots) problems.push(`a counter marked solo still has dots, index.html line ${lineOf(html, m.index)}`);
+}
+if (!/function pips\([^)]*\) \{[\s\S]{0,250}n < 2/.test(app)) problems.push('app.js: the counter no longer leaves out a card with one page');
 
 console.log(problems.length ? `Site checks: ${problems.length} to fix\n  ` + problems.join('\n  ') : 'Site checks: all passed');
