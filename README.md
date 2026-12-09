@@ -1,8 +1,9 @@
 # rm_ws_228341
 The personal website, ramymaher.com.
 
-`index.html` is the English home page and the only page edited by hand. Everything else is
-generated from it:
+`index.html` is the English home page and the only page edited by hand; its styles are written in
+`assets/site.css` and the build puts them, minified, inside every page. Before adding a page, a project or
+anything that moves, read [ADDING-PAGES.md](ADDING-PAGES.md). Everything else is generated from it:
 
 - `/de/`, `/fr/`, `/es/`, `/ar/`: the same site in German, French, Spanish and Arabic
   (Arabic reads right to left; the header stays as it is).

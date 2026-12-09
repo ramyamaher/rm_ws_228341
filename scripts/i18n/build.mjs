@@ -32,8 +32,9 @@ const PROJECTS = [
 
 // Strings app.js shows (passed through t() there), and the plural words it counts with.
 const JS = [
+  'Mouse: left button {l}, right button {r}, wheel {w}',
   'Hello.', 'Good morning.', 'Good afternoon.', 'Good evening.', '{a}. It is {time} in Basel.', '{a}, it is {time} in Basel.', 'countries', 'places', 'Click the model to zoom', 'Last updated: {d}', 'A-Z', 'Z-A', 'Newest first', 'Oldest first', 'By continent', 'By country', 'By posting date', 'Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania', 'Elsewhere', 'Click for the punchline', 'Tap for the punchline',
-  'Open image: {c}', 'Image to come', 'The numbers are refreshed from the channel every day; last update {d}.',
+  'Open image: {c}', 'Scroll down', 'Image to come', 'The numbers are refreshed from the channel every day; last update {d}.',
   'World map of {p} places documented in {c} countries', 'Not documented yet', 'All the walks from here', 'Watch a video',
   'The map got lost on the way. Reload and it should find its way back.',
   'England | UK', 'Scotland | UK', 'Wales | UK', 'Northern Ireland | UK', 'Gibraltar | UK',
@@ -210,6 +211,16 @@ function page(html, { lang, path, start, title, desc, image, imageAlt }) {
   const { createHash } = await import('node:crypto');
   let h = await readFile(join(ROOT, 'index.html'), 'utf8');
   const before = h;
+  // the styles are written in assets/site.css and put, minified, inside the page: a first visit then has nothing
+  // more to wait for before it can draw (a separate file cost a slow phone about one second, measured)
+  {
+    const css = await readFile(join(ROOT, 'assets', 'site.css'), 'utf8');
+    // one pass: a comment is dropped, a string is kept as it is, and only the spaces between them are tightened
+    const parts = css.split(/(\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/);
+    const min = parts.map((x, k) => k % 2 ? (x.startsWith('/*') ? ' ' : x) : x.replace(/\s+/g, ' ')).join('')
+      .split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/).map((x, k) => k % 2 ? x : x.replace(/\s+/g, ' ').replace(/\s*([{};,>~])\s*/g, '$1').replace(/;}/g, '}')).join('').trim();
+    h = h.replace(/<link rel="stylesheet" href="\/assets\/site\.min\.css(\?v=\w+)?">|<style data-from="site\.css">[\s\S]*?<\/style>/, () => `<style data-from="site.css">${min}</style>`);
+  }
   for (const f of ['app.js', 'data/places.js']) {
     const v = createHash('sha1').update(await readFile(join(ROOT, 'assets', f))).digest('hex').slice(0, 10);
     h = h.replace(new RegExp(`(<script (?:defer )?src="/assets/${f.replace('.', '\\.')})(\\?v=\\w+)?(">)`), `$1?v=${v}$3`);

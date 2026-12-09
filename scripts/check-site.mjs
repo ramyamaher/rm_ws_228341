@@ -23,13 +23,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = await readFile(join(ROOT, 'index.html'), 'utf8');
+const css = await readFile(join(ROOT, 'assets', 'site.css'), 'utf8');   // the styles of every page
 const app = await readFile(join(ROOT, 'assets', 'app.js'), 'utf8');
 const problems = [];
 const lineOf = (text, i) => text.slice(0, i).split('\n').length;
 
 // 1
 const EM = '—';
-for (const [name, text] of [['index.html', html], ['assets/app.js', app]]) {
+for (const [name, text] of [['index.html', html], ['assets/site.css', css], ['assets/app.js', app]]) {
   let i = text.indexOf(EM); while (i >= 0) { problems.push(`em dash in ${name}, line ${lineOf(text, i)}`); i = text.indexOf(EM, i + 1); }
 }
 const LANGS = ['de', 'fr', 'es', 'ar'];
@@ -67,12 +68,12 @@ for (const f of await readdir(full)) {
   if (size > 900 * 1024) problems.push(`image ${f} is ${Math.round(size / 1024)} kB, over 900 kB`);
 }
 // 7
-const ink3 = html.match(/--ink-3:rgba\(35,35,35,([.\d]+)\)/);
+const ink3 = css.match(/--ink-3:rgba\(35,35,35,([.\d]+)\)/);
 if (!ink3 || +ink3[1] < .6) problems.push('the light grey text (--ink-3) is too light to read easily: keep it at .6 or more');
 // and in the dark theme at least 6 : 1 on the page's near-black, so it still reads while it fades in
 {
   const lum = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
-  const dk = html.match(/--ink-3:#([0-9a-f]{6});/i);
+  const dk = css.match(/--ink-3:#([0-9a-f]{6});/i);
   const ratio = dk ? (lum(dk[1]) + .05) / (lum('0d0e12') + .05) : 0;
   if (ratio < 6) problems.push(`the grey text in the dark theme (--ink-3) has a contrast of ${ratio.toFixed(1)} : 1: keep it at 6 or more`);
 }

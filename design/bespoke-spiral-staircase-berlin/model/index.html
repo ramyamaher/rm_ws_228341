@@ -138,7 +138,7 @@ html.embed .stage{border:0; border-radius:0; box-shadow:none; padding:clamp(4px,
   <p class="about">A spiral stair with a landing after three steps. The view on the way up mattered most: the stair had to open up and show more of its surroundings as you climb, not shut you in between walls. Its outer wall follows the stair up, and the line of its top edge decides how open the stair feels and how smoothly the rail runs: parallel keeps the wall closed, a sine opens it but meets the parapet with a kink, and the smooth curve opens it and flows into the parapet.</p>
 </div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/+esm","three/addons/controls/OrbitControls.js":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js/+esm","three/addons/lines/Line2.js":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/Line2.js/+esm","three/addons/lines/LineMaterial.js":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineMaterial.js/+esm","three/addons/lines/LineGeometry.js":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineGeometry.js/+esm"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -464,19 +464,35 @@ function resize() {
 new ResizeObserver(() => { resize(); if (G) drawChart(); }).observe(document.querySelector('.stage'));
 const EMBED = document.documentElement.classList.contains('embed');
 if (EMBED) { ctl.enableZoom = false; ren.domElement.style.touchAction = 'none'; document.querySelector('.hint').textContent = tr('Drag to turn'); }
-let inView = true;
-new IntersectionObserver((es) => { inView = es[0].isIntersecting; }).observe(host);
-(function loop() { requestAnimationFrame(loop); if (!inView) return; ctl.update(); updateSil(); ren.render(scene, cam); })();
+// it draws only while something moves: for six seconds after it first comes into view it turns by itself, then it
+// rests; a drag, a change of the curve or of the size draws it again, and it rests once it has settled
+let inView = false, raf2 = 0, keep = 0, spin = 0;
+function loop(t) {
+  raf2 = -1; if (!inView) { raf2 = 0; return; }   // -1 while drawing: a change inside it does not start a second loop
+  if (!spin && G) spin = t + 6000;   // the six seconds count from when the stair is first drawn in view
+  if (ctl.autoRotate && spin && t > spin) ctl.autoRotate = false;
+  const moved = ctl.update(); updateSil(); ren.render(scene, cam);
+  // after a drag it glides to a stop: drawn for at most a second and a half after the last touch
+  raf2 = (ctl.autoRotate && (!spin || t <= spin)) || (moved && t < keep + 1500) || t < keep ? requestAnimationFrame(loop) : 0;
+}
+const wake = () => { keep = performance.now() + 500; if (!raf2 && inView) raf2 = requestAnimationFrame(loop); };
+new IntersectionObserver((es) => { inView = es[0].isIntersecting; if (inView) wake(); }).observe(host);
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'input', 'click', 'keydown']) addEventListener(ev, wake, { capture: true, passive: true });
+new ResizeObserver(wake).observe(host);
+// its tab closed, the graphics card lets go; opened again, it takes it back and draws
+addEventListener('message', (e) => { if (e.origin !== location.origin) return; const lost = ren.getContext().isContextLost();
+  if (e.data === 'letgo' && !lost) ren.forceContextLoss(); else if (e.data === 'comeback' && lost) ren.forceContextRestore(); });
+ren.domElement.addEventListener('webglcontextrestored', () => wake());
 const BAKE = await fetch(new URL('model.json', import.meta.url)).then((r) => r.json());
 G = layout(BAKE.G);
-show(); resize(); build(); logo(); speak();
+show(); resize(); build(); logo(); speak(); wake();
 // Until the visitor touches a control, the controls show every five seconds that they move: Opening glides right and
 // left and back, then Smoothness, then Parallel is chosen for a moment and Smooth again, everything back as it was.
 // A slider wears the rainbow ring only while it moves; the first touch on any control ends it for good
 {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ctl = [$('A'), $('N'), ...document.querySelectorAll('#mode button')];
-  let done = reduced, busy = false, seen = false, timer = 0;
+  let done = reduced, busy = false, seen = false, timer = 0, rounds = 0;   // three rounds, then it rests for good
   const stop = () => { done = true; clearTimeout(timer); };
   for (const el of ctl) for (const t of ['pointerdown', 'keydown', 'input']) el.addEventListener(t, (e) => { if (e.isTrusted) stop(); }, { passive: true });
   const queue = (ms) => { clearTimeout(timer); if (!done) timer = setTimeout(cycle, ms); };
@@ -518,7 +534,7 @@ show(); resize(); build(); logo(); speak();
     if (!done) { await wait(400); document.querySelector('#mode [data-m="parallel"]').click(); await wait(1600); }
     // Smooth again, with the opening it had
     if (S.mode !== 'smooth') { document.querySelector('#mode [data-m="smooth"]').click(); S.A = A0; update(); }
-    busy = false; queue(5000);
+    busy = false; if (++rounds >= 3) done = true; else queue(5000);
   }
 }
 window.__ready = true;

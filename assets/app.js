@@ -88,7 +88,7 @@ function go(id, { push = true } = {}) {
     t.classList.toggle('on', on);
     t.setAttribute('aria-selected', on);
   });
-  placePill(!changed);
+  requestAnimationFrame(() => placePill(!changed));   // in the next frame, not in the middle of the tap
   // Writing: the card comes in first, then turns to paper, crumpled differently each time
   const writing = $('#writing');
   if (writing && id === 'writing') {
@@ -324,42 +324,72 @@ const PLAYERS = {
   // sensor's readings jump, then settles at the strength of its area, a few spots of strong movement fading into
   // each other
   b8: {
-    cells(el) {
-      const g = el.querySelector('mask g'), N = 30, S = 300 / N;
-      if (!g._cells) {
-        g._cells = [];
-        g.replaceChildren();
-        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-          const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-          r.setAttribute('x', i * S); r.setAttribute('y', j * S); r.setAttribute('width', S + .4); r.setAttribute('height', S + .4);
-          r.setAttribute('fill', '#fff'); r.setAttribute('shape-rendering', 'crispEdges');
-          g.append(r); g._cells.push([r, (i + .5) * S, (j + .5) * S]);
+    // one canvas instead of 900 masked squares: the red figure is drawn once into a hidden picture; each frame copies
+    // its 30 x 30 squares, each at its own brightness. The flicker, its steps and timings are those of the 900
+    // animations this replaces; the SVG figure shows again whenever nothing is playing
+    setup(el) {
+      if (el._b8) return el._b8;
+      const NS = 'http://www.w3.org/2000/svg', N = 30, S = 10, R = 2, path = el.querySelector('path[mask]');
+      const fo = document.createElementNS(NS, 'foreignObject');
+      for (const [k, v] of [['x', 0], ['y', 0], ['width', 300], ['height', 300]]) fo.setAttribute(k, v);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 300 * R; cv.style.cssText = 'display:block;width:100%;height:100%';
+      fo.append(cv); fo.style.display = 'none'; path.after(fo);
+      const src = document.createElement('canvas'); src.width = src.height = 300 * R;
+      const sx = src.getContext('2d'); sx.scale(R, R); sx.fillStyle = path.getAttribute('fill'); sx.fill(new Path2D(path.getAttribute('d')), 'evenodd');
+      const cells = [];
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) cells.push({ x: i * S * R, y: j * S * R, cx: (i + .5) * S, cy: (j + .5) * S, k: null });
+      return (el._b8 = { path, fo, cv, ctx: cv.getContext('2d'), src, cells, w: S * R, raf: 0 });
+    },
+    // a square's brightness at a moment: its keyframes [offset, value], on steps like the animations had
+    at(k, now) {
+      if (!k) return 1;
+      const p = Math.min(1, Math.max(0, (now - k.t0) / k.dur)), q = p >= 1 ? 1 : Math.floor(p * k.steps) / k.steps, f = k.f;
+      for (let n = 1; n < f.length; n++) if (q <= f[n][0]) { const [o0, v0] = f[n - 1], [o1, v1] = f[n]; return o1 > o0 ? v0 + (v1 - v0) * (q - o0) / (o1 - o0) : v1; }
+      return f[f.length - 1][1];
+    },
+    run(el, b) {
+      cancelAnimationFrame(b.raf);
+      b.fo.style.display = ''; b.path.style.visibility = 'hidden';
+      const frame = () => {
+        const now = performance.now(), { ctx, src, w } = b; let busy = false;
+        ctx.clearRect(0, 0, b.cv.width, b.cv.height);
+        for (const c of b.cells) {
+          if (c.k && now < c.k.t0 + c.k.dur) busy = true;
+          const o = this.at(c.k, now); if (o <= .002) continue;
+          ctx.globalAlpha = o; ctx.drawImage(src, c.x, c.y, w, w, c.x, c.y, w, w);
         }
-      }
-      return g._cells;
+        ctx.globalAlpha = 1;
+        b.raf = busy ? requestAnimationFrame(frame) : 0;
+      };
+      b.raf = requestAnimationFrame(frame);
     },
     play(el, still) {
       if (still) return;
-      const cells = this.cells(el);
+      const b = this.setup(el), now = performance.now();
       const spots = Array.from({ length: 4 }, () => ({ x: 30 + Math.random() * 240, y: 30 + Math.random() * 240, s: 55 + Math.random() * 60, w: .6 + Math.random() * .4 }));
       const field = (x, y) => Math.min(1, spots.reduce((v, p) => v + p.w * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) / (2 * p.s * p.s)), 0));
-      cells.forEach(([r, x, y]) => {
-        const end = .22 + .78 * field(x, y), t0 = Math.random() * 900, total = 1500 + Math.random() * 700;
-        const a = Math.random() * .9, b = Math.random() * .3, c = .2 + Math.random() * .8;
-        r.animate([{ opacity: 0 }, { opacity: 0, offset: t0 / total }, { opacity: a, offset: (t0 + 120) / total }, { opacity: b, offset: (t0 + 260) / total },
-          { opacity: c, offset: (t0 + 420) / total }, { opacity: c * .6, offset: Math.min(.95, (t0 + 600) / total) }, { opacity: end }],
-        { duration: total, easing: 'steps(18, end)', fill: 'both' });
-      });
+      for (const c of b.cells) {
+        const end = .22 + .78 * field(c.cx, c.cy), t0 = Math.random() * 900, total = 1500 + Math.random() * 700;
+        const a = Math.random() * .9, bb = Math.random() * .3, cc = .2 + Math.random() * .8;
+        c.k = { t0: now, dur: total, steps: 18, f: [[0, 0], [t0 / total, 0], [(t0 + 120) / total, a], [(t0 + 260) / total, bb],
+          [(t0 + 420) / total, cc], [Math.min(.95, (t0 + 600) / total), cc * .6], [1, end]] };
+      }
+      this.run(el, b);
     },
-    reset(el) { clearTimeout(el._t); (el.querySelector('mask g')._cells || []).forEach(([r]) => r.getAnimations().forEach((x) => x.cancel())); },
-    // the About strip: the cells flicker out from where they stand, then the sensor reads the trails again
+    reset(el) {
+      clearTimeout(el._t); const b = el._b8; if (!b) return;
+      cancelAnimationFrame(b.raf); b.raf = 0; b.fo.style.display = 'none'; b.path.style.visibility = '';
+      b.cells.forEach((c) => { c.k = null; });
+    },
+    // the About strip: the squares flicker out from where they stand, then the sensor reads the trails again
     loop(el) {
       clearTimeout(el._t);
-      this.cells(el).forEach(([r]) => {
-        const now = +getComputedStyle(r).opacity;
-        r.getAnimations().forEach((x) => x.cancel());
-        r.animate([{ opacity: now }, { opacity: 0 }], { duration: 400 + Math.random() * 400, delay: Math.random() * 500, easing: 'steps(8, end)', fill: 'both' });
-      });
+      const b = this.setup(el), now = performance.now();
+      for (const c of b.cells) {
+        const from = this.at(c.k, now), delay = Math.random() * 500, dur = 400 + Math.random() * 400;
+        c.k = { t0: now + delay, dur, steps: 8, f: [[0, from], [1, 0]] };
+      }
+      this.run(el, b);
       el._t = setTimeout(() => { this.reset(el); this.play(el, false); }, 1000);
     },
   },
@@ -469,8 +499,7 @@ function playLogos(root, dir = -1, landing = false) {
     const player = PLAYERS[svg.dataset.player];
     if (player) { player.reset(svg); player.play(svg, reduced); return; }
     svg.style.setProperty('--dir', dir);
-    void svg.getBoundingClientRect();
-    svg.classList.add('play');
+    requestAnimationFrame(() => svg.classList.add('play'));   // a frame without it restarts it, with no forced layout
   });
 }
 tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
@@ -496,6 +525,8 @@ function placePill(still) {
   pill.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
 }
 addEventListener('resize', () => placePill(true));
+// the open tab grows as its word slides in (and the bar changes with the window): the line follows its size
+{ const ro = new ResizeObserver(() => placePill(true)); tabs.forEach((t) => ro.observe(t)); ro.observe($('.tabs')); }
 // A sheet of paper that was crumpled and smoothed out again. Short creases at random, each a ridge or a valley that runs
 // out at its ends and bends a little, are summed into one surface over a few soft bulges; lit from the top left, that
 // gives flat facets meeting at creases. Drawn once per visit at half size, in a worker so the page never waits for it,
@@ -610,7 +641,8 @@ if (document.fonts) document.fonts.ready.then(() => { sizeTabs(); placePill(true
     try { hand.beginElement(); } catch (_) {}
     btn.classList.add('rainbow');   // at the same time as the hand
   };
-  const cycle = () => { clearTimeout(timer); if (!cur || cur.done || reduced) return; if (entered) ring(); timer = setTimeout(cycle, 6000); };
+  let rings = 0;   // three nudges on each visit to a project, then it rests
+  const cycle = () => { clearTimeout(timer); if (!cur || cur.done || reduced || rings >= 3) return; if (entered) { ring(); rings++; } timer = setTimeout(cycle, 6000); };
   // into the row of arrows of the card the project is in, before the arrows
   const place = () => {
     const nav = cur && cur.slide.closest('.glass.card').querySelector(':scope > .card-head .nav');
@@ -620,7 +652,7 @@ if (document.fonts) document.fonts.ready.then(() => { sizeTabs(); placePill(true
     // the open project: the one of them most of whose width is on screen (a neighbour peeking in beside it does not count)
     const next = all.reduce((a, p) => (p.vis > .5 && (!a || p.vis > a.vis) ? p : a), null);
     if (next === cur) return;
-    cur = next; clearTimeout(timer); clearTimeout(after); btn.classList.remove('rainbow', 'wave');
+    cur = next; rings = 0; clearTimeout(timer); clearTimeout(after); btn.classList.remove('rainbow', 'wave');
     if (cur) cur.done = false;   // a new visit: the light, the hand and the rainbow again
     moved = false;
     btn.classList.toggle('used', !!(cur && cur.done));   // its faint glow stops once it has been used
@@ -630,9 +662,13 @@ if (document.fonts) document.fonts.ready.then(() => { sizeTabs(); placePill(true
   };
   // Where each such project stands, measured from the screen itself (an IntersectionObserver misses slides inside the
   // sliding strips on narrow screens): how much of its width is on screen, and whether its interactive part is in view
-  const measure = () => {
+  let asked = 0;
+  const measure = () => { if (!asked) asked = requestAnimationFrame(measureNow); };   // at most once a frame
+  const measureNow = () => {
+    asked = 0;
     for (const p of all) {
-      const hidden = p.slide.closest('[aria-hidden="true"]'), r = p.slide.getBoundingClientRect();
+      if (p.slide.closest('[aria-hidden="true"]')) { p.vis = 0; p.there = false; continue; }   // a closed tab: nothing to measure
+      const hidden = false, r = p.slide.getBoundingClientRect();
       const across = r.width ? Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) / r.width : 0;
       p.vis = !hidden && r.bottom > 0 && r.top < innerHeight ? across : 0;
       const t = p.target.getBoundingClientRect(), up = Math.max(0, Math.min(t.bottom, innerHeight) - Math.max(t.top, 0));
@@ -641,9 +677,14 @@ if (document.fonts) document.fonts.ready.then(() => { sizeTabs(); placePill(true
     }
     update();
   };
-  setInterval(measure, 400);
+  // measured when something could have moved: a click, a key, a swipe, a resize, the history; and again as the
+  // slide and the tab finish moving in. Nothing runs while the page is left alone.
+  const soon = () => { measure(); for (const t of [450, 900]) setTimeout(measure, t); };   // and again once it has moved in
+  for (const ev of ['resize', 'popstate', 'hashchange']) addEventListener(ev, soon, true);
+  // a tab or a project opening (its panel or slide shown) is what moves a project; clicks and keys alone do not
+  new MutationObserver(soon).observe($('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
+  addEventListener('load', soon); soon();
   addEventListener('scroll', measure, { passive: true, capture: true });
-  addEventListener('click', () => setTimeout(measure, 650), true);
   btn.addEventListener('click', () => {
     if (!cur) return;
     const { slide, target } = cur;
@@ -714,21 +755,52 @@ await pause();
 // Each .thumbs lists its images as "file|caption;file|caption". Thumbnails load small;
 // the click opens the full image. An entry with no file is an empty slot for a later image.
 // A box marked data-dark has a "-dark" copy of each image, shown when the site is in dark mode.
+// a project's details line: each short part (a place, an office, the years) stays whole, with the dot after it, so
+// a name never breaks across two lines and no line starts with a dot; a long part may still wrap inside itself
+$$('.p-meta').forEach((p) => {
+  // a quoted name (“Magnum in Parvo”) stays whole
+  [...p.childNodes].filter((n) => n.nodeType === 3).forEach((n) => {
+    const bits = n.data.split(/(“[^”]{1,40}”|«[^»]{1,40}»|„[^“]{1,40}“)/); if (bits.length < 2) return;
+    n.replaceWith(...bits.map((b, k) => { if (!(k % 2)) return b; const q = document.createElement('span'); q.className = 'nobr'; q.textContent = b; return q; }));
+  });
+  const parts = []; let cur = [];
+  [...p.childNodes].forEach((n) => { cur.push(n); if (n.nodeName === 'I') { parts.push(cur); cur = []; } });
+  if (cur.length) parts.push(cur);
+  parts.forEach((ns) => {
+    const keep = document.createElement('span'); keep.className = ns.map((n) => n.textContent).join('').trim().length > 32 ? 'part' : 'part nobr';
+    ns[0].before(keep); keep.append(...ns); keep.after(' ');
+  });
+});
 $$('.p-meta i, .tag i').forEach((i) => {
   const p = i.previousSibling; if (!p || p.nodeType !== 3) return;
   const m = p.data.match(/(\S+)\s*$/); if (!m) return;
   const keep = document.createElement('span'); keep.className = 'nobr';
   p.data = p.data.slice(0, m.index); i.before(keep); keep.append(m[1] + '\u00a0', i);
 });
-// a card that scrolls inside fades at its bottom edge while there is more below; at the end, the fade goes
+// a card that scrolls inside shows an arrow at the middle of its bottom while there is more below; a click scrolls
+// down. It is checked when the card scrolls, changes size, or after a click or a key; not on a timer.
 {
   const SC = '.panel.fit .car-track > .slide, .panel.fit .card-scroll';
-  const upd = (el) => el.classList.toggle('fade-end', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
-  const all = () => $$(SC).forEach(upd);
-  addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches(SC)) upd(e.target); }, true);
-  const ro = new ResizeObserver(all);
+  const open = (card) => card.querySelector('.car-track > .slide:not([aria-hidden="true"])') || card.querySelector('.card-scroll');
+  const arrows = new Map();
+  $$('.panel.fit .wrap > .glass.card').forEach((card) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'more-down'; b.setAttribute('aria-label', t('Scroll down'));
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    b.addEventListener('click', (e) => { e.stopPropagation(); const sc = open(card); if (sc) sc.scrollBy({ top: sc.clientHeight * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+    card.append(b); arrows.set(card, b);
+  });
+  const upd = () => arrows.forEach((b, card) => {
+    if (card.closest('.panel[aria-hidden="true"]')) return;   // only the open tab's card is read
+    const sc = open(card); b.classList.toggle('on', !!sc && sc.scrollHeight - sc.clientHeight - sc.scrollTop > 4);
+  });
+  // read after the screen is drawn, so a tap never waits for it
+  let queued = false; const soon = () => { if (queued) return; queued = true; requestAnimationFrame(() => setTimeout(() => { queued = false; upd(); }, 0)); };
+  addEventListener('scroll', (e) => { if (e.target.matches && e.target.matches(SC)) soon(); }, true);
+  const ro = new ResizeObserver(soon);
   $$(SC).forEach((el) => { ro.observe(el); [...el.children].forEach((c) => ro.observe(c)); });
-  addEventListener('load', all); all();
+  // a tab or a project opening shows another card or slide
+  new MutationObserver(soon).observe($('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
+  addEventListener('load', soon); soon();
 }
 const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
 let lbSet = [], lbAt = 0, lbFrom = null;
@@ -737,16 +809,39 @@ $$('.thumbs').forEach(box => {
   const dark = box.hasAttribute('data-dark');
   const set = box.dataset.imgs.split(';').map(s => { const [f, c, ar] = s.split('|'); return { f: f.trim(), c: (c || '').trim(), ar: +ar || 0, dark }; });
   const row = box.classList.contains('row');
+  const slid = !!box.closest('.car-track > .slide');   // in a carousel: waits until its project is shown
   // A row keeps each image's proportions; capped so two phone screenshots do not grow huge.
   if (row) box.style.maxWidth = Math.round(set.reduce((t, s) => t + (s.ar || 1), 0) * 420) + 'px';
   box.innerHTML = set.map((s, k) => s.f
-    ? `<button class="thumb" type="button" data-k="${k}"${row ? ` style="flex:${s.ar || 1} 1 0"` : ''} aria-label="${t('Open image: {c}', { c: s.c })}"><img src="/assets/img/projects/thumbs/${themed(s)}.webp"${row ? ` width="${Math.round(600 * (s.ar || 1))}" height="600"` : ''}${dark ? ` data-f="${s.f}"` : ''} alt="${s.c}" loading="lazy" decoding="async"></button>`
+    ? `<button class="thumb" type="button" data-k="${k}"${row ? ` style="flex:${s.ar || 1} 1 0"` : ''} aria-label="${t('Open image: {c}', { c: s.c })}"><img src="/assets/img/projects/thumbs/${themed(s)}.webp"${row ? ` width="${Math.round(600 * (s.ar || 1))}" height="600"` : ''}${dark ? ` data-f="${s.f}"` : ''} alt="${s.c}" loading="lazy" decoding="async"${slid ? ' data-wait' : ''}></button>`
     : `<div class="thumb" aria-hidden="true"><span class="slot">${t('Image to come')}</span></div>`).join('');
   box.addEventListener('click', e => {
     const b = e.target.closest('button.thumb'); if (!b) return;
     openLb(set.filter(s => s.f), set.filter(s => s.f).indexOf(set[+b.dataset.k]), b);
   });
 });
+// a picture in a carousel waits (its address kept aside) until its project is the one shown in an open tab: opening
+// Architecture fetches the first project's pictures, the next ones as they come
+{
+  // a picture waits only for a closed tab, a project not shown or a hidden box (not for a wrapper that is merely
+  // decorative); copies made later (the About strip, the Writing card) are woken the same way
+  const CLOSED = '.panel[aria-hidden="true"], .slide[aria-hidden="true"], [hidden]';
+  $$('img[data-wait]').forEach((img) => { if (img.hasAttribute('src')) { img.dataset.src = img.getAttribute('src'); img.removeAttribute('src'); } });
+  const wake = () => $$('img[data-wait]').forEach((img) => {
+    if (img.closest(CLOSED)) return;
+    if (img.dataset.srcset && !img.getAttribute('srcset')) img.srcset = img.dataset.srcset;
+    if (img.dataset.src && !img.getAttribute('src')) img.src = img.dataset.src;   // unless something has set it meanwhile
+    img.removeAttribute('data-wait');
+  });
+  new MutationObserver(wake).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-hidden', 'hidden'] });
+  setTimeout(wake, 0);
+}
+// an animation that goes on and on moves only while some of it is on screen (and its tab is open)
+{
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('unseen', !e.isIntersecting)));
+  $$('.vb-plan, .b8-flip, .tw, .rb-ring, .card-head .arrow, .try').forEach((el) => { el.classList.add('unseen'); io.observe(el); });
+}
+$$('.vb-cut > svg').forEach((svg) => { const g = svg.cloneNode(true); g.classList.add('vb-glow'); svg.before(g); });
 let lbFlip = null;
 function showLb(k) {
   lbAt = (k + lbSet.length) % lbSet.length;
@@ -1104,7 +1199,10 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
       const on = isOpen();
       if (on !== shown) { shown = on; cv.classList.toggle('on', on); if (!on) { mouse = null; open.clear(); } paint(); }
     };
-    setInterval(check, 300); check();
+    // checked when something could have changed which project is in front (as for the hand above)
+    const soon = () => { check(); for (const t of [450, 900, 1500]) setTimeout(check, t); };
+    for (const ev of ['click', 'keydown', 'pointerup', 'resize', 'popstate', 'hashchange']) addEventListener(ev, soon, true);
+    check();
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !shown) return;
       // over the card, the nearest point on its edge
@@ -1129,8 +1227,14 @@ const darkOS = matchMedia('(prefers-color-scheme: dark)');
 const savedTheme = () => { try { return localStorage.getItem('theme'); } catch (_) { return null; } };
 // the app screenshots that have a dark copy change with the theme, in the row and in the open viewer
 function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  $$('.thumbs img[data-f]').forEach(img => { img.src = `/assets/img/projects/thumbs/${themed({ f: img.dataset.f, dark: true })}.webp`; });
+  // the closed tabs (off screen) are restyled when the phone is idle, not in the frame that answers the tap
+  const html = document.documentElement;
+  if (html.getAttribute('data-theme') !== t) {
+    html.classList.add('theming'); clearTimeout(applyTheme.t);
+    applyTheme.t = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => html.classList.remove('theming'), { timeout: 2000 }), 400);
+  }
+  html.setAttribute('data-theme', t);
+  $$('.thumbs img[data-f]').forEach(img => { const u = `/assets/img/projects/thumbs/${themed({ f: img.dataset.f, dark: true })}.webp`; if (img.hasAttribute('data-wait')) img.dataset.src = u; else img.src = u; });
   if (lb.classList.contains('open') && lbSet[lbAt]?.dark) lbImg.src = `/assets/img/projects/${themed(lbSet[lbAt])}.jpg`;
 }
 $('#themeBtn').addEventListener('click', () => {
@@ -1222,8 +1326,9 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
     prev.disabled = i === 0; next.disabled = i === n - 1;
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
     slides.forEach((s, j) => { s.setAttribute('aria-hidden', j !== i); s.inert = j !== i; });   // out of sight is out of reach
-    car.style.height = slides[i].offsetHeight + 'px';
-    if (i !== old) playLogos(car, (i < old ? 1 : -1) * (rtl ? -1 : 1));
+    // its height and its logo in the next frame, when the page is laid out anyway: the tap does not wait for them
+    const dir = (i < old ? 1 : -1) * (rtl ? -1 : 1), was = old;
+    requestAnimationFrame(() => { car.style.height = slides[i].offsetHeight + 'px'; if (i !== was) playLogos(car, dir); });
     onChange && onChange(i, old, fromUser);
   }
   prev.addEventListener('click', () => show(i - 1));
@@ -1292,7 +1397,7 @@ function typer(host, text, { speed = 30, lineGap = 240 } = {}) {
   out.append(txt, caret); host.append(ghost, out, hint);
   host.setAttribute('aria-label', text.slice(0, stop));
   let k = 0, timer = null, state = 'idle';
-  const wait4 = () => { k = stop; txt.data = text.slice(0, stop); state = 'waiting'; host.classList.add('waiting'); };
+  const wait4 = () => { k = stop; txt.data = text.slice(0, stop); state = 'waiting'; host.classList.remove('typing'); host.classList.add('waiting'); };
   const run = (to, then) => {
     const step = () => {
       k++; txt.data = text.slice(0, k);
@@ -1308,20 +1413,20 @@ function typer(host, text, { speed = 30, lineGap = 240 } = {}) {
     start() {
       if (state !== 'idle') return;
       if (reduced) { wait4(); return; }
-      state = 'typing';
+      state = 'typing'; host.classList.add('typing');
       run(stop, wait4);
     },
     reveal() {
       if (state !== 'waiting') return;
       host.classList.remove('waiting'); host.setAttribute('aria-label', text);
       if (reduced) { tw.finish(); return; }
-      state = 'revealing';
-      run(text.length, () => { state = 'done'; host.classList.add('done'); });
+      state = 'revealing'; host.classList.add('typing');
+      run(text.length, () => { state = 'done'; host.classList.remove('typing'); host.classList.add('done'); });
     },
     // leaving a limerick: the four lines stay; a fifth already on its way is completed
     finish() {
       clearTimeout(timer);
-      if (state === 'revealing') { txt.data = text; k = text.length; state = 'done'; host.classList.add('done'); }
+      if (state === 'revealing') { txt.data = text; k = text.length; state = 'done'; host.classList.remove('typing'); host.classList.add('done'); }
       else if (state === 'typing') wait4();
     },
   };
@@ -1417,20 +1522,21 @@ CARS.architecture = carousel({ car: $('#archCar'), trackEl: $('#archTrack'), pre
 CARS.design = carousel({ car: $('#desCar'), trackEl: $('#desTrack'), prev: $('#desPrev'), next: $('#desNext'), count: $('#desCount'), dots: $('#desDots') });
 CARS.writing = carousel({ car: $('#writCar'), trackEl: $('#writTrack'), prev: $('#writPrev'), next: $('#writNext'), count: $('#writCount'), dots: $('#writDots'), live: false, onChange: (i, old) => turnPage(i, old) });
 
-// Building 8: the button swaps the render for the animation of the motion (3.5 MB, loaded only
+// Building 8: the button swaps the render for the looping animation of the motion (loaded only
 // when asked for) and back
 $$('.b8-stage').forEach(st => {
   const btn = $('.b8-play', st), still = $('.b8-still', st), anim = $('.b8-anim', st);
   btn.addEventListener('click', () => {
     const on = btn.getAttribute('aria-pressed') !== 'true';
     btn.setAttribute('aria-pressed', on);
-    if (on) { anim.src = '/assets/img/projects/b8-motion.gif?' + Date.now(); anim.hidden = false; still.hidden = true; }
-    else { anim.hidden = true; anim.removeAttribute('src'); still.hidden = false; }
+    // the video is fetched the first time and then kept; it starts from the beginning each time and loops
+    if (on) { if (!anim.src) anim.src = '/assets/img/projects/b8-motion.mp4'; anim.currentTime = 0; anim.hidden = false; still.hidden = true; anim.play().catch(() => {}); }
+    else { anim.pause(); anim.hidden = true; still.hidden = false; }
   });
   btn.addEventListener('click', e => e.stopPropagation());
   const flip = st.parentElement.querySelector('.b8-flip');
   const set = () => [
-    anim.hidden ? { src: still.src, c: still.alt } : { src: anim.src, c: anim.alt },
+    { src: still.currentSrc || still.src, c: still.alt },
     { frames: $$('img', flip).map(i => i.src), c: flip.getAttribute('aria-label') },
   ];
   st.addEventListener('click', () => openLb(set(), 0, st));
@@ -1440,6 +1546,21 @@ $$('.b8-stage').forEach(st => {
 // A model zooms with the wheel only once it has been clicked (or touched, or a trackpad pinched on it): until then the
 // wheel scrolls the page past it, and a short note says how to zoom. Moving the pointer out of the model, or clicking
 // elsewhere, hands the wheel back to the page
+// a 3D model gives its graphics memory back when its tab closes, and takes it again (and draws itself) when the tab
+// opens; the shapes stay in memory, only the graphics card lets go
+function letGo(ren, box, redraw) {
+  const panel = box.closest('.panel'); if (!panel) return;
+  ren.domElement.addEventListener('webglcontextrestored', () => requestAnimationFrame(redraw));
+  new MutationObserver(() => {
+    const shut = panel.getAttribute('aria-hidden') === 'true', lost = ren.getContext().isContextLost();
+    if (shut && !lost) ren.forceContextLoss(); else if (!shut && lost) ren.forceContextRestore();
+  }).observe(panel, { attributes: true, attributeFilter: ['aria-hidden'] });
+}
+// the staircase lives in its own page: it is told when its tab closes and opens
+new MutationObserver((ms) => ms.forEach((m) => {
+  const shut = m.target.getAttribute('aria-hidden') === 'true';
+  m.target.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage(shut ? 'letgo' : 'comeback', location.origin); } catch (e) {} });
+})).observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
 const wheelOnly = (() => {
   let active = null;
   addEventListener('pointerdown', (e) => { active = e.target.closest ? e.target.closest('.b8-3d') : null; }, { capture: true, passive: true });
@@ -1493,7 +1614,7 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     const ctl = new OrbitControls(cam, ren.domElement);
     ctl.target.set(96, 11, -38); ctl.enablePan = false; ctl.minDistance = 25; ctl.maxDistance = 420; ctl.maxPolarAngle = Math.PI * .49; ctl.update();   // zooms in on the bar
     ren.domElement.style.touchAction = 'none';   // a drag that starts on the model turns it; outside it, the page scrolls
-    wheelOnly(box);
+    wheelOnly(box); letGo(ren, box, () => kick());
     const WHITE = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     const EDGE = new THREE.LineBasicMaterial({ color: '#94a3b8' }), THIN = new THREE.LineBasicMaterial({ color: '#b6c0ce' });
     const P = (x, y, z) => [x, z, -y];                           // the model's plan x, y and height z, in three's axes
@@ -1654,7 +1775,7 @@ $$('.ng-build').forEach(fig => {
     const ren = new THREE.WebGLRenderer({ antialias: true });
     ren.setPixelRatio(Math.min(2, devicePixelRatio)); box.prepend(ren.domElement);
     ren.domElement.style.touchAction = 'none';   // a drag that starts on the model turns it; outside it, the page scrolls
-    wheelOnly(box);
+    wheelOnly(box); letGo(ren, box, () => kick());
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1.6, 2, 5000);
     const P = (x, y, z) => [x, z, -y];                       // plan x (east), y (north), height z → three's axes
     cam.position.set(...P(-70, -125, 150));
@@ -1675,7 +1796,10 @@ $$('.ng-build').forEach(fig => {
     };
     function theme() {
       // the site draws the model in its light colours; in dark mode the page inverts the canvas, as it does for Building 8
-      const v = (n) => ({ '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#94a3b8', '--edge-strong': '#64748b', '--ground': '#eef1f5', '--street': '#dfe4eb' })[n];
+      // at night in neutral greys, so the inverted canvas has no blue cast
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const v = (n) => (dark ? { '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#a3a3a3', '--edge-strong': '#737373', '--ground': '#f0f0f0', '--street': '#e3e3e3' }
+        : { '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#94a3b8', '--edge-strong': '#64748b', '--ground': '#eef1f5', '--street': '#dfe4eb' })[n];
       ren.setClearColor(v('--stage'), 1);
       for (const k of ['face', 'shell', 'int', 'slab']) M[k].color.set(v('--face'));
       M.edge.color.set(v('--edge')); M.ghost.color.set(v('--edge'));
@@ -2078,9 +2202,11 @@ $$('.ng-build').forEach(fig => {
         else cur[k] = aim[k];
       }
       apply(); ren.render(scene, cam); placeLabels();
-      raf = moving || cur.ew > 0 || cur.ns > 0 ? requestAnimationFrame(tick) : 0;   // the glows keep running
+      raf = moving || (inView && (cur.ew > 0 || cur.ns > 0)) ? requestAnimationFrame(tick) : 0;   // the glows keep running while on screen
     }
-    function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+    function kick() { if (!raf && !box.closest('.panel[aria-hidden="true"]')) raf = requestAnimationFrame(tick); }   // not while its tab is closed
+    let inView = true;   // off the screen (or in a closed tab) the glowing routes wait
+    new IntersectionObserver((es) => { inView = es.some((e) => e.isIntersecting); if (inView) kick(); }).observe(box);
     function set(s) {
       step = s; range.value = s; out.value = `${s + 1} / ${STEPS.length || 5}`; ($('.ng-name', out.parentElement) || {}).textContent = STEPS[s] || ''; out.textContent = out.value; cap.textContent = CAPS[s] || '';
       aim.rise = s >= 1 ? 1 : 0; aim.open = s >= 2 ? 1 : 0; aim.ew = s >= 3 ? 1 : 0; aim.ns = s >= 4 ? 1 : 0; kick();
@@ -2105,6 +2231,7 @@ $$('.ng-build').forEach(fig => {
     ctl.addEventListener('change', kick);
     new ResizeObserver(size).observe(box);
     theme(); set(0); size();
+    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 });
 
@@ -2156,7 +2283,9 @@ scene.add(new THREE.Points(bGeo, grainMat));
     const sPts = new THREE.Points(sGeo, grainMat); sPts.frustumCulled = false; scene.add(sPts);
 
     /* ---------- the isosurface: every builder adds a round brush to a volume; marching cubes draws where it passes 0.5 ---------- */
-    const RES = 88, HV = 250;                     // cells per side; the volume is the ground's 1000 × 1000 and 250 high
+    // cells per side (on a phone 64, so recomputing the surface costs a phone about a third); the volume is the
+    // ground's 1000 × 1000 and 250 high
+    const SMALL = matchMedia('(pointer: coarse), (max-width: 760px)').matches, RES = SMALL ? 64 : 88, HV = 250;
     const solidMat = new THREE.MeshLambertMaterial({ color: '#f4f4f2' });
     const iso = new MarchingCubes(RES, solidMat, false, false, 90000);
     iso.isolation = .5; iso.scale.set(500, HV / 2, 500); iso.position.set(0, HV / 2, 0); scene.add(iso);
@@ -2164,7 +2293,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
     const F = iso.field, S2 = RES * RES;
     function splat(x, y, z) {
       // the brush is as round in metres as in cells allow: the volume's cells are 11 wide but only 3 high
-      const cx = x / 1000 * RES, cy = z / HV * RES, cz = y / 1000 * RES, r = 2.2, rz = 4.2;
+      const cx = x / 1000 * RES, cy = z / HV * RES, cz = y / 1000 * RES, r = 2.2 * RES / 88, rz = 4.2 * RES / 88;   // the same size in metres on any grid
       for (let k = Math.max(1, Math.floor(cz - r)); k <= Math.min(RES - 2, Math.ceil(cz + r)); k++)
         for (let j = Math.max(1, Math.floor(cy - rz)); j <= Math.min(RES - 2, Math.ceil(cy + rz)); j++)
           for (let i = Math.max(1, Math.floor(cx - r)); i <= Math.min(RES - 2, Math.ceil(cx + r)); i++) {
@@ -2234,7 +2363,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
     // colours from the page's tokens, so the field follows light and dark
     function theme() {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const v = (n) => (dark ? { '--stage': '#000000', '--ground-pt': '#ffffff', '--solid': '#f4f4f2', '--rover': '#9aa0a8', '--ring': '#ffffff', '--grain': '#cbd5e1' }
+      const v = (n) => (dark ? { '--stage': '#000000', '--ground-pt': '#ffffff', '--solid': '#f4f4f2', '--rover': '#a0a0a0', '--ring': '#ffffff', '--grain': '#d4d4d4' }
                              : { '--stage': '#ffffff', '--ground-pt': '#334155', '--solid': '#e6e8ec', '--rover': '#8a929c', '--ring': '#0f172a', '--grain': '#64748b' })[n];
       ren.setClearColor(v('--stage'), 1); groundMat.color.set(v('--ground-pt')); groundMat.opacity = dark ? .62 : .5;
       solidMat.color.set(v('--solid')); roverMat.color.set(v('--rover')); ringMat.color.set(v('--ring')); grainMat.color.set(v('--grain'));
@@ -2274,7 +2403,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
       if (vel.lengthSq()) roll.rotateOnWorldAxis(new THREE.Vector3(vel.y, 0, -vel.x).normalize(), vel.length() / BALL);
       rover.position.set(...P(loc.x, loc.y, BALL + lift));
       // left alone for five seconds, the rover stops building
-      if (build && !demo && performance.now() - lastAim > 5000) setBuild(false);
+      /* Build stays on until it is turned off */
       if (build) {
         // the laser rests on whatever is under it, so the form grows upwards from where it was started
         if (frame % 8 === 0) laser.z = topAt(laser.x, laser.y);
@@ -2413,15 +2542,29 @@ scene.add(new THREE.Points(bGeo, grainMat));
     new ResizeObserver(size).observe(box); size();
     say();
     // it runs only while it is on screen
-    let running = false;
+    // it draws only while something moves (the demo, the rover, the laser, the spray, a growing form, the view);
+    // half a second with nothing moving and it rests until a touch, a key or a button wakes it
+    let running = false, seen = false, still = 0;
+    const shown = () => seen && !box.closest('[aria-hidden="true"]');   // on screen, and its project is the one shown
+    // a finger or a click elsewhere on the page: it waits a moment, so that tap is answered first
+    let hold = 0;
+    addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) hold = performance.now() + 250; }, { capture: true, passive: true });
     function loop() {
-      if (!running) return;
+      if (!shown()) { running = false; return; }
+      if (performance.now() < hold) { requestAnimationFrame(loop); return; }
       if (demo) demoStep();
       step();
       ren.render(scene, cam);
+      const busy = demo || build || held.size || vel.lengthSq() > 0 || ring.visible || isoDirty || lift !== restLift(loc.x, loc.y) || sAge.some((a) => a < FLY);
+      still = busy ? 0 : still + 1;
+      if (still > 30) { running = false; return; }
       requestAnimationFrame(loop);
     }
-    new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on && !running) { running = true; requestAnimationFrame(loop); } else if (!on) { running = false; held.clear(); } }).observe(box);
+    const wake = () => { still = 0; if (shown() && !running) { running = true; requestAnimationFrame(loop); } };
+    // when it comes into view it starts drawing after the tap that brought it there has been shown
+    new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); if (seen) requestAnimationFrame(() => setTimeout(wake, 0)); else held.clear(); }).observe(box);
+    ctl.addEventListener('change', wake);
+    for (const ev of ['pointerdown', 'pointermove', 'wheel', 'click', 'keydown']) addEventListener(ev, wake, { capture: true, passive: true });
   }
 });
 
@@ -2631,7 +2774,7 @@ $$('.city-build').forEach(fig => {
     ]);
     const ren = new THREE.WebGLRenderer({ antialias: true });
     // drawn finer than the screen, so its many one-pixel lines read thinner
-    ren.setClearColor('#ffffff', 1); ren.setPixelRatio(Math.min(4, Math.max(3, devicePixelRatio * 2))); box.append(ren.domElement);
+    ren.setClearColor('#ffffff', 1); box.append(ren.domElement);
     const [EX, EY] = D.size, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1000, 30000);
     // the render's camera: a long lens from far off (fitted to the render: its far edge, front corners and the ring's
     // centre land where they do in the picture); its width of view is kept at every size, so a resized window shows
@@ -2641,7 +2784,7 @@ $$('.city-build').forEach(fig => {
     cam.position.set(2411, 5000, 11250); ctl.target.set(2411, 0, -1000);
     ctl.enablePan = false; ctl.minDistance = 3000; ctl.maxDistance = 30000; ctl.maxPolarAngle = Math.PI * .46; ctl.update();
     ren.domElement.style.touchAction = 'none';   // a drag that starts on the model turns it; outside it, the page scrolls
-    wheelOnly(box);
+    wheelOnly(box); letGo(ren, box, () => kick());
     const WHITE = new THREE.MeshBasicMaterial({ color: '#fff', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     // nine thousand buildings: their lines a shade lighter than the other models', or the city reads as grey (and a
     // touch stronger than they were, so the outlines still read in the dark)
@@ -2689,7 +2832,10 @@ $$('.city-build').forEach(fig => {
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
     function set(v) { batches.forEach((b, i) => { b.target = i < v ? 1 : 0; }); out.value = out.textContent = v + ' %'; say(batches[v - 1].ph); kick(); if (v >= STEPS) fig.dispatchEvent(new Event('built')); }   // built: the story may now offer the render
     batches.forEach((b, i) => { b.s = b.target = i < +range.value ? 1 : 0; });
-    function size() { const r = box.getBoundingClientRect(); if (!r.width) return; ren.setSize(r.width, r.height); cam.aspect = r.width / r.height; cam.fov = 2 * Math.atan(Math.tan(HFOV / 2) / cam.aspect) * 180 / Math.PI; cam.updateProjectionMatrix(); kick(); }
+    function size() { const r = box.getBoundingClientRect(); if (!r.width) return;
+      // the fine lines are drawn at 3-4x on a large box; a small one (a phone) is drawn at the screen's own sharpness
+      ren.setPixelRatio(r.width < 600 ? Math.min(2, devicePixelRatio) : Math.min(4, Math.max(3, devicePixelRatio * 2)));
+      ren.setSize(r.width, r.height); cam.aspect = r.width / r.height; cam.fov = 2 * Math.atan(Math.tan(HFOV / 2) / cam.aspect) * 180 / Math.PI; cam.updateProjectionMatrix(); kick(); }
     ctl.addEventListener('change', kick);
     range.addEventListener('input', () => set(+range.value));
     new ResizeObserver(size).observe(box);
@@ -3334,12 +3480,9 @@ const onFirstShow = {
 };
 // Slides sit off-screen inside the slider, where lazy loading never fires.
 function loadAppImages() { $$('#apps img[loading="lazy"]').forEach(img => { img.loading = 'eager'; }); }
-if (document.readyState === 'complete') setTimeout(loadAppImages, 1500); else addEventListener('load', () => setTimeout(loadAppImages, 1500));
-// the map library fetched quietly once the page has loaded, so the Archive's map is quick when it is opened
-const fetchMapLibs = () => ['https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js', 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js']
-  .forEach((href) => { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.crossOrigin = 'anonymous'; l.href = href; document.head.append(l); });
-// (once the greeting has long gone: nothing else then is still arriving while the page is first looked at)
-if (document.readyState === 'complete') setTimeout(initMap, 2500); else addEventListener('load', () => setTimeout(initMap, 2500));
+// fetched as the pointer or a finger comes to the Apps tab (or the tab is reached with the keys), so they are there when
+// it opens; opening the tab any other way fetches them too (onFirstShow above)
+{ const appsTab = $('.tab[data-tab="apps"]'); if (appsTab) for (const ev of ['pointerenter', 'touchstart', 'focus']) appsTab.addEventListener(ev, loadAppImages, { once: true, passive: true }); }
 
 const [startTab, startSlide] = (document.documentElement.dataset.start || '').split('/');
 await pause();
@@ -3413,14 +3556,23 @@ await pause();
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dex-item'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', it.title);
     b.append(copyLogo(it.logo)); b.dataset.i = i; flow.append(b); return b;
   });
-  const GAP = () => (flow.clientWidth < 520 ? 74 : 92);
+  let fw = flow.clientWidth;   // measured when the strip changes size, never while it moves
+  const GAP = () => (fw < 520 ? 74 : 92);
   let pos = 0, vel = 0, drift = !reduced, target = null, raf = 0, last = 0;
+  // it drifts for 3 seconds and rests for 3 (settling on a tile), over and over until the visitor takes it, and only
+  // while it can be seen
+  let driftOn = true, seen = false, phase = 0;
+  const step = () => {
+    clearTimeout(phase); if (!drift || !seen) return;
+    driftOn = !driftOn; if (!driftOn) target = Math.ceil(pos - 1e-6);
+    kick(); phase = setTimeout(step, 3000);
+  };
   let touched = false, shown = -1, played = -1;   // once the visitor takes the strip, the words follow the tile in the middle
   const wrap = (d) => ((d % N) + N + N / 2) % N - N / 2;
   // the tiles keep their shape: the further from the middle, the smaller, nothing turned
   let drawn = 0;
   function place() {
-    const g = GAP(), TILE = flow.clientWidth < 520 ? 56 : 64, MAX = TILE * 1.14;
+    const g = GAP(), TILE = fw < 520 ? 56 : 64, MAX = TILE * 1.14;
     // every tile is laid out once, at the size of the one in the middle, and only scaled down from there: a scale
     // moves without laying the page out again, so the strip runs smoothly, and shrinking keeps every logo sharp
     if (drawn !== MAX) { drawn = MAX; tiles.forEach((t) => t.style.setProperty('--sz', MAX.toFixed(1) + 'px')); }
@@ -3428,9 +3580,10 @@ await pause();
       const d = wrap(i - pos), a = Math.abs(d);
       const x = d * g * (1 - Math.min(a, 4) * .07), s = 1.14 - Math.min(a, 3.5) * .15;
       t.style.transform = `translate(-50%, -50%) translateX(${x.toFixed(2)}px) scale(${(s / 1.14).toFixed(4)})`;
-      t.style.opacity = (a > 4.6 ? 0 : a > 4.2 ? .55 * (4.6 - a) / .4 : 1 - Math.max(0, a - 3.2) * .45).toFixed(2);
-      t.style.zIndex = 100 - Math.round(a * 10);
-      t.tabIndex = a < .5 ? 0 : -1;
+      t.style.opacity = (a > 4.6 ? 0 : a > 4.4 ? .5 * (4.6 - a) / .2 : Math.max(.5, 1 - Math.max(0, a - 3.2) * .45)).toFixed(2);   // the end ones at half, never fainter
+      const z = 100 - Math.round(a * 10), ti = a < .5 ? 0 : -1;   // written only when they change
+      if (t._z !== z) { t._z = z; t.style.zIndex = z; }
+      if (t._ti !== ti) { t._ti = ti; t.tabIndex = ti; }
     });
   }
   const middle = () => ((Math.round(pos) % N) + N) % N;
@@ -3438,9 +3591,9 @@ await pause();
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     if (target !== null) { const d = wrap(target - pos); pos += d * Math.min(1, dt * 9); if (Math.abs(d) < .002) { pos = target; target = null; } }
     else if (!dragging && Math.abs(vel) > .02) { pos += vel * dt; vel *= Math.pow(.04, dt); if (Math.abs(vel) <= .02) { vel = 0; if (!drift) target = Math.round(pos); } }
-    else if (drift && !dragging) pos += dt * .32;
+    else if (drift && driftOn && !dragging) pos += dt * .32;
     place();
-    const moving = (drift || dragging || target !== null || Math.abs(vel) > .02) && !flow.hidden;
+    const moving = ((drift && driftOn && seen) || dragging || target !== null || Math.abs(vel) > .02) && !flow.hidden;
     if (touched) { const c = middle(); if (c !== shown) tell(c); if (!moving && played !== c) play(c); }
     raf = moving ? requestAnimationFrame(frame) : 0;
   }
@@ -3548,8 +3701,11 @@ await pause();
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; search(); } });
 
   // the strip moves only while it can be seen
-  new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) kick(); }).observe(flow);
-  new ResizeObserver(() => place()).observe(flow);
+  new IntersectionObserver((es) => {
+    seen = es.some((e) => e.isIntersecting); clearTimeout(phase);
+    if (seen) { kick(); phase = setTimeout(step, 3000); }
+  }, { threshold: .2 }).observe(flow);
+  new ResizeObserver(() => { fw = flow.clientWidth; place(); }).observe(flow);
   place();
   // a finished animation can stay a picture drawn at the size it ran at, and turn blurry as its tile grows; once
   // done, its last frame is written onto the element and the animation let go, so the logo is drawn sharp at any size
@@ -3577,7 +3733,198 @@ await pause();
 
 if (!location.hash && startTab) { go(startTab, { push: false }); if (CARS[startTab] && +startSlide) CARS[startTab].show(+startSlide, false); }
 else go(location.hash.slice(1) || DEFAULT, { push: false });
+// a link that ends in a tab's name (#architecture) makes the browser jump down to that tab's section, under the
+// header; the tab opens at its top instead, unless the visitor has already started scrolling
+if (location.hash) {
+  let touched = false;
+  for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { touched = true; }, { once: true, passive: true });
+  const top = () => { if (!touched) scrollTo(0, 0); };
+  top(); requestAnimationFrame(top); addEventListener('load', top, { once: true });
+}
+await pause();
+/* ================= from the trial (December 2026) ================= */
+// buttons that sit on pictures turn dark on a light picture and light on a dark one: it looks at the pixels under each
+// button (or, off the picture, at the background behind it), only when something under a button could have changed
+(() => {
+  const SEL = '.lb.open .lb-btn, .vb-pa, .b8-play';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 8;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const lum = (r, g, b) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const rgb = (s) => { const m = s.match(/[\d.]+/g); return m ? m.map(Number) : null; };
+  // a 3D view cannot be read once drawn, and a see-through background says nothing: then the theme decides
+  const themeLum = () => { const th = document.documentElement.dataset.theme; return (th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? 0 : 1; };
+  const under = (btn) => {
+    const r = btn.getBoundingClientRect();
+    const old = btn.style.pointerEvents; btn.style.pointerEvents = 'none';
+    const stack = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    btn.style.pointerEvents = old;
+    for (const el of stack) {
+      if (el === btn || btn.contains(el)) continue;
+      if (/^(IMG|VIDEO|CANVAS)$/.test(el.tagName)) {
+        const ir = el.getBoundingClientRect(); if (!ir.width) continue;
+        const nw = el.naturalWidth || el.videoWidth || el.width, nh = el.naturalHeight || el.videoHeight || el.height;
+        if (!nw || !nh) continue;
+        const sx = (r.left - ir.left) / ir.width * nw, sy = (r.top - ir.top) / ir.height * nh;
+        const sw = r.width / ir.width * nw, sh = r.height / ir.height * nh;
+        try {
+          cx.clearRect(0, 0, 8, 8); cx.drawImage(el, Math.max(0, sx), Math.max(0, sy), Math.max(1, sw), Math.max(1, sh), 0, 0, 8, 8);
+          const d = cx.getImageData(0, 0, 8, 8).data; let s = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) { s += lum(d[i], d[i + 1], d[i + 2]); n++; }
+          if (n) return s / n;
+          if (el.tagName === 'CANVAS') return themeLum();
+        } catch (e) { /* a picture from another site cannot be read */ }
+        continue;
+      }
+      const c = rgb(getComputedStyle(el).backgroundColor);
+      if (c && (c.length < 4 || c[3] > 0.5)) return lum(c[0], c[1], c[2]);
+    }
+    return themeLum();
+  };
+  const check = () => {
+    document.querySelectorAll(SEL).forEach((b) => {
+      const r = b.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      const t = under(b) > 0.55 ? 'dark' : 'light';
+      // the first answer is taken at once; after that a change must be seen twice, 0.4 s apart, so a picture still
+      // drawing cannot make it flip and flip back
+      if (!b.dataset.tone) { b.dataset.tone = t; return; }
+      if (b.dataset.tone === t) { delete b._want; return; }
+      const now = performance.now();
+      if (b._want && b._want.t === t && now - b._want.at >= 400) { b.dataset.tone = t; delete b._want; }
+      else if (!b._want || b._want.t !== t) { b._want = { t, at: now }; setTimeout(soon, 450); }
+    });
+  };
+  // after the screen is drawn, at most once a frame
+  let queued = false;
+  const soon = () => { if (queued) return; queued = true; requestAnimationFrame(() => setTimeout(() => { queued = false; check(); }, 0)); };
+  const later = () => { soon(); setTimeout(soon, 450); setTimeout(soon, 900); };
+  addEventListener('load', soon, true);
+  addEventListener('scroll', soon, true);
+  addEventListener('resize', soon);
+  addEventListener('click', later, true);
+  addEventListener('keydown', later, true);
+  soon();
+})();
+// Extended Threads: its mouse controls drawn as a mouse, each button labelled with what it does
+(() => {
+  const keys = document.querySelector('.et-keys'); if (!keys) return;
+  const rows = [...keys.children];
+  const pick = (i) => rows[i] && rows[i].querySelector('dd').textContent;
+  const L = pick(1), R = pick(3), W = pick(4);
+  [rows[1], rows[3], rows[4]].forEach((r) => r && r.remove());
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; };
+  const svg = mk('svg', { viewBox: '0 0 260 60', class: 'et-mouse', role: 'img', 'aria-label': t('Mouse: left button {l}, right button {r}, wheel {w}', { l: L, r: R, w: W }) });
+  const cx = 130;
+  svg.append(mk('path', { d: `M${cx - 13} 28.5v-5.5a13 13 0 0 1 13-13v18.5z`, class: 'm-fill' }));
+  svg.append(mk('rect', { x: cx - 13, y: 10, width: 26, height: 44, rx: 13, class: 'm-line' }));
+  svg.append(mk('path', { d: `M${cx - 13} 28.5h26M${cx} 10v18.5`, class: 'm-line' }));
+  svg.append(mk('rect', { x: cx - 2, y: 14.5, width: 4, height: 8.5, rx: 2, class: 'm-wheel' }));
+  svg.append(mk('path', { d: `M${cx - 7} 19H${cx - 34}`, class: 'm-lead' }));
+  svg.append(mk('path', { d: `M${cx + 7} 19H${cx + 34}`, class: 'm-lead' }));
+  svg.append(mk('path', { d: `M${cx} 14.5V4H${cx + 34}`, class: 'm-lead' }));
+  [[cx - 7, 19], [cx + 7, 19], [cx, 14.5]].forEach(([x, y]) => svg.append(mk('circle', { cx: x, cy: y, r: 1.5, class: 'm-dot' })));
+  svg.append(mk('text', { x: cx - 38, y: 23, 'text-anchor': 'end' }, L));
+  svg.append(mk('text', { x: cx + 38, y: 23 }, R));
+  svg.append(mk('text', { x: cx + 38, y: 8 }, W));
+  // the keys stay on the left, one under the other; the mouse goes to their right, or under them when there is no room
+  const col = document.createElement('div'); col.className = 'et-kcol';
+  [...keys.children].forEach((r) => col.append(r));
+  const box = document.createElement('div'); box.className = 'et-mouse-row'; box.append(svg);
+  keys.append(col, box);
+})();
+// Writing: the sheet aged. Over the fine crumples a fine grain, edges and corners yellowed by age, and a few small
+// spots; drawn once Writing is open, for the sheet's size, and again only when that size changes
+(() => {
+  const writing = document.getElementById('writing'); if (!writing) return;
+  let made = '', url = '';
+  const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const draw = (W, H) => {
+    const k = 2, w = Math.ceil(W / k), h = Math.ceil(H / k);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), R = rnd(7), A = .6;   // A: how strong the age is
+    const img = g.createImageData(w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = R(); if (v < .5) { d[i + 3] = (.5 - v) * 22 * A; } else { d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = (v - .5) * 16 * A; } }
+    g.putImageData(img, 0, 0);
+    const edge = (x0, y0, x1, y1, a) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(150,110,45,${a * A})`); gr.addColorStop(1, 'rgba(150,110,45,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
+    edge(0, 0, 26, 0, .16); edge(w, 0, w - 26, 0, .16); edge(0, 0, 0, 22, .14); edge(0, h, 0, h - 26, .18);
+    for (const [px, py] of [[0, 0], [w, 0], [0, h], [w, h]]) { const gr = g.createRadialGradient(px, py, 0, px, py, 70); gr.addColorStop(0, `rgba(130,90,35,${.22 * A})`); gr.addColorStop(1, 'rgba(130,90,35,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+    for (let n = 0; n < Math.round(w * h / 9000); n++) { const x = R() * w, y = R() * h, r = 1 + R() * 3.5; g.fillStyle = `rgba(140,100,40,${(.04 + R() * .07) * A})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    return new Promise((ok) => cv.toBlob((b) => ok(URL.createObjectURL(b)), 'image/webp', .9));
+  };
+  const update = () => {
+    if (writing.getAttribute('aria-hidden') === 'true') return;   // drawn when Writing opens, not before
+    const card = writing.querySelector('.glass.card'); if (!card) return;
+    const W = card.clientWidth, H = parseFloat(writing.style.getPropertyValue('--ph')) || card.clientHeight;
+    if (!W || !H || made === W + 'x' + H) return;
+    made = W + 'x' + H;
+    draw(W, H).then((u) => { if (url) URL.revokeObjectURL(url); url = u; writing.style.setProperty('--paper2', `url("${u}")`); });
+  };
+  new MutationObserver(update).observe(writing, { attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
+  update();
+})();
+// Writing on a computer: the whole sheet scrolls as one page; the row at the top with the hand button lies over the
+// top of the text and moves up with it, so nothing stays behind and no empty band is left
+(() => {
+  const mq = matchMedia('(min-width:901px)');
+  const card = document.querySelector('#writing .wrap > .glass.card'); if (!card) return;
+  const head = card.querySelector(':scope > .card-head'), car = card.querySelector(':scope > .car');
+  if (!head || !car) return;
+  const slides = [...car.querySelectorAll('.car-track > .slide')];
+  const open = () => slides.find((x) => x.getAttribute('aria-hidden') !== 'true');
+  const st = document.createElement('style'); document.head.append(st);
+  let key = '';
+  const layout = () => {
+    if (!mq.matches) { if (key) { st.textContent = ''; key = ''; } return; }
+    const cs = getComputedStyle(card), pt = parseFloat(cs.paddingTop), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
+    const hh = head.offsetHeight, k = [pt, pl, pr, hh].join();
+    if (k === key) return; key = k;
+    st.textContent = `@media (min-width:901px){
+  #writing .wrap > .glass.card > .card-head{position:absolute; top:${pt}px; left:${pl}px; right:${pr}px; z-index:4; margin:0}
+  #writing .wrap > .glass.card > .car{margin-top:${-pt}px}
+  #writing .wrap > .glass.card > .car > .car-track > .slide{padding-top:${pt + hh + 18}px !important}
+}`;
+  };
+  const sync = () => { const s = open(); head.style.transform = mq.matches && s && s.scrollTop ? `translateY(${-s.scrollTop}px)` : ''; };
+  card.addEventListener('scroll', sync, { capture: true, passive: true });
+  new MutationObserver(sync).observe(card, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
+  head.addEventListener('wheel', (e) => { if (!mq.matches) return; const s = open(); if (s) { s.scrollBy(0, e.deltaY); e.preventDefault(); } }, { passive: false });
+  new ResizeObserver(() => { layout(); sync(); }).observe(card);
+  mq.addEventListener('change', () => { layout(); sync(); });
+  layout(); sync();
+})();
+
 booted();
 // for anything that builds on the page (the previews): all of it has started
 document.dispatchEvent(new Event('site-ready'));
+});
+
+// (outside the start-up above, so it is in place before anything starts and before a picture is fetched)
+// A closed tab is never on screen: nothing in it loads, plays or moves, not even while a phone's row of tabs slides
+// past it on the way to another. Whatever watches for something coming into view is told "not in view" while its tab
+// is closed, and is asked again when the tab opens or closes.
+(() => {
+  const IO = window.IntersectionObserver; if (!IO) return;
+  const shut = (el) => !!(el.closest && el.closest('.panel[aria-hidden="true"]'));
+  const off = (e) => ({ target: e.target, time: e.time, rootBounds: e.rootBounds, boundingClientRect: e.boundingClientRect, intersectionRect: new DOMRectReadOnly(), intersectionRatio: 0, isIntersecting: false });
+  const all = new Set();
+  window.IntersectionObserver = class extends IO {
+    constructor(cb, opts) { super((es, o) => cb(es.map((e) => (e.isIntersecting && shut(e.target) ? off(e) : e)), o), opts); this._t = new Set(); all.add(this); }
+    observe(t) { this._t.add(t); super.observe(t); }
+    unobserve(t) { this._t.delete(t); super.unobserve(t); }
+    disconnect() { this._t.clear(); super.disconnect(); }
+  };
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      const p = m.target; if (!p.classList || !p.classList.contains('panel')) continue;
+      for (const o of all) for (const t of o._t) if (p.contains(t)) { IO.prototype.unobserve.call(o, t); IO.prototype.observe.call(o, t); }
+    }
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
+})();
+// Every picture in a closed tab waits, its address kept aside, until the tab is opened (and, inside it, until its
+// project is shown and its box is not hidden); see "waiting" further down
+document.querySelectorAll('main .panel img[src], main .panel img[srcset]').forEach((img) => {
+  if (!img.closest('.panel[aria-hidden="true"], .slide[aria-hidden="true"], [hidden]')) return;
+  img.setAttribute('data-wait', '');
+  if (img.hasAttribute('src')) { img.dataset.src = img.getAttribute('src'); img.removeAttribute('src'); }
+  if (img.hasAttribute('srcset')) { img.dataset.srcset = img.getAttribute('srcset'); img.removeAttribute('srcset'); }
 });
