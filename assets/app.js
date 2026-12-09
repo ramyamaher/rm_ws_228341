@@ -885,7 +885,12 @@ $$('.thumbs').forEach(box => {
 // an animation that goes on and on moves only while some of it is on screen (and its tab is open)
 {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('unseen', !e.isIntersecting)));
-  $$('.vb-plan, .b8-flip, .tw, .rb-ring, .card-head .arrow, .try').forEach((el) => { el.classList.add('unseen'); io.observe(el); });
+  $$('.b8-flip, .tw').forEach((el) => { el.classList.add('unseen'); io.observe(el); });
+  // a hint (the Venice plan's dots and arrows, a slider's ring, the punchline, the project arrows, the Interactive
+  // button) starts only once it is itself on screen, nearly whole and below the header, so its three plays are seen
+  const hint = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('unseen', !e.isIntersecting)),
+    { threshold: .9, rootMargin: '-' + header.offsetHeight + 'px 0px 0px 0px' });
+  $$('.vb-dot, .vb-cut, .rb-ring, .tw .reveal, .card-head .arrow, .try').forEach((el) => { el.classList.add('unseen'); hint.observe(el); });
 }
 $$('.vb-cut > svg').forEach((svg) => { const g = svg.cloneNode(true); g.classList.add('vb-glow'); svg.before(g); });
 let lbFlip = null;
@@ -1668,7 +1673,7 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     const breathe = () => new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
     wheelOnly(box); letGo(ren, box, () => { try { kick(); } catch (e) { /* not built yet */ } });
     const WHITE = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-    const EDGE = new THREE.LineBasicMaterial({ color: '#94a3b8' }), THIN = new THREE.LineBasicMaterial({ color: '#b6c0ce' });
+    const EDGE = new THREE.LineBasicMaterial({ color: '#a3a3a3' }), THIN = new THREE.LineBasicMaterial({ color: '#b6c0ce' });
     const P = (x, y, z) => [x, z, -y];                           // the model's plan x, y and height z, in three's axes
     const segs = [], thin = [];
     const edges = (g, ang = 30, into = segs) => { const p = new THREE.EdgesGeometry(g, ang).attributes.position.array; for (let i = 0; i < p.length; i++) into.push(p[i]); };
@@ -1847,21 +1852,21 @@ $$('.ng-build').forEach(fig => {
     /* ---------- materials, coloured from the page's tokens so the model follows light and dark ---------- */
     const face = (o = {}) => new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...o });
     const M = {
-      face: face(), edge: new THREE.LineBasicMaterial({ color: '#94a3b8' }),
-      shell: face({ transparent: true }), shellEdge: new THREE.LineBasicMaterial({ color: '#64748b', transparent: true }),
-      int: face({ transparent: true, opacity: 0 }), intEdge: new THREE.LineBasicMaterial({ color: '#64748b', transparent: true, opacity: 0 }),
+      face: face(), edge: new THREE.LineBasicMaterial({ color: '#a3a3a3' }),
+      shell: face({ transparent: true }), shellEdge: new THREE.LineBasicMaterial({ color: '#6b6b6b', transparent: true }),
+      int: face({ transparent: true, opacity: 0 }), intEdge: new THREE.LineBasicMaterial({ color: '#6b6b6b', transparent: true, opacity: 0 }),
       slab: face({ transparent: true, opacity: 0, depthWrite: false }),
-      ghost: new THREE.LineDashedMaterial({ color: '#94a3b8', dashSize: 1.6, gapSize: 1.2 }),
-      ground: new THREE.MeshBasicMaterial({ color: '#eef1f5', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
-      lid: new THREE.MeshBasicMaterial({ color: '#eef1f5', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
-      street: new THREE.MeshBasicMaterial({ color: '#dfe4eb', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+      ghost: new THREE.LineDashedMaterial({ color: '#a3a3a3', dashSize: 1.6, gapSize: 1.2 }),
+      ground: new THREE.MeshBasicMaterial({ color: '#f0f0f0', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+      lid: new THREE.MeshBasicMaterial({ color: '#f0f0f0', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+      street: new THREE.MeshBasicMaterial({ color: '#e4e4e4', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     };
     function theme() {
       // the site draws the model in its light colours; in dark mode the page inverts the canvas, as it does for Building 8
       // at night in neutral greys, so the inverted canvas has no blue cast
       const dark = document.documentElement.dataset.theme === 'dark';
       const v = (n) => (dark ? { '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#a3a3a3', '--edge-strong': '#737373', '--ground': '#f0f0f0', '--street': '#e3e3e3' }
-        : { '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#94a3b8', '--edge-strong': '#64748b', '--ground': '#eef1f5', '--street': '#dfe4eb' })[n];
+        : { '--stage': '#ffffff', '--face': '#ffffff', '--edge': '#a3a3a3', '--edge-strong': '#6b6b6b', '--ground': '#f0f0f0', '--street': '#e4e4e4' })[n];
       ren.setClearColor(v('--stage'), 1);
       for (const k of ['face', 'shell', 'int', 'slab']) M[k].color.set(v('--face'));
       M.edge.color.set(v('--edge')); M.ghost.color.set(v('--edge'));
@@ -2340,7 +2345,7 @@ $$('.et-build').forEach(fig => {
     let nB = 0, sHead = 0;
     const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bGeo.setDrawRange(0, 0);
     const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const grainMat = new THREE.PointsMaterial({ color: '#64748b', size: 2.4, sizeAttenuation: false });   // loose material in grey: only the laser is red
+    const grainMat = new THREE.PointsMaterial({ color: '#6b6b6b', size: 2.4, sizeAttenuation: false });   // loose material in grey: only the laser is red
 scene.add(new THREE.Points(bGeo, grainMat));
     const sPts = new THREE.Points(sGeo, grainMat); sPts.frustumCulled = false; scene.add(sPts);
 
@@ -2426,7 +2431,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
     function theme() {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       const v = (n) => (dark ? { '--stage': '#000000', '--ground-pt': '#ffffff', '--solid': '#f4f4f2', '--rover': '#a0a0a0', '--ring': '#ffffff', '--grain': '#d4d4d4' }
-                             : { '--stage': '#ffffff', '--ground-pt': '#334155', '--solid': '#e6e8ec', '--rover': '#8a929c', '--ring': '#0f172a', '--grain': '#64748b' })[n];
+                             : { '--stage': '#ffffff', '--ground-pt': '#3d3d3d', '--solid': '#e8e8e8', '--rover': '#8f8f8f', '--ring': '#171717', '--grain': '#6b6b6b' })[n];
       ren.setClearColor(v('--stage'), 1); groundMat.color.set(v('--ground-pt')); groundMat.opacity = dark ? .62 : .5;
       solidMat.color.set(v('--solid')); roverMat.color.set(v('--rover')); ringMat.color.set(v('--ring')); grainMat.color.set(v('--grain'));
     }
@@ -3857,6 +3862,21 @@ if (location.hash) {
   top(); requestAnimationFrame(top); addEventListener('load', top, { once: true });
 }
 await pause();
+// Hints stop the moment they are used: a touch, a click or a key on what a hint points at ends its pulsing at once
+// (the Venice plan's dots and arrows together; the arrows and the Interactive button of a project together; a
+// slider's ring; the punchline). Each plays three times at most anyway (site.css)
+{
+  const off = (els) => els.forEach((el) => el.classList.add('hint-off'));
+  const used = (e) => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    const plan = t.closest('.vb-plan'); if (plan) off(plan.querySelectorAll('.vb-dot, .vb-cut'));
+    const head = t.closest('.card-head'); if (head) off(head.querySelectorAll('.arrow, .try'));
+    const own = t.closest('.arrow, .try, .reveal'); if (own) off([own]);
+    if (t.matches('input[type="range"]') && t.parentElement) off(t.parentElement.querySelectorAll('.rb-ring'));
+  };
+  document.addEventListener('pointerdown', used, { capture: true, passive: true });
+  document.addEventListener('keydown', used, { capture: true });
+}
 /* ================= from the trial (December 2026) ================= */
 // buttons that sit on pictures turn dark on a light picture and light on a dark one: it looks at the pixels under each
 // button (or, off the picture, at the background behind it), only when something under a button could have changed
