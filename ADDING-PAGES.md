@@ -72,6 +72,9 @@ Movement
   Extended Threads is the one exception: it keeps what the visitor built.
 - A model wakes for input only while its own project is the one shown and on screen; a tap in another project or
   tab must not make it draw.
+- Build a model in parts with a short break between them (a few groups of pieces at a time), and compile its
+  shaders with `ren.compileAsync(scene, cam)` before the first frame, so no single block passes about 50 ms.
+- A hint that moves a model's slider stops for good the moment anyone touches the model.
 - Draw finer than the screen (pixel ratio 3 to 4) only in a large box; a small box uses the screen's own sharpness, at most 2.
 
 Layout

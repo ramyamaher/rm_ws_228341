@@ -92,21 +92,28 @@ function go(id, { push = true } = {}) {
   // Writing: the card comes in first, then turns to paper, crumpled differently each time
   const writing = $('#writing');
   if (writing && id === 'writing') {
-    writing.dataset.seed = 12345; writingSheet(); writing.classList.add('paper');   // always the same sheet, the one chosen
-    writing.classList.remove('enter'); void writing.offsetWidth; writing.classList.add('enter');
+    writing.dataset.seed = 12345; writing.classList.add('paper');   // always the same sheet, the one chosen
+    requestAnimationFrame(() => setTimeout(writingSheet, 0));         // its paper is measured after the tap is shown
+    enterAgain(writing);
   }
   // Archive: its title comes in, the map is there at once (as soon as it has loaded, the first time)
   const archive = $('#archive');
-  if (archive && id === 'archive') { archive.classList.remove('enter'); void archive.offsetWidth; archive.classList.add('enter'); }
+  if (archive && id === 'archive') enterAgain(archive);
   panels[i].querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
 
   if (changed) countView(id);
-  fitHeight();
+  requestAnimationFrame(fitHeight);   // in the next frame, when the page is laid out anyway
   if (push && location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
   if (changed) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   // Behind the greeting nothing animates yet; entering calls go() again.
   if (!firstShow[id] && entered) { firstShow[id] = true; (onFirstShow[id] || (() => {}))(); }
-  playLogos(document, (from > i ? 1 : -1) * (RTL ? -1 : 1), !changed);
+  const dir = (from > i ? 1 : -1) * (RTL ? -1 : 1);
+  requestAnimationFrame(() => playLogos(document, dir, !changed));
+}
+// a tab's entrance plays again: its running animations start over (no forced layout); the first time, the class starts them
+function enterAgain(el) {
+  if (!el.classList.contains('enter')) { el.classList.add('enter'); return; }
+  el.getAnimations({ subtree: true }).forEach((a) => { if (a.animationName) { a.currentTime = 0; a.play(); } });
 }
 // Revitesse: a parallelogram of paper in three triangles, folded the way the logo was made. The big triangle is the R's
 // body, the middle one lies between the stem and the slanted crease, the far one beyond the crease. The far triangle
@@ -713,12 +720,17 @@ function sliderHint(input, stops, { every = 5000, thumb = 24 } = {}) {
   for (const t of ['pointerdown', 'keydown', 'input']) input.addEventListener(t, (e) => { if (e.isTrusted) stop(); }, { passive: true });
   // pressing the model's play button counts as touching it: the hint must not pull the slider back while it plays
   const own = input.closest('figure') && input.closest('figure').querySelector('.b8-play'); if (own) own.addEventListener('click', stop);
+  // and so does touching the model itself: someone turning it has found it, and the hint must not move it under them
+  const fig = input.closest('figure'); if (fig) fig.addEventListener('pointerdown', (e) => { if (e.isTrusted) stop(); }, { passive: true });
   const queue = (ms) => { clearTimeout(timer); if (!done) timer = setTimeout(cycle, ms); };
   new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen && !busy) queue(1200); }, { threshold: .9 }).observe(input);
   const span = () => (+input.max - +input.min) || 1, step = () => +input.step || 1;
-  // the ring sits on the handle, wherever the handle is
+  // the ring sits on the handle, wherever the handle is; the slider is measured once per glide, not every frame
+  let geo = null;
+  const measure = () => { geo = { a: input.getBoundingClientRect(), b: input.parentElement.getBoundingClientRect() }; };
   function ringAt(ring) {
-    const host = input.parentElement, a = input.getBoundingClientRect(), b = host.getBoundingClientRect(), f = (input.value - input.min) / span();
+    if (!geo) measure();
+    const { a, b } = geo, f = (input.value - input.min) / span();
     const x = isRtl(input) ? a.right - b.left - thumb / 2 - f * (a.width - thumb) : a.left - b.left + thumb / 2 + f * (a.width - thumb);   // a right-to-left slider starts on the right
     ring.style.left = x + 'px'; ring.style.top = (a.top - b.top + a.height / 2) + 'px';
   }
@@ -738,7 +750,7 @@ function sliderHint(input, stops, { every = 5000, thumb = 24 } = {}) {
     if (done || busy || !seen) return;
     // not while the greeting covers the page, nor in a tab out of sight
     if (document.getElementById('greet') || document.hidden) { queue(1000); return; }
-    busy = true;
+    busy = true; geo = null;
     const ring = document.createElement('span'); ring.className = 'rb-ring live'; input.parentElement.append(ring); ringAt(ring);
     const back = +input.value;
     for (const v of [...stops, back]) { if (done) break; await glide(v, ring); }
@@ -1200,8 +1212,11 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
       if (on !== shown) { shown = on; cv.classList.toggle('on', on); if (!on) { mouse = null; open.clear(); } paint(); }
     };
     // checked when something could have changed which project is in front (as for the hand above)
-    const soon = () => { check(); for (const t of [450, 900, 1500]) setTimeout(check, t); };
-    for (const ev of ['click', 'keydown', 'pointerup', 'resize', 'popstate', 'hashchange']) addEventListener(ev, soon, true);
+    // checked when a tab or a project opens (and once it has moved in), after the screen is drawn; not after every click
+    const later = () => requestAnimationFrame(() => setTimeout(check, 0));
+    const soon = () => { later(); for (const t of [450, 900]) setTimeout(check, t); };
+    new MutationObserver(soon).observe($('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['aria-hidden'] });
+    for (const ev of ['resize', 'popstate', 'hashchange']) addEventListener(ev, soon, true);
     check();
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || !shown) return;
@@ -1215,7 +1230,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduced) {
       mouse = [x, y]; wake();
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { mouse = null; wake(); });
-    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(() => requestAnimationFrame(paint)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 }
 
@@ -1553,7 +1568,8 @@ function letGo(ren, box, redraw) {
   ren.domElement.addEventListener('webglcontextrestored', () => requestAnimationFrame(redraw));
   new MutationObserver(() => {
     const shut = panel.getAttribute('aria-hidden') === 'true', lost = ren.getContext().isContextLost();
-    if (shut && !lost) ren.forceContextLoss(); else if (!shut && lost) ren.forceContextRestore();
+    if (shut && !lost) ren.forceContextLoss();
+    else if (!shut && lost) requestAnimationFrame(() => setTimeout(() => { if (ren.getContext().isContextLost() && panel.getAttribute('aria-hidden') !== 'true') ren.forceContextRestore(); }, 0));   // right after the tab has appeared
   }).observe(panel, { attributes: true, attributeFilter: ['aria-hidden'] });
 }
 // the staircase lives in its own page: it is told when its tab closes and opens
@@ -1614,7 +1630,9 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     const ctl = new OrbitControls(cam, ren.domElement);
     ctl.target.set(96, 11, -38); ctl.enablePan = false; ctl.minDistance = 25; ctl.maxDistance = 420; ctl.maxPolarAngle = Math.PI * .49; ctl.update();   // zooms in on the bar
     ren.domElement.style.touchAction = 'none';   // a drag that starts on the model turns it; outside it, the page scrolls
-    wheelOnly(box); letGo(ren, box, () => kick());
+    // built in five parts with a breath between them (a message, so it is quick), so a tap is never kept waiting long
+    const breathe = () => new Promise((r) => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
+    wheelOnly(box); letGo(ren, box, () => { try { kick(); } catch (e) { /* not built yet */ } });
     const WHITE = new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     const EDGE = new THREE.LineBasicMaterial({ color: '#94a3b8' }), THIN = new THREE.LineBasicMaterial({ color: '#b6c0ce' });
     const P = (x, y, z) => [x, z, -y];                           // the model's plan x, y and height z, in three's axes
@@ -1661,6 +1679,7 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
       const ym = (y0 + y1) / 2; blk(142.6, 145.1, y0 + 1, ym - .15, 0, 44); blk(142.6, 145.1, ym + .15, y1 - 1, 0, 44);
       for (const [y, s] of [[ym - 2.5, 1], [ym + 2.5, -1]]) line([142.4, y, 21], [142.4, y + s * 3, 21], segs);
     }
+    await breathe();
     // the metal stair, a U against the red wall: the lower flight away from the wall rises from the hall to a landing,
     // the upper flight turns back along the wall, over the first door, to the gallery; 20 risers of 17.5 cm, 1.1 m wide
     const RISE = 3.625, GO = 5.6, W = 22, LAND = 26, XS = 141 - W;   // XS: the stair's wall side, one flight's width off the wall
@@ -1686,6 +1705,7 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     railLine([XW + 5.7, 250], [XE, 250], 26);  railLine([0.4, by1], [141, by1], 14); railLine([0.4, by1], [0.4, yT], 18); railLine([0.4, yT], [XS - W, yT], 9); railLine([XS, yT], [141, yT], 2);   // open where the stair arrives
     // the gallery behind the red wall, which the bridge leads to, and the railings in the wall's openings
     for (const [y0, y1] of [...GAL, [by1, 0]]) rail(Array.from({ length: 6 }, (_, k) => [RW + 2.85, y0 + (y1 - y0) * k / 5, LV2]));
+    await breathe();
     // curtain walls, their steel grids, closing both ends of the building
     const curtain = (a, b, z0, z1) => {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 21));
@@ -1695,6 +1715,7 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     curtain([XW, -59.6], [146.7, -59.6], -1.1, RT);
     curtain([XW, 324.6], [146.7, 324.6], 12, RT);
 
+    await breathe();
     // the railings round the ramp, on both sides, 1 m above its slope
     const rz = (y) => 12 * (y + 14.2) / 200.2;
     for (const x of [0.4, -22.1]) rail(Array.from({ length: 26 }, (_, i) => { const y = -14.2 + 200.2 * i / 25; return [x, y, rz(y)]; }));
@@ -1708,10 +1729,12 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     for (let i = segs.length - 6; i >= 0; i -= 6) if (drop(segs[i], segs[i + 1], -segs[i + 2], segs[i + 3], segs[i + 4], -segs[i + 5])) segs.splice(i, 6);
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3)); scene.add(new THREE.LineSegments(lg, EDGE));
     const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(thin, 3)); scene.add(new THREE.LineSegments(tg, THIN));
+    await breathe();
     // the boards, lowest first: a board is in the staircase's colours while it moves and white once it lands;
     // the boards above the slider's position are not there yet
     const A = new THREE.Color('#22c3a0'), B = new THREE.Color('#3b82f6');
-    const boards = data.boards.slice().sort((p, q) => p.z - q.z || p.id - q.id).map((b, i, all) => {
+    const sortedBoards = data.boards.slice().sort((p, q) => p.z - q.z || p.id - q.id);
+    const makeBoard = (b, i, all) => {
       const shape = (L) => { const pts = []; for (let k = 0; k < L.length; k += 2) pts.push(new THREE.Vector2(L[k], L[k + 1])); return pts; };
       // the model's outlines run a little into the red wall: cut them at its face
       const clip = (L, xm = 141) => { const o = []; for (let k = 0; k < L.length; k += 2) { const a = [L[k], L[k + 1]], q = [L[(k + 2) % L.length], L[(k + 3) % L.length]];
@@ -1725,7 +1748,10 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
       for (const geo of [g, ...(g.islands || [])]) { const m = new THREE.Mesh(geo, WHITE), l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), EDGE); meshes.push(m); lns.push(l); grp.add(m, l); }
       grp.position.y = b.z; scene.add(grp);
       return { grp, meshes, lns, lit, z: b.z, off: 0, vis: true, leaving: false };
-    });
+    };
+    // six boards at a time, with a breath between, so working out their edges never holds the page up for long
+    const boards = [];
+    for (let i = 0; i < sortedBoards.length; i++) { if (i && i % 6 === 0) await breathe(); boards.push(makeBoard(sortedBoards[i], i, sortedBoards)); }
     const DROP = 18;                                               // a board comes down from 90 cm above its place
     let shown = +range.value, raf = 0, held = true;   // the first boards stay coloured until the slider is first moved
     function paint() { out.value = out.textContent = shown + ' / ' + boards.length; }
@@ -1749,6 +1775,8 @@ $$('.b8-build:not(.city-build):not(.ng-build):not(.et-build)').forEach(fig => {
     function size() { const r = box.getBoundingClientRect(); if (!r.width) return; ren.setSize(r.width, r.height); cam.aspect = r.width / r.height; cam.fov = 50 * Math.pow(Math.max(1, 1.5 / cam.aspect), .7); cam.updateProjectionMatrix(); kick(); }
     ctl.addEventListener('change', kick);
     range.addEventListener('input', (e) => { if (e.isTrusted) held = false; set(+range.value); });   // the slider's own demonstration keeps the first boards coloured
+    // its shaders are compiled in the background before the first frame, so the first frame does not hold the page up
+    await breathe(); try { await ren.compileAsync(scene, cam); } catch (e) { /* drawn the usual way */ }
     new ResizeObserver(size).observe(box);
     paint(); size();
   }
@@ -3153,7 +3181,7 @@ await pause();
   if (!reduced) { devices.addEventListener('pointermove', at); devices.addEventListener('pointerdown', at); }
   devices.addEventListener('pointerleave', () => { mouse = null; wake(); });
   new ResizeObserver(size).observe(devices); size();
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => requestAnimationFrame(draw)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
 await pause();
@@ -3859,8 +3887,10 @@ await pause();
     made = W + 'x' + H;
     draw(W, H).then((u) => { if (url) URL.revokeObjectURL(url); url = u; writing.style.setProperty('--paper2', `url("${u}")`); });
   };
-  new MutationObserver(update).observe(writing, { attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
-  update();
+  // after the screen is drawn, so the tap that opens Writing is answered first
+  let asked = 0; const later = () => { if (!asked) asked = requestAnimationFrame(() => setTimeout(() => { asked = 0; update(); }, 0)); };
+  new MutationObserver(later).observe(writing, { attributes: true, attributeFilter: ['style', 'class', 'aria-hidden'] });
+  later();
 })();
 // Writing on a computer: the whole sheet scrolls as one page; the row at the top with the hand button lies over the
 // top of the text and moves up with it, so nothing stays behind and no empty band is left
