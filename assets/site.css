@@ -1353,7 +1353,10 @@ html[data-theme="dark"] .dev-splash .logo{background:var(--soft)}
 .dicon .name, .dicon .sub, .dev-note{transition:font-size .55s cubic-bezier(.3,.7,.2,1)}
 .devices:not([data-focus]) .dicon{gap:10px}
 .devices:not([data-focus]) .dicon .logo{--d:36px}
-.devices:not([data-focus]) .dicon .name{font-size:var(--name, 14px); white-space:nowrap}   /* one line; --name from app.js when 14px would not fit */
+.devices:not([data-focus]) .dicon .name{font-size:14px}
+/* each name, the time and the note on one line; a screen too small for them shows its inside smaller (--k, app.js) */
+.devices:not([data-focus]) :is(.dicon .name, .dev-note, .ph .status, .pc .bar){white-space:nowrap}
+.devices:not([data-focus]) .glass-in{width:calc(100% / var(--k, 1)); height:calc(100% / var(--k, 1)); transform:scale(var(--k, 1)); transform-origin:0 0}
 .devices:not([data-focus]) .dicon .sub{font-size:12px}
 .devices:not([data-focus]) .dev-note{font-size:12px}
 .devices:not([data-focus]) .pc .bar{font-size:max(11px, 1.55cqw); height:max(2.8cqw, 22px)}
