@@ -2999,6 +2999,21 @@ await pause();
     devices.style.setProperty('--upc', (k / Pi).toFixed(6)); devices.style.setProperty('--uph', (k / Fi).toFixed(6));
   };
   new ResizeObserver(units).observe(devices); units();
+  // with neither device chosen, every app's name stays on one line: if the longest does not fit its screen at its
+  // usual 14px, the names on both screens get smaller together until it does (once a device is chosen they follow it)
+  let fitT = 0;
+  const fitNames = () => {
+    if (devices.dataset.focus) return;
+    let size = 14;
+    devices.querySelectorAll('.dicon .name').forEach((n) => {
+      const f = parseFloat(getComputedStyle(n).fontSize) || 14, need = n.scrollWidth * 14 / f, room = n.parentElement.clientWidth;
+      if (need > 0 && room > 0) size = Math.min(size, Math.floor(14 * room / need * 10) / 10);
+    });
+    devices.style.setProperty('--name', Math.max(7, size) + 'px');
+  };
+  const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(fitNames, 120); };
+  { const ro = new ResizeObserver(fitSoon); ro.observe(pc); ro.observe(ph); }
+  document.fonts && document.fonts.ready.then(fitSoon);
   panel.classList.add('devices-on');
 
   // the time on both screens
