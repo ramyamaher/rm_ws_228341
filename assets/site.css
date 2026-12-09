@@ -387,7 +387,7 @@ html[data-theme="dark"] .p-meta b{color:var(--gold-hi)}
 .facts{margin:4px 0 0; display:grid; gap:14px}
 .p-aside .facts{margin-top:18px}
 .facts div{border-top:1px solid var(--line); padding-top:10px}
-.facts dt{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); font-weight:650}
+.facts dt{font-size:13px; color:var(--ink-3); font-weight:600}   /* Role, Client, Images: as written, not in capitals */
 .facts dd{margin:4px 0 0; font-size:14.5px; line-height:1.45; color:var(--ink)}
 .project .chips{margin-top:18px}
 
@@ -1087,8 +1087,7 @@ footer{height:var(--ftr); padding:0 clamp(16px,3vw,32px) 4px; display:flex; alig
     color:var(--ink); cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s}
   .more-down.on{opacity:1; pointer-events:auto}
   .more-down svg{width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
-    filter:drop-shadow(0 0 3px var(--card)) drop-shadow(0 0 7px var(--card)); transition:transform .2s}
-  .more-down:hover svg, .more-down:focus-visible svg{transform:translateY(3px)}
+    filter:drop-shadow(0 0 3px var(--card)) drop-shadow(0 0 7px var(--card))}   /* still: being there says there is more */
   .sheet-ghost .more-down{display:none}
 }
 /* a tab with one item (only the dash, no dots) shows no arrows; they keep their room, so the title sits as high as
