@@ -332,7 +332,6 @@ html[data-theme="dark"] .medal{color:#e6b422}
 /* a resting copy shows its logo finished; chosen, it plays from the start */
 .dex-still.play, .dex-still .play, .dex-still .play *, .dex-still.play *{animation-delay:-60s !important}
 .logo.dex-archive img{width:80%; height:80%}
-.dex-item.sel .logo{box-shadow:0 0 0 2px var(--ink), 0 14px 26px -12px rgba(0,0,0,.4)}
 .dex-info{min-height:7.5em; text-align:center; padding:4px 0 0}
 .dex-info h3{margin:6px 0 2px; font-size:19px; font-weight:700; letter-spacing:-.02em}
 .dex-info .meta{margin:0 0 10px; color:var(--ink-3); font-size:13.5px}
@@ -378,8 +377,6 @@ html[data-theme="dark"] .gd-tile .gd-logo{--logo-ink:#f2f2f2; --gir-ink:#232323;
 @media (prefers-reduced-motion:reduce){ .ntr-logo .ntr-tower, .ntr-logo.play .ntr-tower{transform:none; animation:none} }
 .p-aside .facts:first-child{margin-top:4px}
 /* in dark mode the project logos are inverted, on a dark tile; invert plus a half turn of hue keeps the laser red */
-html[data-theme="dark"] .p-head.has-logo .logo, html[data-theme="dark"] .a-head .logo, html[data-theme="dark"] .dex .logo{background:var(--soft)}
-html[data-theme="dark"] .p-head.has-logo .logo .p-logo, html[data-theme="dark"] .dex .logo .p-logo{filter:invert(1) hue-rotate(180deg)}
 .p-head h2{font-size:clamp(20px,2.4vw,26px); line-height:1.25}
 .p-meta{margin:8px 0 0; color:var(--ink-3); font-size:14px; line-height:1.6}
 .p-meta i{display:inline-block; width:4px; height:4px; margin:0 8px 2px; border-radius:50%; background:currentColor; opacity:.6}
@@ -549,7 +546,9 @@ html[data-theme="dark"] .prize-line.faded b{color:#a3acb7}
 .anim-logo.play .m20-body{animation:m20Form .9s cubic-bezier(.65,0,.25,1) 1.5s both}
 @keyframes m20H{from{transform:scaleX(0)}}
 @keyframes m20V{from{transform:scaleY(0)}}
-@keyframes m20Form{from{clip-path:inset(40.3% 47.5% 40.3% 47.5%)} to{clip-path:inset(0)}}
+/* the body starts from nothing (not from the square where the passages cross): played backwards, the logo goes to
+   nothing too, not to a point */
+@keyframes m20Form{0%{clip-path:inset(50% 50% 50% 50%)} .1%{clip-path:inset(40.3% 47.5% 40.3% 47.5%)} 100%{clip-path:inset(0)}}
 @media (prefers-reduced-motion:reduce){ .anim-logo.play .m20-h, .anim-logo.play .m20-v, .anim-logo.play .m20-body{animation:none} }
 /* RealStage: the fields start stretched across the opening and slide back, like a visor opening */
 .logo .plug-logo{width:70%; height:70%}
@@ -1488,8 +1487,8 @@ html[data-theme="dark"] .b8-play:hover{background:#272727}
 /* the language flags without a ring */
 .theme.lang .flag{box-shadow:none !important}
 .pop.langs a{border:0 !important; background:none !important}
-/* the project arrows: no circle; dark when they can be clicked, faint when not */
-.nav .arrow{background:none !important; border:0 !important; box-shadow:none !important; animation:none !important; color:var(--ink)}
+/* the project arrows and an open app's back button: no circle; dark when they can be clicked, faint when not */
+.nav .arrow, .dev-back.arrow{background:none !important; border:0 !important; box-shadow:none !important; animation:none !important; color:var(--ink)}
 .nav .arrow:disabled{opacity:1; color:color-mix(in srgb, var(--ink) 22%, transparent)}
 .nav .arrow svg{stroke-width:2}
 /* the Interactive button: no circle at rest; while the two fingers move it has its ground and its edge */
@@ -1562,3 +1561,43 @@ html body .try.try.wave:not(#x){animation:tryShow 2.3s ease-in-out}
 #writing .sheets i{background-color:#e8e2d3 !important}
 html[data-theme="dark"] #writing.paper .glass.card::before, html[data-theme="dark"] #writing .sheets i{filter:invert(1) hue-rotate(180deg) saturate(.1) brightness(1.35)}
 html:not([data-theme="dark"]) #writing .prize-line b, html:not([data-theme="dark"]) #writing .prize b{color:#7f5408 !important}
+
+/* ================= the logos without tiles (trial, December 2026) =================
+   The logos stand on the page as marks, like the header icons and the arrows: no disc, outline or shadow. Their round
+   frame stays as an invisible box, so sizes, spacing and tap areas are as they were. The device mock on Apps keeps
+   its tiles: there they are a phone's home screen. */
+.dex .logo, .p-head .logo, .a-head .logo, .dex-hit .logo,
+html[data-theme="dark"] .dex .logo, html[data-theme="dark"] .p-head.has-logo .logo,
+html[data-theme="dark"] .a-head .logo, html[data-theme="dark"] .dex .logo.shuin-logo{background:transparent; box-shadow:none}
+/* the line under the logo in the middle of the About strip (placed by app.js): one line that stays in the middle while
+   the logos slide over it, as wide as the logo there plus a little each side, its width going smoothly from one logo's
+   to the next, as the tab line does between tabs */
+.dex-line{position:absolute; left:50%; top:calc(50% + var(--half, 36px) + 10px); height:2px; border-radius:1px; background:var(--ink);
+  pointer-events:none; z-index:200; opacity:0; transition:opacity .3s}
+.dex-line.on{opacity:1}
+/* Revitesse's walls come in from outside the frame: without a tile its hard edge would cut them in the air, so they
+   fade in at its edge instead */
+:is(.dex, .p-head, .a-head, .dex-hit) .logo:has(> .rv-logo){
+  -webkit-mask:radial-gradient(circle closest-side, #000 80%, transparent 100%); mask:radial-gradient(circle closest-side, #000 80%, transparent 100%)}
+/* the train is cut straight at its own frame, as if it came out of a tunnel, not along the invisible circle; its rail
+   ends at its nose, as rail ahead of it reads as something in its way */
+.logo .zs-logo{overflow:hidden}
+.zs-logo > line{stroke-dasharray:150 400}
+/* the banana falls in out of nothing: unseen until it is well inside, so no piece of it hangs above the bank */
+.anim-logo.play .bc-logo > .bc-fall > path, .bc-logo.anim-logo.play > .bc-fall > path{animation:bcShow 1.6s .6s both}
+@keyframes bcShow{0%,30%{opacity:0} 44%,100%{opacity:1}}
+/* the museum a little narrower, so the train beside it in the strip keeps its distance */
+.logo .m20-logo{width:76%; height:76%}
+/* dark mode: no inverting filter; only the black, white and grey parts turn round, as the filter drew them, and the
+   colours stay as they are (a yellow banana, a red Building 8). A mask is left alone: its white says what shows */
+html[data-theme="dark"] :is(.p-head, .dex) .logo .p-logo{color:rgb(220,220,220)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo :is([fill="rgb(35,35,35)"], [fill="#232323"], [fill="#000"], [fill="#000000"]):not(mask *){fill:rgb(220,220,220)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo :is([stroke="rgb(35,35,35)"], [stroke="#232323"], [stroke="#000"], [stroke="#000000"]):not(mask *){stroke:rgb(220,220,220)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo :is([fill="#fff"], [fill="#ffffff"], [fill="white"]):not(mask *){fill:var(--card)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo :is([stroke="#fff"], [stroke="#ffffff"], [stroke="white"]):not(mask *){stroke:var(--card)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [fill="rgb(190,190,190)"]:not(mask *){fill:rgb(65,65,65)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [stroke="rgb(190,190,190)"]:not(mask *){stroke:rgb(65,65,65)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [fill="#d9d9d9"]:not(mask *){fill:rgb(38,38,38)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [stroke="#d9d9d9"]:not(mask *){stroke:rgb(38,38,38)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-a:not(mask *){stroke:rgb(145,145,145)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-b:not(mask *){stroke:rgb(65,65,65)}

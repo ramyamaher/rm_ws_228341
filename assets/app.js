@@ -448,11 +448,12 @@ const PLAYERS = {
       draw(0); el._raf = requestAnimationFrame(frame);
     },
     reset(el) { cancelAnimationFrame(el._raf); },
-    // the About strip: the logo unfolds back into the sheet, then folds as on the page
-    loop(el) {
+    // the About strip: the logo unfolds back into the sheet, then folds as on the page (fast: the unfolding that many
+    // times quicker, as when an app lands on its page)
+    loop(el, fast = 1) {
       const draw = el._draw || (el._draw = rvBuild(el));
       cancelAnimationFrame(el._raf);
-      const B = backTime(4400), t0 = performance.now(), frame = (now) => { const ms = now - t0; draw(ms < B ? 4400 - ms * 4400 / B : ms - B); if (ms < B + 4400) el._raf = requestAnimationFrame(frame); };
+      const B = backTime(4400) / fast, t0 = performance.now(), frame = (now) => { const ms = now - t0; draw(ms < B ? 4400 - ms * 4400 / B : ms - B); if (ms < B + 4400) el._raf = requestAnimationFrame(frame); };
       el._raf = requestAnimationFrame(frame);
     },
   },
@@ -508,6 +509,39 @@ function playLogos(root, dir = -1, landing = false) {
     svg.style.setProperty('--dir', dir);
     requestAnimationFrame(() => svg.classList.add('play'));   // a frame without it restarts it, with no forced layout
   });
+}
+// A logo played back to its start, then forward again, as the About strip and an opening app do. Every part of a logo
+// drawn by CSS starts back from the logo's own end, not its own, so the parts undo in the reverse order of how they
+// came in (the museum's body folds back to its point, then its lines draw back), instead of all at once. Resolves
+// true once it has played through, false if a newer loop took over (holder keeps count).
+function rewindLogo(svg, holder) {
+  const anims = svg.getAnimations({ subtree: true }).filter((a) => isFinite(a.effect.getComputedTiming().endTime));
+  if (!anims.length) return Promise.resolve(true);
+  const run = holder._loop = (holder._loop || 0) + 1;
+  const total = Math.max(...anims.map((a) => a.effect.getComputedTiming().endTime)), rate = total / backTime(total);
+  // play() going backwards would jump each part to its own end; the common end is set after it
+  anims.forEach((a) => { a.pause(); a.playbackRate = -rate; a.play(); a.currentTime = total; });
+  return Promise.all(anims.map((a) => a.finished)).then(() => {
+    if (run !== holder._loop) return false;
+    anims.forEach((a) => { a.playbackRate = 1; a.currentTime = 0; a.play(); });
+    return Promise.all(anims.map((a) => a.finished)).then(() => run === holder._loop);
+  }).catch(() => false);
+}
+function loopLogos(root, holder = root) {
+  const svgs = [...(root.matches('.anim-logo') ? [root] : []), ...root.querySelectorAll('.anim-logo')];
+  return Promise.all(svgs.map((svg) => {
+    svg.classList.remove('play');
+    const player = PLAYERS[svg.dataset.player];
+    if (player) { if (player.loop && !reduced) player.loop(svg); else { player.reset(svg); player.play(svg, reduced); } return true; }
+    svg.style.setProperty('--dir', -1); void svg.getBoundingClientRect(); svg.classList.add('play');
+    if (reduced) return true;
+    // the train only runs forward: its first frame (a train standing) is its last, so it starts over without a jump
+    if (svg.matches('.zs-logo')) {
+      const run = holder._loop = (holder._loop || 0) + 1;
+      return Promise.all(svg.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => run === holder._loop).catch(() => false);
+    }
+    return rewindLogo(svg, holder);
+  })).then((r) => r.every(Boolean));
 }
 tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.tab)));
 // The bar of categories keeps one width whichever is open: each word is measured in bold, as it reads when open, and
@@ -2918,13 +2952,26 @@ await pause();
   const ph = el('div', 'device ph', '<div class="screen"><div class="glass-in"><div class="status"><span class="clock"></span><span class="power"><svg class="wifi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.4a9.3 9.3 0 0 1 12.4 0"/><path d="M9 15.7a4.6 4.6 0 0 1 6 0"/><circle cx="12" cy="19" r="1.4"/></svg><span class="batt"><i></i></span></span></div></div></div>');
   devices.append(pc, ph);
   pc.setAttribute('aria-label', t('Computer')); ph.setAttribute('aria-label', t('Phone'));
+  // a copied logo gets ids of its own: a gradient or mask is looked up by its id, and the first in the page wins, so
+  // a copy sharing them with a hidden one draws without them (Giraffe Diary lost its yellow on its own page)
+  let copies = 0;
+  const ownIds = (c) => {
+    const n = ++copies, ids = new Map();
+    c.querySelectorAll('[id]').forEach((e) => { const id = `${e.id}-dev${n}`; ids.set(e.id, id); e.id = id; });
+    if (ids.size) c.querySelectorAll('*').forEach((e) => [...e.attributes].forEach((a) => {
+      let v = a.value; for (const [o, m] of ids) v = v.split(`#${o})`).join(`#${m})`);
+      if ((a.name === 'href' || a.name === 'xlink:href') && v.startsWith('#') && ids.has(v.slice(1))) v = '#' + ids.get(v.slice(1));
+      if (v !== a.value) e.setAttribute(a.name, v);
+    }));
+    return c;
+  };
   const icons = slides.map((s, k) => {
     const b = el('button', 'dicon'); b.type = 'button';
     // the logo as it ends up: the animated ones as their finished drawing
     const STILL = { Revitesse: 'revitesse.webp', RealStage: 'plug.svg', Bancanca: 'bancanca.svg' };
     let logo;
     if (STILL[name(s)]) { logo = el('span', 'logo', `<img src="/assets/img/logos/${STILL[name(s)]}" alt="" width="180" height="180" loading="lazy">`); }
-    else { logo = s.querySelector('.a-head .logo, .p-head .logo').cloneNode(true); logo.classList.remove('anim-logo'); logo.removeAttribute('data-player'); }
+    else { logo = ownIds(s.querySelector('.a-head .logo, .p-head .logo').cloneNode(true)); logo.classList.remove('anim-logo'); logo.removeAttribute('data-player'); }
     logo.setAttribute('aria-hidden', 'true');
     // on the screens, only the app's name
     const txt = el('span', 'txt'); txt.append(el('span', 'name', name(s)));
@@ -3044,6 +3091,19 @@ await pause();
   // opens on its screen out of its icon, its logo and name on its own ground; the screen then grows until it fills the
   // page, while the frame, the other device and the mat fade; and the app's page takes over from it
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // a logo that has just landed on its app's page plays, so its animation is seen: Shuin forward once (the globe
+  // turns, then the seal), Revitesse back at twice the speed and forward, Giraffe Diary swings its head once, the
+  // others back to their start and forward, as in the About strip
+  function land(root) {
+    if (reduced) return;
+    [...(root.matches('.anim-logo') ? [root] : []), ...root.querySelectorAll('.anim-logo')].forEach((svg) => {
+      const kind = svg.dataset.player, p = PLAYERS[kind];
+      if (kind === 'shuin') { p.reset(svg); p.play(svg, false); }
+      else if (kind === 'rv') p.loop(svg, 2);
+      else if (svg.matches('.gd-logo')) { svg.classList.remove('play', 'wiggle'); void svg.getBoundingClientRect(); svg.classList.add('wiggle'); }
+      else loopLogos(svg);
+    });
+  }
   async function open(k, push = true) {
     if (isOpen || busy) return;
     const d = deviceOf(k), dev = d === 'pc' ? pc : ph;
@@ -3059,7 +3119,7 @@ await pause();
       if (devices.dataset.focus !== d) { turn(d); await wait(620); }
       // 2. the app opens on the screen, out of its icon
       const glass = dev.querySelector('.glass-in'), logo = icons[k].querySelector('.logo');
-      splash = el('div', 'dev-splash'); const sLogo = logo.cloneNode(true);
+      splash = el('div', 'dev-splash'); const sLogo = ownIds(logo.cloneNode(true));
       splash.append(sLogo, el('span', 'name', name(slides[k])));
       const acc = slides[k].style.getPropertyValue('--acc'); if (acc) splash.style.setProperty('--acc', acc);
       glass.append(splash);
@@ -3081,10 +3141,24 @@ await pause();
       const grow = splash.animate([box(G, fromR), box(C, toR)], { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'both' }); done.push(grow);
       done.push(devices.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'both' }));
       await grow.finished;
-      // 4. the app's page shows through
+      // 4. the app's page shows through, and the big logo in the middle goes to its own place in the page's head,
+      //    at its size there and on its ground there, so the page's logo takes over where it stands
       card.style.opacity = '';
-      const show = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out', fill: 'both' }); done.push(show);
-      done.push(splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'both' }));
+      const show = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out', fill: 'both' }); done.push(show);
+      const dest = slides[k].querySelector('.a-head .logo, .p-head .logo');
+      if (dest) {
+        const t = dest.getBoundingClientRect(), f = sLogo.getBoundingClientRect(), ds = getComputedStyle(dest), fs = getComputedStyle(sLogo);
+        const M = { duration: 520, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' };
+        done.push(sLogo.animate([{ transform: 'none', backgroundColor: fs.backgroundColor, boxShadow: fs.boxShadow },
+          { transform: `translate(${t.left - f.left}px, ${t.top - f.top}px) scale(${t.width / f.width})`, backgroundColor: ds.backgroundColor, boxShadow: ds.boxShadow }], M));
+        done.push(splash.animate([{ backgroundColor: getComputedStyle(splash).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 420, easing: 'ease-in', fill: 'both' }));
+        done.push(splash.lastChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'both' }));
+        splash.style.overflow = 'visible'; dest.style.visibility = 'hidden';   // one logo only, the moving one, until it lands
+        try { await done[done.length - 3].finished; } finally { dest.style.visibility = ''; }
+        land(dest);
+      } else {
+        done.push(splash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'both' }));
+      }
       await show.finished;
       panel.classList.remove('app-moving'); panel.classList.add('app-open'); unplace();
       if (!framed()) scrollTo({ top: card.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight - 14, behavior: 'instant' });
@@ -3584,6 +3658,21 @@ await pause();
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dex-item'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', it.title);
     b.append(copyLogo(it.logo)); b.dataset.i = i; flow.append(b); return b;
   });
+  // the line under the logo in the middle: it stays in the middle, as wide as the logo there plus 6px each side; while
+  // the logos slide, its width goes from one's to the next's as they pass (each logo's own width, measured once)
+  const line = document.createElement('span'); line.className = 'dex-line'; line.setAttribute('aria-hidden', 'true'); flow.append(line);
+  let widths = null;
+  const measure = () => tiles.map((t) => {
+    const k = t.offsetWidth / (t.getBoundingClientRect().width || 1);
+    const ws = [...t.querySelectorAll('.logo > svg, .logo > img, .logo > canvas')].map((g) => g.getBoundingClientRect().width);
+    return (Math.max(0, ...ws) || t.querySelector('.logo').getBoundingClientRect().width) * k;
+  });
+  function underline() {
+    if (!touched) return;
+    if (!widths) { widths = measure(); line.style.setProperty('--half', drawn / 2 + 'px'); line.classList.add('on'); }
+    const f = Math.floor(pos), k = pos - f, a = ((f % N) + N) % N, w = widths[a] * (1 - k) + widths[(a + 1) % N] * k + 12;
+    line.style.width = w.toFixed(1) + 'px'; line.style.translate = (-w / 2).toFixed(1) + 'px 0';
+  }
   let fw = flow.clientWidth;   // measured when the strip changes size, never while it moves
   const GAP = () => (fw < 520 ? 74 : 92);
   let pos = 0, vel = 0, drift = !reduced, target = null, raf = 0, last = 0;
@@ -3603,7 +3692,7 @@ await pause();
     const g = GAP(), TILE = fw < 520 ? 56 : 64, MAX = TILE * 1.14;
     // every tile is laid out once, at the size of the one in the middle, and only scaled down from there: a scale
     // moves without laying the page out again, so the strip runs smoothly, and shrinking keeps every logo sharp
-    if (drawn !== MAX) { drawn = MAX; tiles.forEach((t) => t.style.setProperty('--sz', MAX.toFixed(1) + 'px')); }
+    if (drawn !== MAX) { drawn = MAX; widths = null; tiles.forEach((t) => t.style.setProperty('--sz', MAX.toFixed(1) + 'px')); }
     tiles.forEach((t, i) => {
       const d = wrap(i - pos), a = Math.abs(d);
       const x = d * g * (1 - Math.min(a, 4) * .07), s = 1.14 - Math.min(a, 3.5) * .15;
@@ -3613,6 +3702,7 @@ await pause();
       if (t._z !== z) { t._z = z; t.style.zIndex = z; }
       if (t._ti !== ti) { t._ti = ti; t.tabIndex = ti; }
     });
+    underline();
   }
   const middle = () => ((Math.round(pos) % N) + N) % N;
   function frame(now) {
@@ -3669,28 +3759,8 @@ await pause();
     played = i;
     const tile = tiles[i], logo = tile.querySelector('.logo');
     logo.classList.remove('dex-still'); unsettle(logo);
-    [...(logo.matches('.anim-logo') ? [logo] : []), ...logo.querySelectorAll('.anim-logo')].forEach((svg) => {
-      svg.classList.remove('play');
-      const player = PLAYERS[svg.dataset.player];
-      if (player) { if (player.loop && !reduced) player.loop(svg); else { player.reset(svg); player.play(svg, reduced); } return; }
-      svg.style.setProperty('--dir', -1); void svg.getBoundingClientRect(); svg.classList.add('play');
-      if (!reduced) rewind(svg, tile);
-    });
-  }
-  // a logo drawn by CSS: each of its animations is set to its end and runs backwards (see backTime), then forwards
-  // as on the project's page; the tile settles only once the loop is over
-  function rewind(svg, tile) {
-    const anims = svg.getAnimations({ subtree: true }).filter((a) => isFinite(a.effect.getComputedTiming().endTime));
-    if (!anims.length) return;
-    const run = tile._loop = (tile._loop || 0) + 1;
-    tile.dataset.loop = '';
-    const total = Math.max(...anims.map((a) => a.effect.getComputedTiming().endTime)), rate = total / backTime(total);
-    anims.forEach((a) => { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime; a.playbackRate = -rate; a.play(); });
-    Promise.all(anims.map((a) => a.finished)).then(() => {
-      if (run !== tile._loop) return;
-      anims.forEach((a) => { a.playbackRate = 1; a.currentTime = 0; a.play(); });
-      return Promise.all(anims.map((a) => a.finished));
-    }).then(() => { if (run === tile._loop) { delete tile.dataset.loop; settle(tile); } }).catch(() => {});
+    tile.dataset.loop = '';   // the tile settles only once the loop is over
+    loopLogos(logo, tile).then((done) => { if (done) { delete tile.dataset.loop; settle(tile); } });
   }
 
   // search: every project's words; the matches side by side, each with the sentences it was found in
