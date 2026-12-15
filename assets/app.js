@@ -817,6 +817,16 @@ $$('.p-meta').forEach((p) => {
     ns[0].before(keep); keep.append(...ns); keep.after(' ');
   });
 });
+// in the details line, a year (or a span of years) stays on one line with the item before it, so it is never left
+// alone on a line of its own
+$$('.p-meta').forEach((p) => {
+  [...p.querySelectorAll(':scope > .part')].forEach((part) => {
+    const prev = part.previousElementSibling;
+    if (!prev || !prev.classList.contains('part') || !/^\d{4}(-\d{4})?$/.test(part.textContent.replace(/\s+/g, ''))) return;
+    const pair = document.createElement('span'); pair.className = 'pair';
+    prev.before(pair); pair.append(prev, part);
+  });
+});
 $$('.p-meta i, .tag i').forEach((i) => {
   const p = i.previousSibling; if (!p || p.nodeType !== 3) return;
   const m = p.data.match(/(\S+)\s*$/); if (!m) return;
@@ -950,6 +960,49 @@ await pause();
   if (el) {
     const [y, m] = el.dataset.updated.split('-').map(Number);
     el.textContent = t('Last updated: {d}', { d: new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' }) });
+  }
+}
+
+await pause();
+/* ================= About: the text as a newspaper ================= */
+// On wide screens the About text runs in two columns with the photo centred between them, the lines wrapping round
+// the circle. The split falls between two words, at the point where both columns end on the same line; of those
+// points, the one whose first column ends on the fullest line. Phones keep the photo and the text in one column.
+{
+  const first = $('#about .prose > p.first'), img = $('#about .me img');
+  if (first && img) {
+    const words = first.textContent.trim().split(/\s+/);
+    const news = document.createElement('div'); news.className = 'news'; news.setAttribute('aria-hidden', 'true');
+    news.innerHTML = '<div class="c c1"><span class="cut"></span><p></p></div><div class="c c2"><span class="cut"></span><p></p></div><figure class="ph"><img alt=""></figure>';
+    news.querySelector('img').src = img.currentSrc || img.src;
+    first.before(news);
+    const p1 = news.querySelector('.c1 p'), p2 = news.querySelector('.c2 p');
+    const set = (k) => { p1.textContent = words.slice(0, k).join(' '); p2.textContent = words.slice(k).join(' '); };
+    const even = () => Math.abs(p1.offsetHeight - p2.offsetHeight) < 4;
+    const fill = () => {   // how far along its width the first column's last line reaches, 0 to 1
+      const m = document.createElement('span'); p1.append(m);
+      const r = p1.getBoundingClientRect(), mr = m.getBoundingClientRect(); m.remove();
+      return (RTL ? r.right - mr.right : mr.left - r.left) / p1.clientWidth;
+    };
+    let lastW = 0;
+    const fit = () => {
+      const w = news.clientWidth;
+      if (!w || w === lastW || getComputedStyle(news).display === 'none') return;
+      lastW = w;
+      let lo = 1, hi = words.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; set(mid); if (p1.offsetHeight < p2.offsetHeight) lo = mid + 1; else hi = mid; }
+      let best = lo; set(lo);
+      if (even()) {
+        let bw = -1;
+        for (let k = Math.max(1, lo - 20); k <= Math.min(words.length - 1, lo + 20); k++) {
+          set(k); if (!even()) continue;
+          const f = fill(); if (f > bw + 0.02) { bw = f; best = k; }
+        }
+      }
+      set(best);
+    };
+    new ResizeObserver(fit).observe(news);
+    if (document.fonts) document.fonts.ready.then(() => { lastW = 0; fit(); });
   }
 }
 
@@ -1372,11 +1425,41 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
   const rtl = isRtl(car), S = rtl ? 1 : -1;
   let i = 0;
   dots.innerHTML = slides.map(() => '<i></i>').join('');
+  // the counter shows the open project by its own small logo in place of the dash (the finished logo of the About
+  // strip, once that strip is built; until then the one beside the title); a page with no logo keeps the dash
+  let pipUid = 0;
+  const titleOf = (sl) => ((sl.querySelector('h2, h3') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+  const logoFor = (j) => {
+    const name = titleOf(slides[j]);
+    const tile = name && [...document.querySelectorAll('.dex-flow .dex-item')].find((b) => (b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() === name);
+    const src = (tile && tile.querySelector('.logo')) || slides[j].querySelector(':scope > .p-head .logo, :scope > .a-head .logo');
+    const g = src && src.querySelector('svg, img'); if (!g) return null;
+    const c = g.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('role'); c.setAttribute('aria-hidden', 'true');
+    // its clip paths and gradients get ids of their own, so it draws from its own copy and not from a hidden one
+    const ids = new Map(); c.querySelectorAll('[id]').forEach((e) => { const id = e.id + '-pip' + (++pipUid); ids.set(e.id, id); e.id = id; });
+    if (ids.size) c.querySelectorAll('*').forEach((e) => [...e.attributes].forEach((a) => {
+      let v = a.value; for (const [o, m] of ids) v = v.split('#' + o + ')').join('#' + m + ')');
+      if ((a.name === 'href' || a.name === 'xlink:href') && v.startsWith('#') && ids.has(v.slice(1))) v = '#' + ids.get(v.slice(1));
+      if (v !== a.value) e.setAttribute(a.name, v);
+    }));
+    c.querySelectorAll('[mask]').forEach((e) => e.removeAttribute('mask'));
+    if (c.classList.contains('anim-logo') && !c.dataset.player) c.classList.add('play');   // drawn finished at once (the CSS below)
+    const v = (c.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    if (v.length === 4 && v[3]) c.style.aspectRatio = v[2] + ' / ' + v[3];
+    // inside the same frame as the logo beside the title, so it takes the same colours in light and dark
+    const w = document.createElement('span'); w.className = 'p-head has-logo pips-logo';
+    const l = document.createElement('span'); l.className = 'logo'; l.append(c); w.append(l);
+    return w;
+  };
+  const paintLogo = () => {
+    if (!count || n < 2) return;
+    count.querySelectorAll('i').forEach((d, j) => { d.replaceChildren(); d.classList.remove('logo-on'); if (j === i) { const c = logoFor(j); if (c) { d.append(c); d.classList.add('logo-on'); } } });
+  };
   function show(k, fromUser = true) {
     const old = i;
     i = Math.max(0, Math.min(n - 1, k));
     trackEl.style.transform = `translateX(${S * i * 100}%)`;
-    pips(count, i, n);
+    pips(count, i, n); paintLogo();
     prev.disabled = i === 0; next.disabled = i === n - 1;
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
     slides.forEach((s, j) => { s.setAttribute('aria-hidden', j !== i); s.inert = j !== i; });   // out of sight is out of reach
@@ -1433,7 +1516,7 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
   new ResizeObserver(() => { car.style.height = slides[i].offsetHeight + 'px'; }).observe(trackEl);
   slides.forEach(sl => new ResizeObserver(() => { if (sl === slides[i]) car.style.height = sl.offsetHeight + 'px'; }).observe(sl));
   show(0, false);
-  return { show, get index() { return i; } };
+  return { show, refresh: paintLogo, get index() { return i; } };
 }
 
 await pause();
@@ -3060,7 +3143,7 @@ await pause();
   devices.addEventListener('focusin', (e) => { const d = e.target.closest('.device'); if (d) turn(d === pc ? 'pc' : 'ph'); });
 
   // one button at the top right of the open app, the same for every app: back to its device
-  const top = el('div', 'dev-top'), home = el('button', 'arrow dev-back', '<svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>');
+  const top = el('div', 'dev-top'), home = el('button', 'arrow dev-back', '<svg class="i" viewBox="0 0 24 24"><path d="M20 12H4.5"/><path d="M10 6l-6 6 6 6"/></svg>');
   home.type = 'button'; home.setAttribute('aria-label', t('Back to the apps')); home.title = t('Back to the apps');
   // on a computer it stands in the card's head where the arrow to the next app was; on a phone, whose card has its
   // arrows at the bottom, it stays at the top right as the page scrolls
@@ -3680,6 +3763,8 @@ await pause();
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dex-item'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', it.title);
     b.append(copyLogo(it.logo)); b.dataset.i = i; flow.append(b); return b;
   });
+  // the cards' counters take their logos from this strip, now that it exists
+  Object.values(CARS).forEach((c) => c && c.refresh && c.refresh());
   // the line under the logo in the middle: it stays in the middle, as wide as the logo there plus 6px each side; while
   // the logos slide, its width goes from one's to the next's as they pass (each logo's own width, measured once)
   const line = document.createElement('span'); line.className = 'dex-line'; line.setAttribute('aria-hidden', 'true'); flow.append(line);

@@ -1626,3 +1626,153 @@ html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-b:not(mask *){s
 .vb-dot.hint-off::before, .vb-cut.hint-off svg.vb-glow{animation:none !important; opacity:0 !important}
 .tw .reveal.hint-off{animation:none !important}
 .rb-ring.hint-off{animation:none !important; opacity:0 !important}
+
+/* 2026-12-15: the privacy and cookie headings show their icons bare, without the rounded square */
+.pop.note h2 .ico{width:auto; height:auto; border:0; border-radius:0; background:none}
+/* the round flag is as big as the @ and the sun beside it (22 px inside the 44 px button) */
+.theme.lang{padding:11px}
+/* About, and the Archive's two paragraphs, use the project texts' body style */
+#about .prose > p, #about .prose > p.first{color:var(--ink-2); font-size:16px; line-height:1.72}
+#archive p.arc-lead, #archive p.arc-note{color:var(--ink-2); font-size:16px; line-height:1.72; font-weight:400}
+#archive p.arc-lead{margin:16px 0 14px}
+#archive p.arc-note{margin:0 0 14px}
+/* the cookie and shield icons are drawn like the contact icons: 22 px, the same line */
+.pop.note h2 svg{width:22px; height:22px; stroke-width:1.6}
+/* the About photo without the ring and the shadow (his choice from the design options, 15 December 2026) */
+.me{box-shadow:none}
+/* his choices from the design options (15 December 2026) */
+/* phones: a small logo beside the project title, the facts in one line under both */
+@media (max-width:600px){
+  .p-head.has-logo{display:grid; grid-template-columns:36px minmax(0,1fr); column-gap:12px; align-items:center}
+  .p-head.has-logo .logo{width:36px; height:36px; margin:0}
+  .p-head.has-logo > div{display:contents}
+  .p-head.has-logo .p-meta{grid-column:1 / -1; margin-top:8px}
+  .p-head .p-meta .part{display:inline}
+  .p-head .p-meta i{display:inline-block}
+}
+/* dark mode: body text a little dimmer, so it does not look heavier than in light mode */
+html[data-theme="dark"] :is(.prose p, .a-body p, #archive p.arc-lead, #archive p.arc-note){color:rgba(220,220,220,.68)}
+/* the Writing paper at night: a touch lighter, the creases a little softer (his choice, 15 December 2026) */
+html[data-theme="dark"] #writing.paper .glass.card::before, html[data-theme="dark"] #writing .sheets i{filter:invert(1) hue-rotate(180deg) saturate(.1) brightness(1.5) contrast(.85)}
+/* phones: in the facts line the dot goes with the fact after it, so no line ends on a dot */
+@media (max-width:600px){
+  .p-head .p-meta i{display:none}
+  .p-head .p-meta .part + .part::before{content:"\2022\00a0"; opacity:.6}
+  /* body text on phones a little tighter */
+  .prose p, .a-body p, #archive p.arc-lead, #archive p.arc-note{line-height:1.6}
+}
+/* About: one narrower column for everything under the photo, about 65 characters a line */
+#about .prose > p, #about .dex-words{max-width:600px}
+#about .prose > :not(.dex), #about .dex-search, #about .dex-results, #about .dex-info{max-width:600px}
+#about .prose > p.updated, #about p.updated{font-size:13px; line-height:1.5; color:var(--ink-3)}
+
+/* About as a newspaper (wide screens): the text in two columns, the photo centred between them, the lines wrapping
+   round the circle with a 16 px gap; Professional Experience and everything under it across both columns. The real
+   text (p.first) stays for phones and screen readers. */
+#about .news{display:none}
+@media (min-width:761px){
+  #about .news{--d:190px; --g:44px; --pad:16px; display:grid; grid-template-columns:1fr 1fr; column-gap:var(--g); position:relative; max-width:860px; margin:6px auto 30px}
+  #about .news .ph{position:absolute; left:50%; top:6px; width:var(--d); height:var(--d); translate:-50% 0; margin:0; border-radius:50%; overflow:hidden}
+  #about .news .ph img{display:block; width:100%; height:100%; object-fit:cover}
+  #about .news .cut{width:calc(var(--d) / 2 - var(--g) / 2 + var(--pad)); height:var(--d); margin-top:6px}
+  #about .news .c1 .cut{float:right; shape-outside:circle(calc(var(--d) / 2 + var(--pad)) at calc(100% + var(--g) / 2) 50%)}
+  #about .news .c2 .cut{float:left; shape-outside:circle(calc(var(--d) / 2 + var(--pad)) at calc(0% - var(--g) / 2) 50%)}
+  html[dir="rtl"] #about .news .c1 .cut{float:left; shape-outside:circle(calc(var(--d) / 2 + var(--pad)) at calc(0% - var(--g) / 2) 50%)}
+  html[dir="rtl"] #about .news .c2 .cut{float:right; shape-outside:circle(calc(var(--d) / 2 + var(--pad)) at calc(100% + var(--g) / 2) 50%)}
+  #about .news p{margin:0; color:var(--ink-2); font-size:16px; line-height:1.6; text-wrap:pretty}
+  #about:has(.news) .me{display:none}
+  /* the real text stays readable for screen readers, the columns are aria-hidden copies */
+  #about:has(.news) .prose > p.first{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0}
+  #about .prose > p, #about .dex-words, #about .prose > :not(.dex), #about .dex-search, #about .dex-results, #about .dex-info{max-width:860px}
+  #about .prose > h2:first-of-type{margin-top:0}
+}
+
+/* Archive: the four figures as one quiet line under the title, each still opening its list */
+#archive .stats{display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:baseline; gap:4px 0; margin:-4px 0 18px 80px}
+#archive .stat{display:inline-flex; align-items:baseline; gap:6px; padding:0; background:none}
+#archive .stat b{grid-area:auto !important; padding:0 !important; font-size:16px; font-weight:600; letter-spacing:0; text-align:start !important}
+#archive .stat span{grid-area:auto !important; font-size:15px; text-align:start !important}
+#archive .stat:not(:last-child){margin-inline-end:18px}
+#archive .stat b{text-decoration:none}
+html[dir="rtl"] #archive .stats{margin:-4px 80px 18px 0}
+@media (max-width:600px){ #archive .stats, html[dir="rtl"] #archive .stats{margin-left:0; margin-right:0} }
+/* while the Archive has only one entry, its card has no row of dots and arrows (and no empty band above the title);
+   with a second entry the row comes back, as on the other cards */
+#archive .card-head:has(.solo){display:none}
+#archive .card:has(.card-head .solo) .card-scroll{padding-top:30px}
+
+/* the body text darker and at 1.6, as one level with the Role and Client values beside it; the details line under a
+   title stays grey (15 December 2026, option C) */
+:is(.prose p, .a-body p, #about .prose > p, #about .news p, #archive p.arc-lead, #archive p.arc-note){color:var(--ink); line-height:1.6}
+#about .prose > p.updated{color:var(--ink-3); line-height:1.5}
+html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .news p, #archive p.arc-lead, #archive p.arc-note){color:rgba(230,230,230,.88)}
+html[data-theme="dark"] #about .prose > p.updated{color:var(--ink-3)}
+
+/* the details line under a title: no symbols, the items set apart by a gap of about three spaces. Each item is a
+   whole: when the line is too narrow, an item moves to the next line as one piece and never splits; only an item
+   longer than the whole line wraps, inside itself */
+.p-meta{display:flex; flex-wrap:wrap; column-gap:12px; row-gap:0}
+.p-meta .part{display:block; min-width:0}
+.p-meta i{display:none !important}
+.p-head .p-meta .part + .part::before{content:none !important}
+
+.p-meta .pair{display:flex; flex-wrap:wrap; column-gap:12px; min-width:0}
+@media (max-width:600px){
+  /* on a phone the details start where the title starts, close under it, with more air below them than above */
+  .p-head.has-logo{row-gap:0}
+  .p-head.has-logo .p-meta{grid-column:2; margin-top:6px; line-height:1.45}
+  .p-head.has-logo{margin-bottom:22px}
+}
+.p-meta .part{text-wrap:balance}
+/* the Interactive hand right beside the arrows, as one group with them */
+.card-head .nav .try{margin-inline-end:-6px; width:34px}
+/* the name in the header: regular weight, set apart from the bold tabs by its size, not its weight (15 December 2026) */
+.brand{font-weight:400; font-size:21px; letter-spacing:-.01em; line-height:1}
+@media (max-width:760px){ .brand{font-size:20px} }
+/* no second bordered box inside a card: the Layers of Egypt plan sits directly on the card */
+.vb-box{border:0; padding:0; border-radius:0}
+
+/* Archive figures: only the words are links (one underline), the numbers are plain text */
+#archive .stat .stat-open{display:inline; padding:0; background:none; text-decoration:none; color:inherit}
+#archive .stat .stat-open span{font-size:15px; color:var(--ink-2)}
+#archive .stat bdi{font-size:16px; font-weight:600; letter-spacing:0; color:var(--ink)}
+/* the About text on phones: the same darker text at 1.6 as everywhere (an older, more specific rule kept it grey at 1.72) */
+#about .prose > p.first{color:var(--ink); line-height:1.6}
+html[data-theme="dark"] #about .prose > p.first{color:rgba(230,230,230,.88)}
+
+/* dark mode: smoother, lighter-looking text (the light-on-dark text bloomed and looked heavier than in light mode) */
+html[data-theme="dark"] body{-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale}
+html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .prose > p.first, #about .news p, #archive p.arc-lead, #archive p.arc-note){color:rgba(225,225,225,.82)}
+/* one set of edges: the flag's circle ends on the cards' right edge, and the About text runs on the cards' text edges */
+.theme.lang{margin-inline-end:-11px}
+@media (min-width:761px){
+  #about .prose > .news{max-width:none; margin-left:35px; margin-right:35px}
+  #about .prose > p, #about .dex-words, #about .prose > :not(.dex):not(.news), #about .dex-search, #about .dex-results, #about .dex-info{max-width:none; margin-left:35px; margin-right:35px}
+}
+/* four phone screens at the same size as Giraffe Diary's seven, so every phone shows whole (on a computer) */
+@media (min-width:761px){ .thumbs.phones:not(.seven){grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px} }
+/* the play button under the Layers of Egypt plan: a line under it, as under the site's other clickable things */
+.vb-pill.vb-play{position:relative}
+.vb-pill.vb-play::after{content:""; position:absolute; left:50%; bottom:13px; width:30px; height:1.5px; translate:-50% 0; border-radius:1px; background:color-mix(in srgb, currentColor 45%, transparent); transition:background-color .2s}
+.vb-pill.vb-play:hover::after{background:currentColor}
+
+/* the card's counter: one fixed place per project, so nothing moves when another is opened; the open project shows
+   its own small logo (in its colours) in its place, the others a dot; the previous and next arrows go (still there for
+   screen readers and the keyboard); swiping and the arrow keys keep working */
+.num.pips{gap:0}
+.num.pips i{width:28px; height:20px; background:none; opacity:1; display:inline-flex; align-items:center; justify-content:center; transition:none}
+.num.pips i::before{content:""; width:7px; height:7px; border-radius:99px; background:currentColor; opacity:.35; transition:opacity .2s}
+.num.pips i.on::before{width:22px; height:4px; opacity:1}
+.num.pips i.logo-on::before{display:none}
+@media (hover:hover){ .num.pips i:not(.on):hover::before{opacity:.85} }
+.num.pips i.on{width:28px; height:20px; opacity:1}
+.num.pips .pips-logo, .num.pips .pips-logo .logo{display:contents}
+.num.pips i.logo-on svg.p-logo, .num.pips i.logo-on .logo > img{display:block; height:16px !important; width:auto !important; max-width:24px !important; margin:0 !important; object-fit:contain; mix-blend-mode:normal !important}
+.num.pips i.logo-on svg, .num.pips i.logo-on svg *{animation-duration:1ms !important; animation-delay:0s !important; transition:none !important}
+.card-head .nav .arrow:not(.dev-back){position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; padding:0}
+/* inside an app: only the long back arrow */
+#apps .card-head .num{display:none}
+/* thin-line logos stay legible at this small size */
+.num.pips i.logo-on .lab-logo *{vector-effect:non-scaling-stroke; stroke-width:1.2px}
+/* while the story plays, its play button is gone, on every screen width */
+.vb-box.telling .vb-pill.vb-go{display:none !important}
