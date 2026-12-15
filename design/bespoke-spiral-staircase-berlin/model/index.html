@@ -108,6 +108,20 @@ html.embed .stage{border:0; border-radius:0; box-shadow:none; padding:clamp(4px,
 @media (prefers-reduced-motion:reduce){ .logo path{animation:none; stroke-dashoffset:0} }
 .sep{display:none; border:0; border-top:1px solid rgba(15,23,42,.1); margin:4px 0; width:100%}
 @media (max-width:900px){ .stage{grid-template-columns:1fr} #three{height:min(62vh,460px)} .sep{display:block} }
+/* the choices as on the rest of the site: words, the chosen one darker with a line under it, as in the tab bar */
+.seg{display:flex; width:auto; max-width:none; padding:0; border-radius:0; gap:22px; background:none; box-shadow:none}
+.seg button{flex:none; padding:6px 0 7px; border-radius:0; font-weight:600; color:var(--ink-3); background:none; box-shadow:none; position:relative; transition:color .2s}
+.seg button:hover{color:var(--ink-2)}
+.seg button.on{color:var(--ink); background:none; box-shadow:none}
+.seg button.on::after{content:""; position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:1px; background:currentColor}
+/* the hidden-lines button: no round button and no shadow, the icon with a faint line under it, as the Venice play
+   button; switched on, the line turns full ink */
+.ghost{background:none; border:0; box-shadow:none; border-radius:0; color:var(--ink-2)}
+.ghost::after{content:""; position:absolute; left:50%; bottom:7px; width:24px; height:1.5px; translate:-50% 0; border-radius:1px; background:color-mix(in srgb, currentColor 45%, transparent); transition:background-color .2s}
+.ghost:hover{color:var(--ink)}
+.ghost:hover::after{background:currentColor}
+.ghost[aria-pressed="true"]{background:none; color:var(--ink); border-color:transparent}
+.ghost[aria-pressed="true"]::after{background:currentColor; height:2px}
 </style>
 </head>
 <body>

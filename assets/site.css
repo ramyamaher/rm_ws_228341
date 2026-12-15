@@ -1801,3 +1801,12 @@ html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .pros
 /* the hand that shows the Venice plan's dots and section marks can be clicked */
 .vb-hand{position:absolute; left:0; top:0; width:30px; height:30px; pointer-events:none; opacity:0; z-index:5; color:var(--ink)}
 .vb-hand svg{display:block; width:100%; height:100%; fill:var(--card); stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 3px var(--card))}
+/* the card's top row keeps one height whether or not the open project has the Interactive hand, so the project
+   below never moves when another is opened (the arrows used to hold this height) */
+.card-head .nav{min-height:42px; align-items:center}
+/* on a phone every project title starts at the same height, one line or two: the title hangs from the top and the
+   logo sits centred on its first line */
+@media (max-width:600px){
+  .p-head.has-logo{align-items:start}
+  .p-head.has-logo .logo{margin-top:-5px !important}
+}
