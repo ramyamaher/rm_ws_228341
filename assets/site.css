@@ -1776,3 +1776,28 @@ html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .pros
 .num.pips i.logo-on .lab-logo *{vector-effect:non-scaling-stroke; stroke-width:1.2px}
 /* while the story plays, its play button is gone, on every screen width */
 .vb-box.telling .vb-pill.vb-go{display:none !important}
+/* Archive: the figures as the map's legend, one quiet line under the map */
+#archive .stats.map-legend{flex:none; justify-content:center; margin:10px 0 20px; gap:4px 0}
+html[dir="rtl"] #archive .stats.map-legend{margin:10px 0 20px}
+#archive .map-legend .stat bdi, #archive .map-legend .stat .stat-open span{font-size:14px}
+#archive .map-legend .stat:not(:last-child){margin-inline-end:16px}
+/* an app with eight screens: eight in one row on a computer, each phone whole */
+@media (min-width:761px){ .thumbs.phones:has(> .thumb:nth-child(8)){grid-template-columns:repeat(8,minmax(0,1fr)); gap:10px} }
+/* the arrow at the bottom of a card: thinner, and gone once the card has been scrolled */
+.more-down svg{stroke-width:1.4 !important}
+.glass.card.seen-more .more-down{display:none !important}
+/* pictures, plans and models inside the cards: a little rounding, less than before (it was 6px) */
+.thumbs:not(.phones) .thumb, .map, .b8-stage, .b8-flip, .b8-build, .b8-3d, .gallery img, .vb-media, .vb-rimg, .ss-live iframe{border-radius:3px}
+/* the line under the About logo strip ("There's more") is gone: it was not clear what it meant */
+.dex-hint, .prose .dex-hint{display:none !important}
+/* the apps' screens, the same for every app: four phones in view on a computer, a sliver of the next one showing,
+   and the rest a sideways scroll away (on a phone the strip scrolls as before) */
+@media (min-width:761px){
+  .thumbs.phones, .thumbs.phones.seven, .thumbs.phones:has(> .thumb:nth-child(8)){display:flex; grid-template-columns:none; gap:14px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:thin; max-width:calc(4.3 * 150px + 4 * 14px); padding:2px 2px 10px; overscroll-behavior-x:contain}
+  .thumbs.phones > .thumb{flex:0 0 150px; scroll-snap-align:start}
+}
+/* dark mode body text: a step dimmer, between the earlier dim grey and the brighter one */
+html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .prose > p.first, #about .news p, #archive p.arc-lead, #archive p.arc-note){color:rgba(222,222,222,.76)}
+/* the hand that shows the Venice plan's dots and section marks can be clicked */
+.vb-hand{position:absolute; left:0; top:0; width:30px; height:30px; pointer-events:none; opacity:0; z-index:5; color:var(--ink)}
+.vb-hand svg{display:block; width:100%; height:100%; fill:var(--card); stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 3px var(--card))}

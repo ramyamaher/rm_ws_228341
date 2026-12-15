@@ -476,8 +476,7 @@
   "Searching for an entry": "البحث عن مدخل",
   "Categories give entries and days their colors": "الفئات تمنح المدخلات والأيام ألوانها",
   "The calendar, in category colors": "التقويم بألوان الفئات",
-  "View Privacy Policy": "عرض سياسة الخصوصية",
-  "View Terms of Use": "عرض شروط الاستخدام",
+  "Terms": "الشروط",
   "Record and Leave": "دون ثم امض",
   "Most apps are built to keep you on your phone. I wanted a diary that does the opposite: you write what mattered, and you leave. Each day holds only three photos, so you keep the moments that matter instead of everything. Your memories are nobody's business, so the diary is always encrypted and stays on your own devices. If you like, an encrypted copy can also be saved in your own iCloud Drive or Google Drive.": "صممت معظم التطبيقات لتبقيك على هاتفك. أردت دفتر يوميات يفعل العكس: تكتب ما كان مهمًا، ثم تمضي. لا يتسع كل يوم إلا لثلاث صور، لتحتفظ باللحظات المهمة بدلًا من كل شيء. ذكرياتك لا تخص أحدًا غيرك، لذلك تبقى اليوميات مشفرة دائمًا وعلى أجهزتك أنت. وإن أردت، يمكن أيضًا حفظ نسخة مشفرة في iCloud Drive أو Google Drive الخاص بك.",
   "It works on iPhone, Android and in the browser, in English, French, German and Spanish.": "يعمل على iPhone وAndroid وفي المتصفح، بالإنجليزية والفرنسية والألمانية والإسبانية.",
@@ -667,7 +666,13 @@
   "The corridor leads into the labyrinth: narrow, dim passages hung with pictures of suffering and tumult, and of an architecture that has lost its direction. At the end of the passages, white light comes through an opening, and this poem is written on the wall beside it:": "يقود الممر إلى المتاهة: ممرات ضيقة معتمة تملؤها صور المعاناة والاضطراب، وصور عمارة فقدت اتجاهها. وفي نهاية الممرات ينفذ ضوء أبيض من فتحة، وعلى الجدار بجوارها هذه القصيدة مكتوبة:",
   "Growing up in Egypt, I have always wanted to represent it honestly, the hard parts included. In 2016, our entry for Egypt's pavilion at the Venice Biennale came second in the Ministry of Culture's competition, and only the winner went to Venice. Ours stayed a letter that was written, but never sent.": "نشأت في مصر، وأردت دائمًا أن أمثلها بصدق، بما في ذلك جوانبها القاسية. وفي 2016 نال مقترحنا لجناح مصر في بينالي البندقية المركز الثاني في مسابقة وزارة الثقافة، ولم يذهب إلى البندقية إلا الفائز. فبقي مقترحنا رسالة كتبت ولم ترسل.",
   "Stage 1[[0]]The vernacular city: low houses with small gaps between them, as in Cairo's informal districts, and empty lots kept as parks.[[1]][[2]][[3]]Stage 2[[4]]Growth along the axes: buildings follow the main axes and the ring around the park, tallest on the axes and lower away from them.[[5]][[6]][[7]]Stage 3[[8]]The business district: towers rise in clusters among lower blocks, grouped around circular parks.": "المرحلة 1[[0]]المدينة الشعبية: بيوت منخفضة بينها فجوات صغيرة، كما في أحياء القاهرة غير الرسمية، وقطع أرض خالية تترك حدائق.[[1]][[2]][[3]]المرحلة 2[[4]]النمو على امتداد المحاور: تتبع المباني المحاور الرئيسية والحلقة حول الحديقة، وهي أعلى ما تكون على المحاور وتنخفض كلما ابتعدت عنها.[[5]][[6]][[7]]المرحلة 3[[8]]حي الأعمال: ترتفع الأبراج في مجموعات بين كتل أقل ارتفاعًا، حول حدائق دائرية.",
-  "How it grows: plots on a grid, some left empty as parks, and a low house of random size on every second plot.[[0]][[1]]How it grows: buildings gather along the main axes, face them, and get lower the further away they stand. The axes stay free as streets.[[2]][[3]]How it grows: the district splits into irregular plots, and the towers get taller toward its center.": "كيف تنمو: قطع أرض على شبكة، يترك بعضها فارغًا كحدائق، وبيت منخفض بحجم عشوائي على قطعة من كل اثنتين.[[0]][[1]]كيف تنمو: تتجمع المباني على امتداد المحاور الرئيسية وتواجهها، وتنخفض كلما ابتعدت عنها. وتبقى المحاور خالية كشوارع.[[2]][[3]]كيف تنمو: ينقسم الحي إلى قطع غير منتظمة، وتزداد الأبراج ارتفاعًا كلما اقتربت من مركزه."
+  "How it grows: plots on a grid, some left empty as parks, and a low house of random size on every second plot.[[0]][[1]]How it grows: buildings gather along the main axes, face them, and get lower the further away they stand. The axes stay free as streets.[[2]][[3]]How it grows: the district splits into irregular plots, and the towers get taller toward its center.": "كيف تنمو: قطع أرض على شبكة، يترك بعضها فارغًا كحدائق، وبيت منخفض بحجم عشوائي على قطعة من كل اثنتين.[[0]][[1]]كيف تنمو: تتجمع المباني على امتداد المحاور الرئيسية وتواجهها، وتنخفض كلما ابتعدت عنها. وتبقى المحاور خالية كشوارع.[[2]][[3]]كيف تنمو: ينقسم الحي إلى قطع غير منتظمة، وتزداد الأبراج ارتفاعًا كلما اقتربت من مركزه.",
+  "The map, with all trips": "الخريطة مع كل الرحلات",
+  "A new route": "مسار جديد",
+  "Continents and personal records": "القارات والأرقام الشخصية",
+  "A map to share": "خريطة للمشاركة",
+  "Compared with friends": "مقارنة مع الأصدقاء",
+  "One country and its places": "بلد واحد وأماكنه"
  },
  "plurals": {
   "place": {

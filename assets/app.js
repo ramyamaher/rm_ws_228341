@@ -833,6 +833,8 @@ $$('.p-meta i, .tag i').forEach((i) => {
   const keep = document.createElement('span'); keep.className = 'nobr';
   p.data = p.data.slice(0, m.index); i.before(keep); keep.append(m[1] + '\u00a0', i);
 });
+// once a card has been scrolled, its arrow at the bottom has done its job and does not come back
+addEventListener('scroll', (e) => { const t = e.target; if (t && t.closest && t.scrollTop > 24) { const c = t.closest('.glass.card'); if (c) c.classList.add('seen-more'); } }, { capture: true, passive: true });
 // a card that scrolls inside shows an arrow at the middle of its bottom while there is more below; a click scrolls
 // down. It is checked when the card scrolls, changes size, or after a click or a key; not on a timer.
 {
@@ -3961,6 +3963,49 @@ await pause();
   };
   document.addEventListener('pointerdown', used, { capture: true, passive: true });
   document.addEventListener('keydown', used, { capture: true });
+}
+// The Venice plan shows that its dots and section marks are clickable: the Interactive hand comes in over one dot,
+// taps it and slowly fades, then does the same over the section mark, and after five seconds again, until the visitor
+// has touched a dot or a mark; not for reduced motion
+{
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('.vb-plan').forEach((plan) => {
+    const dot = plan.querySelector('.vb-dot'), cut = plan.querySelector('.vb-cut');
+    if (!dot || !cut || reducedMotion) return;
+    const hand = document.createElement('span'); hand.className = 'vb-hand'; hand.setAttribute('aria-hidden', 'true');
+    hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10a2 2 0 0 1 4 0v1M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15M10 9.5V9a2 2 0 0 1 4 0v1"/></svg>';
+    plan.append(hand);
+    let done = false, running = false;
+    const stop = () => { done = true; hand.getAnimations().forEach((a) => a.cancel()); hand.style.opacity = 0; };
+    plan.addEventListener('pointerdown', (e) => { if (e.target.closest('.vb-dot, .vb-cut')) stop(); }, { capture: true });
+    // the fingertip (about 8,4 in the icon's 24 grid) on the middle of the target
+    const at = (el) => {
+      const pr = plan.getBoundingClientRect(), r = el.getBoundingClientRect(), s = hand.offsetWidth / 24;
+      return [r.left + r.width / 2 - pr.left - 8 * s, r.top + r.height / 2 - pr.top - 4 * s];
+    };
+    const visit = (el) => {
+      const [x, y] = at(el);
+      return hand.animate([
+        { opacity: 0, transform: `translate(${x + 18}px, ${y + 22}px) scale(1)` },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .3 },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(.86)`, offset: .42 },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .54 },
+        { opacity: 0, transform: `translate(${x + 4}px, ${y + 6}px) scale(1)` },
+      ], { duration: 2600, easing: 'ease-in-out', fill: 'forwards' }).finished;
+    };
+    // a dot, then the section mark, then five seconds of rest, again and again until a dot or a mark is touched;
+    // it waits while its tab or project is not the one shown, or the plan is off screen
+    const play = async () => {
+      if (done || running) return;
+      if (!entered || plan.closest('.panel[aria-hidden="true"], .slide[aria-hidden="true"]')) { setTimeout(play, 700); return; }
+      const pr = plan.getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight || !plan.offsetParent) { setTimeout(play, 700); return; }
+      running = true;
+      try { await visit(dot); if (!done) { await new Promise((r) => setTimeout(r, 350)); await visit(cut); } } catch (e) {}
+      running = false;
+      if (!done) setTimeout(play, 5000);
+    };
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > .6) setTimeout(play, 500); }), { threshold: [.6] }).observe(plan);
+  });
 }
 /* ================= from the trial (December 2026) ================= */
 // buttons that sit on pictures turn dark on a light picture and light on a dark one: it looks at the pixels under each
