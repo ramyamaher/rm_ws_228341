@@ -33,16 +33,16 @@ html[data-theme="dark"]{
 html{-webkit-text-size-adjust:100%; background:var(--bg); scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
 /* Scroll bars as in CongressInsider: a thick grey line with round ends, no track, no arrows */
-::-webkit-scrollbar{width:10px; height:10px; background:transparent}
+::-webkit-scrollbar{width:14px; height:14px; background:transparent}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background-color:rgba(150,150,150,.5); border-radius:10px; border:2px solid transparent; background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background-color:rgba(150,150,150,.8)}
+::-webkit-scrollbar-thumb{background-color:rgba(0,0,0,.13); border-radius:14px; border:3px solid transparent; background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(0,0,0,.26)}
 ::-webkit-scrollbar-button{display:none; width:0; height:0}
 ::-webkit-scrollbar-corner{background:transparent}
 html[data-theme="dark"] ::-webkit-scrollbar-thumb{background-color:rgba(255,255,255,.35)}
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background-color:rgba(255,255,255,.6)}
 /* Firefox has no such styling: the closest is a thin grey bar without a track */
-@supports not selector(::-webkit-scrollbar){ *{scrollbar-width:thin; scrollbar-color:rgba(150,150,150,.5) transparent} }
+@supports not selector(::-webkit-scrollbar){ *{scrollbar-width:auto; scrollbar-color:rgba(0,0,0,.13) transparent} html[data-theme="dark"] *{scrollbar-color:rgba(255,255,255,.35) transparent} }
 body{
   margin:0; min-height:100vh; min-height:100dvh; color:var(--ink); background:var(--bg);
   font-family:"Familjen Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
@@ -589,8 +589,8 @@ html[data-theme="dark"] .shuin-splash{background:#000}
 /* Limericks: five lines written one after another, A A B B A; then they stay */
 .logo .lim-logo{width:72%; height:72%}
 .lim-line{fill:none; stroke-width:13; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0}
-.lim-a{stroke:rgb(110,110,110)}
-.lim-b{stroke:rgb(190,190,190)}
+.lim-a{stroke:rgb(48,48,48)}
+.lim-b{stroke:rgb(115,115,115)}   /* still easy to see on the paper, and lighter than the long lines */
 .anim-logo.play .lim-line{animation:limWrite .5s cubic-bezier(.4,0,.3,1) calc(.5s + var(--k) * .55s) forwards}
 @keyframes limWrite{from{opacity:1; stroke-dashoffset:1} to{opacity:1; stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){ .lim-line{stroke-dashoffset:0; opacity:1} .anim-logo.play .lim-line{animation:none} }
@@ -1600,8 +1600,8 @@ html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [fill="rgb(190,190,1
 html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [stroke="rgb(190,190,190)"]:not(mask *){stroke:rgb(65,65,65)}
 html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [fill="#d9d9d9"]:not(mask *){fill:rgb(38,38,38)}
 html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo [stroke="#d9d9d9"]:not(mask *){stroke:rgb(38,38,38)}
-html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-a:not(mask *){stroke:rgb(145,145,145)}
-html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-b:not(mask *){stroke:rgb(65,65,65)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-a:not(mask *){stroke:rgb(228,228,228)}
+html[data-theme="dark"] :is(.p-head, .dex, .a-head) .p-logo .lim-b:not(mask *){stroke:rgb(155,155,155)}
 
 /* ================= tap sizes (design review, December 2026): at least 44px to a finger, the look unchanged ================= */
 .theme{width:44px; height:44px}
@@ -1725,7 +1725,7 @@ html[data-theme="dark"] #about .prose > p.updated{color:var(--ink-3)}
 }
 .p-meta .part{text-wrap:balance}
 /* the Interactive hand right beside the arrows, as one group with them */
-.card-head .nav .try{margin-inline-end:-6px; width:34px}
+.card-head .nav .try{margin-inline-end:-6px; width:42px; height:42px}
 /* the name in the header: regular weight, set apart from the bold tabs by its size, not its weight (15 December 2026) */
 .brand{font-weight:400; font-size:21px; letter-spacing:-.01em; line-height:1}
 @media (max-width:760px){ .brand{font-size:20px} }
@@ -1768,7 +1768,6 @@ html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .pros
 .num.pips i.on{width:28px; height:20px; opacity:1}
 .num.pips .pips-logo, .num.pips .pips-logo .logo{display:contents}
 .num.pips i.logo-on svg.p-logo, .num.pips i.logo-on .logo > img{display:block; height:16px !important; width:auto !important; max-width:24px !important; margin:0 !important; object-fit:contain; mix-blend-mode:normal !important}
-.num.pips i.logo-on svg, .num.pips i.logo-on svg *{animation-duration:1ms !important; animation-delay:0s !important; transition:none !important}
 .card-head .nav .arrow:not(.dev-back){position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0; padding:0}
 /* inside an app: only the long back arrow */
 #apps .card-head .num{display:none}
@@ -1793,7 +1792,7 @@ html[dir="rtl"] #archive .stats.map-legend{margin:10px 0 20px}
 /* the apps' screens, the same for every app: four phones in view on a computer, a sliver of the next one showing,
    and the rest a sideways scroll away (on a phone the strip scrolls as before) */
 @media (min-width:761px){
-  .thumbs.phones, .thumbs.phones.seven, .thumbs.phones:has(> .thumb:nth-child(8)){display:flex; grid-template-columns:none; gap:14px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:thin; max-width:calc(4.3 * 150px + 4 * 14px); padding:2px 2px 10px; overscroll-behavior-x:contain}
+  .thumbs.phones, .thumbs.phones.seven, .thumbs.phones:has(> .thumb:nth-child(8)){display:flex; grid-template-columns:none; gap:14px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; max-width:none; padding:2px 2px 10px; overscroll-behavior-x:contain}
   .thumbs.phones > .thumb{flex:0 0 150px; scroll-snap-align:start}
 }
 /* dark mode body text: a step dimmer, between the earlier dim grey and the brighter one */
@@ -1810,3 +1809,70 @@ html[data-theme="dark"] :is(.prose p, .a-body p, #about .prose > p, #about .pros
   .p-head.has-logo{align-items:start}
   .p-head.has-logo .logo{margin-top:-5px !important}
 }
+/* the Venice plan's section marks stay teal, without the glow */
+.vb-cut svg.vb-glow{display:none !important}
+
+/* the Writing paper scrolls without a scrollbar drawn on it (the wheel, a finger and the arrow at the bottom still work) */
+#writing .card-scroll, #writing .car-track > .slide{scrollbar-width:none}
+#writing .card-scroll::-webkit-scrollbar, #writing .car-track > .slide::-webkit-scrollbar{display:none}
+.vb-dot::before{display:none !important}
+
+/* the map's + and - : small, in the header icons' line, under the map at the right, beside the figures */
+#archive .zoom{position:static; flex-direction:row; justify-content:flex-end; gap:2px; margin:-34px 0 6px auto; width:max-content}
+#archive .zoom .arrow{width:28px; height:28px}
+#archive .zoom .arrow svg{width:16px; height:16px; stroke-width:1.6; filter:none}
+/* the drawn computer and phone: the apps sit in the middle of the screen, however many there are */
+.pc .glass-in, .ph .glass-in{justify-content:center}
+.ph .glass-in{padding-bottom:calc(var(--u) * 40)}
+/* an app's page: the text runs the full width, the screenshots run to the card's edge and scroll sideways */
+@media (min-width:761px){ .slide.app .a-body{grid-template-columns:1fr} .slide.app .a-body > div, .slide.app .a-body > p{max-width:none !important} }
+/* the YouTube link in the cookie note is underlined like every other link */
+.pop.note a.chip{text-decoration:underline; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:5px; text-decoration-thickness:1.5px}
+.pop.note a.chip:hover{text-decoration-color:currentColor}
+/* the Venice hand draws its line as thin as the Interactive hand at the top: 1.52 in its 24 grid at 30 px is 1.9 px */
+.vb-hand svg{stroke-width:1.52}
+/* the Venice hand: no glow around it, and its box is where it moves */
+.vb-hand svg{filter:none}
+.vb-box{position:relative}
+/* the hand covers what is under it: one filled shape below, only lines above */
+.vb-hand svg path{fill:none}
+.vb-hand svg .vb-hand-fill{fill:var(--card); stroke:none}
+
+/* the About strip: every logo 48px high, with the same gap between any two (app.js reads --lgh) */
+:root{--lgh:48px}
+.dex-flow .dex-item .logo{width:auto; height:auto; border-radius:0; overflow:visible; display:flex; align-items:center; justify-content:center}
+.dex-flow .dex-item .logo > svg, .dex-flow .dex-item .logo > img{height:var(--lgh) !important; width:auto !important; max-width:calc(var(--lgh) * 1.7) !important; max-height:var(--lgh) !important; object-fit:contain; margin:0 !important}
+/* Revitesse: its walls fade in outside the logo, so nothing of the logo itself is cut */
+.dex-flow .dex-item .logo:has(> .rv-logo){padding:10px; margin:-10px;
+  -webkit-mask:linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent), linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent); -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent) intersect, linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent)}
+.dex-flow .dex-item .rv-logo{overflow:visible}
+/* the tab words keep their full height: Arabic letters reach above and below the line (the hamza, the dots) */
+.tab .lbl{padding-block:6px; margin-block:-6px}
+
+/* ---------- the top row of a project card: the open project's logo stands once, large, among the dots of the others,
+   and plays as it lands there; the name starts at the left edge below it. A card with one project has its logo alone.
+   (html:root only makes these rules stronger than the earlier ones) ---------- */
+html:root{--phl:64px; --dtg:24px}
+@media (max-width:760px){ html:root{--phl:40px; --dtg:20px} }
+html:root .panel:not(#apps) .glass.card > .card-head ~ * .p-head.has-logo > .logo{display:none !important}
+html:root .panel:not(#apps) .glass.card > .card-head ~ * .p-head.has-logo{display:block}
+html:root #archive .glass.card > .card-head{display:flex !important}
+html:root .num.pips:not(.solo){gap:var(--dtg)}
+html:root .num.pips.solo{display:flex; align-items:center}
+html:root .num.pips i{width:10px; height:var(--phl); overflow:visible; align-items:center}
+html:root .num.pips i.logo-on{width:var(--phl)}
+html:root .num.pips i::before{width:10px; height:10px}
+html:root .num.pips i::after{inset:0 calc(var(--dtg) / -2)}
+html:root .num.pips .pips-logo{display:flex !important; align-items:center; justify-content:center; width:var(--phl); height:var(--phl); margin:0 !important; padding:0}
+html:root .num.pips i.logo-on .pips-logo{animation:phPop .45s cubic-bezier(.3,.7,.2,1.2)}
+html:root .num.pips .pips-logo > .logo{display:flex !important; align-items:center; justify-content:center; width:var(--phl) !important; height:var(--phl) !important; margin:0 !important; border-radius:0 !important; overflow:visible !important; background:none !important; box-shadow:none !important}
+html:root .num.pips .solo-logo, html:root .num.pips .solo-logo > .logo, html:root .num.pips i.logo-on:first-of-type .pips-logo, html:root .num.pips i.logo-on:first-of-type .logo{justify-content:flex-start !important}
+html:root .num.pips .pips-logo > .logo > :is(svg, img){width:auto !important; height:var(--phl) !important; max-width:var(--phl) !important; max-height:none !important; object-fit:contain}
+@keyframes phPop{from{transform:scale(.5); opacity:0} to{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){ html:root .num.pips i.logo-on .pips-logo{animation:none} }
+/* on a computer there is air between a tall logo and the name, the same on every card */
+html:root #archive .card-scroll.archive-fit{padding-top:6px !important}
+@media (min-width:761px){ html:root .panel:not(#apps) .glass.card > .card-head{margin-bottom:22px} }
+@media (max-width:900px){ html:root #archive .card-scroll.archive-fit{padding-top:0 !important} }
+@media (min-width:761px) and (max-width:900px){ html:root .panel:not(#apps) .glass.card > .card-head{margin-bottom:28px} }

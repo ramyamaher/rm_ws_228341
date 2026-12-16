@@ -500,7 +500,8 @@ function playLogos(root, dir = -1, landing = false) {
   if (!entered) return;
   root.querySelectorAll('.anim-logo').forEach(svg => {
     // a logo leaving the screen keeps its last frame; it starts over only when it comes back
-    if (svg.closest('[aria-hidden="true"]') || svg.closest('[data-dex]')) return;
+    // (the one in a card's top row is always hidden from screen readers; what counts there is whether its tab is open)
+    if (svg.closest('.pips-logo') ? svg.closest('.panel[aria-hidden="true"]') : svg.closest('[aria-hidden="true"], [data-dex]')) return;
     // a building brakes because you moved to it; on the page you land on it simply stands
     if (landing && svg.querySelector('.jelly')) return;
     svg.classList.remove('play');
@@ -562,8 +563,11 @@ $('.tabs').prepend(pill);
 function placePill(still) {
   const t = tabs.find((x) => x.classList.contains('on')); if (!t) return;
   pill.classList.toggle('still', !!still);
-  pill.style.width = t.offsetWidth + 'px'; pill.style.height = t.offsetHeight + 'px';
-  pill.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
+  // on a phone every open tab keeps the room of the widest word, so the icons stay put; the line takes only its own word
+  const l = t.querySelector('.lbl'), own = parseFloat(l.style.getPropertyValue('--bw')) || 0;
+  const spare = own && matchMedia('(max-width:760px)').matches ? Math.max(0, l.offsetWidth - own) : 0;
+  pill.style.width = t.offsetWidth - spare + 'px'; pill.style.height = t.offsetHeight + 'px';
+  pill.style.transform = `translate(${t.offsetLeft + (getComputedStyle(t).direction === 'rtl' ? spare : 0)}px, ${t.offsetTop}px)`;
 }
 addEventListener('resize', () => placePill(true));
 // the open tab grows as its word slides in (and the bar changes with the window): the line follows its size
@@ -693,7 +697,7 @@ if (document.fonts) document.fonts.ready.then(() => { sizeTabs(); placePill(true
     // the open project: the one of them most of whose width is on screen (a neighbour peeking in beside it does not count)
     const next = all.reduce((a, p) => (p.vis > .5 && (!a || p.vis > a.vis) ? p : a), null);
     if (next === cur) return;
-    cur = next; rings = 0; clearTimeout(timer); clearTimeout(after); btn.classList.remove('rainbow', 'wave');
+    cur = next; rings = 0; clearTimeout(timer); clearTimeout(after); btn.classList.remove('rainbow', 'wave', 'hint-off');   // each project shows its hint again
     if (cur) cur.done = false;   // a new visit: the light, the hand and the rainbow again
     moved = false;
     btn.classList.toggle('used', !!(cur && cur.done));   // its faint glow stops once it has been used
@@ -1421,6 +1425,14 @@ function pips(el, i, n) {
   el.querySelector('.sr-title').textContent = `${i + 1}/${n}`;
   el.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === i));
 }
+// a card with one project shows that project's logo in its top row, where the other cards have theirs among the dots
+function soloLogo(num) {
+  const card = num.closest('.card'), src = card && card.querySelector('.p-head.has-logo:not(.pips-logo) > .logo'); if (!src) return;
+  const w = document.createElement('span'); w.className = 'p-head has-logo pips-logo solo-logo'; w.setAttribute('aria-hidden', 'true');
+  const l = src.cloneNode(true); l.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  l.querySelectorAll('img[data-src]').forEach((im) => { if (!im.getAttribute('src')) im.src = im.dataset.src; });
+  w.append(l); num.replaceChildren(w);
+}
 function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true }) {
   const slides = [...trackEl.children];
   const n = slides.length;
@@ -1444,8 +1456,8 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
       if ((a.name === 'href' || a.name === 'xlink:href') && v.startsWith('#') && ids.has(v.slice(1))) v = '#' + ids.get(v.slice(1));
       if (v !== a.value) e.setAttribute(a.name, v);
     }));
-    c.querySelectorAll('[mask]').forEach((e) => e.removeAttribute('mask'));
-    if (c.classList.contains('anim-logo') && !c.dataset.player) c.classList.add('play');   // drawn finished at once (the CSS below)
+    if (!c.dataset.player) c.querySelectorAll('[mask]').forEach((e) => e.removeAttribute('mask'));   // a played logo keeps its own (renamed) mask
+    if (c.classList.contains('anim-logo') && !c.dataset.player) c.classList.add('play');   // it plays as it lands in the row
     const v = (c.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
     if (v.length === 4 && v[3]) c.style.aspectRatio = v[2] + ' / ' + v[3];
     // inside the same frame as the logo beside the title, so it takes the same colours in light and dark
@@ -1454,20 +1466,21 @@ function carousel({ car, trackEl, prev, next, count, dots, onChange, live = true
     return w;
   };
   const paintLogo = () => {
-    if (!count || n < 2) return;
+    if (!count) return;
+    if (n < 2) { soloLogo(count); return; }   // a card with one project: its logo alone, no dots
     count.querySelectorAll('i').forEach((d, j) => { d.replaceChildren(); d.classList.remove('logo-on'); if (j === i) { const c = logoFor(j); if (c) { d.append(c); d.classList.add('logo-on'); } } });
   };
   function show(k, fromUser = true) {
     const old = i;
     i = Math.max(0, Math.min(n - 1, k));
     trackEl.style.transform = `translateX(${S * i * 100}%)`;
-    pips(count, i, n); paintLogo();
+    pips(count, i, n); if (i !== old || !count || !count.querySelector('.pips-logo')) paintLogo();
     prev.disabled = i === 0; next.disabled = i === n - 1;
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
     slides.forEach((s, j) => { s.setAttribute('aria-hidden', j !== i); s.inert = j !== i; });   // out of sight is out of reach
     // its height and its logo in the next frame, when the page is laid out anyway: the tap does not wait for them
     const dir = (i < old ? 1 : -1) * (rtl ? -1 : 1), was = old;
-    requestAnimationFrame(() => { car.style.height = slides[i].offsetHeight + 'px'; if (i !== was) playLogos(car, dir); });
+    requestAnimationFrame(() => { car.style.height = slides[i].offsetHeight + 'px'; if (i !== was) { playLogos(car, dir); if (count) playLogos(count, dir); } });
     onChange && onChange(i, old, fromUser);
   }
   prev.addEventListener('click', () => show(i - 1));
@@ -1657,6 +1670,7 @@ if (writingCard) {
     else { writingCard.style.setProperty('--dir', dir); writingCard.classList.remove('from-back'); void writingCard.offsetWidth; writingCard.classList.add('from-back'); writingCard.addEventListener('animationend', (e) => { if (e.target === writingCard) done(); }, { once: true }); }
   };
 }
+{ const num = $('#archive .glass.card > .card-head .num'); if (num) soloLogo(num); }
 CARS.architecture = carousel({ car: $('#archCar'), trackEl: $('#archTrack'), prev: $('#archPrev'), next: $('#archNext'), count: $('#archCount'), dots: $('#archDots') });
 CARS.design = carousel({ car: $('#desCar'), trackEl: $('#desTrack'), prev: $('#desPrev'), next: $('#desNext'), count: $('#desCount'), dots: $('#desDots') });
 CARS.writing = carousel({ car: $('#writCar'), trackEl: $('#writTrack'), prev: $('#writPrev'), next: $('#writNext'), count: $('#writCount'), dots: $('#writDots'), live: false, onChange: (i, old) => turnPage(i, old) });
@@ -2389,7 +2403,7 @@ $$('.ng-build').forEach(fig => {
 
 // Extended Threads: the Processing simulation RoverInActionIsosurfaces (2016), rebuilt with three.js: the 200 × 200 ground of
 // loose points, the rolling robot (assets/data/et-rover.bin, 300 kB), its sintering laser and spray, and the isosurface
-// that turns the fused particles into a solid. A demo runs until Drive or Aim laser is pressed; on a computer W A S D drive,
+// that turns the fused particles into a solid. A demo runs until Drive or Build is pressed; on a computer W A S D drive,
 // a click aims, the space bar builds, the right button turns the view. It loads when it first comes into view and runs
 // only while it is on screen
 $$('.et-build').forEach(fig => {
@@ -2588,7 +2602,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
       sGeo.attributes.position.needsUpdate = true;
       // the laser beam from the rover to its point
       const b = beamGeo.attributes.position.array, at = padToward(new THREE.Vector3(...P(laser.x, laser.y, laser.z))); b.set([at.x, at.y, at.z], 0); b.set(P(laser.x, laser.y, laser.z), 3); beamGeo.attributes.position.needsUpdate = true;
-      beam.visible = build; dot.position.set(...P(laser.x, laser.y, laser.z)); dot.visible = build || mode === 'aim';
+      beam.visible = build; dot.position.set(...P(laser.x, laser.y, laser.z)); dot.visible = build;
       ring.position.set(...P(dest.x, dest.y, .5)); ring.visible = dist > 6;
       // the surface is recomputed every few frames while it grows
       if (isoDirty && ++isoClock % 6 === 0) { iso.update(); isoDirty = false; }
@@ -2620,17 +2634,22 @@ scene.add(new THREE.Points(bGeo, grainMat));
       if (dFrame > 2200) { clearAll(); dFrame = 0; }   // the demo starts over until someone takes over
     }
 
-    /* ---------- controls: the demo runs until Drive or Aim laser is pressed; then the field clears and the user is in charge ---------- */
+    /* ---------- controls: the demo runs until Drive or Build is pressed; then the field clears and the user is in charge ---------- */
     const demoBtn = document.getElementById('etDemo'), buildBtn = document.getElementById('etBuild'), status = document.getElementById('etStatus');
-    const modeDrive = document.getElementById('etDrive'), modeAim = document.getElementById('etAim');
-    let mode = 'demo';
-    const SAY = { demo: WORDS.demo, drive: WORDS.drive, aim: WORDS.aim };
-    function say() { status.textContent = SAY[mode] + (build && mode === 'aim' ? ' ' + WORDS.building : ''); }
-    function setBuild(on) { build = on; buildBtn.setAttribute('aria-pressed', on); if (on) lastAim = performance.now(); say(); }
+    const driveBtn = document.getElementById('etDrive');
+    // Drive and Build are switches, one at a time: on, a tap sends the rover there or starts building there; pressed
+    // again, it is off (idle), and Build stops building. The keys drive without the switch (picked is false then)
+    let mode = 'demo', picked = false;
+    function say() {
+      const k = mode === 'drive' ? (picked ? 'drive' : 'desk-drive') : mode === 'build' && DESK ? 'desk-build' : mode;
+      status.textContent = WORDS[k] + (build && mode === 'build' ? ' ' + WORDS.building : '');
+    }
+    function setBuild(on) { build = on; if (on) lastAim = performance.now(); say(); }
     function setMode(m) {
       if (demo && m !== 'demo') { demo = false; clearAll(); dest.copy(loc); }
-      mode = m; modeDrive.setAttribute('aria-pressed', m === 'drive'); modeAim.setAttribute('aria-pressed', m === 'aim');
-      if (m === 'drive') setBuild(false);
+      mode = m; driveBtn.setAttribute('aria-pressed', m === 'drive'); buildBtn.setAttribute('aria-pressed', m === 'build');
+      if (m !== 'demo') setBuild(false);   // building starts with the tap that says where
+      if (m !== 'drive') { picked = false; dest.copy(loc); }   // the rover stops where it is
       say();
     }
     function clearAll() {
@@ -2638,18 +2657,18 @@ scene.add(new THREE.Points(bGeo, grainMat));
       F.fill(0); iso.update(); setBuild(false); laser.z = 0; arc = null; lift = 0;
     }
     demoBtn.addEventListener('click', () => { clearAll(); demo = true; dFrame = 0; setMode('demo'); });
-    modeDrive.addEventListener('click', () => setMode('drive'));
-    modeAim.addEventListener('click', () => setMode('aim'));
-    buildBtn.addEventListener('click', () => { if (demo) setMode('aim'); setBuild(!build); });
-    document.getElementById('etClear').addEventListener('click', () => { if (demo) setMode('drive'); clearAll(); });
-    // a click (not a drag): in Drive the rover's destination; in Aim the point on the ground or the built form, and building starts
+    driveBtn.addEventListener('click', () => { if (mode === 'drive' && picked) { setMode('idle'); return; } picked = true; setMode('drive'); });
+    buildBtn.addEventListener('click', () => setMode(mode === 'build' ? 'idle' : 'build'));
+    document.getElementById('etClear').addEventListener('click', () => { if (demo) setMode('idle'); clearAll(); });
+    // a click (not a drag): in Drive the rover's destination; in Build the point on the ground or the built form, and building starts
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     let press = null;
     ren.domElement.addEventListener('pointerdown', (e) => { press = e.button === 0 ? [e.clientX, e.clientY] : null; box.focus({ preventScroll: true }); });
     ren.domElement.addEventListener('pointerup', (e) => {
       if (!press || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return;
-      if (DESK && mode !== 'aim') setMode('aim');   // on a computer a click always aims
-      if (mode === 'demo') return;
+      // while the keys drive, the mouse is free: a click builds
+      if (e.pointerType === 'mouse' && mode === 'drive' && !picked) setMode('build');
+      if (mode === 'demo' || mode === 'idle') return;
       const r = ren.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
       const onForm = nB ? ray.intersectObject(iso, false)[0] : null;
@@ -2662,7 +2681,7 @@ scene.add(new THREE.Points(bGeo, grainMat));
       else { laser.set(x, y, z); setBuild(true); }
     });
 
-    /* ---------- on a computer: W A S D or the arrows drive, a left click aims, the space bar builds, the right button turns the view ---------- */
+    /* ---------- on a computer: W A S D or the arrows drive, a left click builds there, the space bar is the Build switch, the right button turns the view ---------- */
     const DESK = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const held = new Set(), KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
     let hover = false;
@@ -2678,15 +2697,14 @@ scene.add(new THREE.Points(bGeo, grainMat));
     }
     addEventListener('keydown', (e) => {
       if (!live() || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (KEYS[e.code]) { e.preventDefault(); held.add(KEYS[e.code]); if (mode !== 'drive') setMode('drive'); }
-      else if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (demo) setMode('aim'); setBuild(!build); }
+      if (KEYS[e.code]) { e.preventDefault(); held.add(KEYS[e.code]); if (mode !== 'drive') setMode('drive'); picked = false; say(); }
+      else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) buildBtn.click(); }
     });
     addEventListener('keyup', (e) => { if (KEYS[e.code]) held.delete(KEYS[e.code]); });
     addEventListener('blur', () => held.clear());
     if (DESK) {
       ctl.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
       ren.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
-      SAY.drive = WORDS['desk-drive']; SAY.aim = WORDS['desk-aim'];
     }
 
     /* ---------- loop ---------- */
@@ -3765,6 +3783,12 @@ await pause();
     const b = document.createElement('button'); b.type = 'button'; b.className = 'dex-item'; b.setAttribute('role', 'option'); b.setAttribute('aria-label', it.title);
     b.append(copyLogo(it.logo)); b.dataset.i = i; flow.append(b); return b;
   });
+  // each drawing keeps its own proportions, so one height suits them all; the train's drawing ends at its nose, so it
+  // stands in the middle of its place
+  flow.querySelectorAll('.logo > svg').forEach((g) => {
+    if (g.classList.contains('zs-logo')) g.setAttribute('viewBox', '0 26 156 56');
+    const v = (g.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number); if (v.length === 4 && v[3]) g.style.aspectRatio = v[2] + ' / ' + v[3];
+  });
   // the cards' counters take their logos from this strip, now that it exists
   Object.values(CARS).forEach((c) => c && c.refresh && c.refresh());
   // the line under the logo in the middle: it stays in the middle, as wide as the logo there plus 6px each side; while
@@ -3778,12 +3802,17 @@ await pause();
   });
   function underline() {
     if (!touched) return;
-    if (!widths) { widths = measure(); line.style.setProperty('--half', drawn / 2 + 'px'); line.classList.add('on'); }
+    if (!widths) { widths = measure(); line.classList.add('on'); }
+    line.style.setProperty('--half', (evenH || drawn) / 2 + 'px'); line.classList.add('on');
     const f = Math.floor(pos), k = pos - f, a = ((f % N) + N) % N, w = widths[a] * (1 - k) + widths[(a + 1) % N] * k + 12;
     line.style.width = w.toFixed(1) + 'px'; line.style.translate = (-w / 2).toFixed(1) + 'px 0';
   }
   let fw = flow.clientWidth;   // measured when the strip changes size, never while it moves
-  const GAP = () => (fw < 520 ? 74 : 92);
+  // all logos at one height (--lgh on the page): then each takes the room of its own width, with the same gap between
+  // any two, so a wide one never runs into its neighbour; without it every logo has the same square place
+  const evenH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lgh')) || 0;
+  const evenGap = () => (fw < 520 ? 24 : 34);
+  const GAP = () => (evenH ? evenH * 1.25 + evenGap() : fw < 520 ? 74 : 92);
   let pos = 0, vel = 0, drift = !reduced, target = null, raf = 0, last = 0;
   // it drifts for 3 seconds and rests for 3 (settling on a tile), over and over until the visitor takes it, and only
   // while it can be seen
@@ -3802,9 +3831,21 @@ await pause();
     // every tile is laid out once, at the size of the one in the middle, and only scaled down from there: a scale
     // moves without laying the page out again, so the strip runs smoothly, and shrinking keeps every logo sharp
     if (drawn !== MAX) { drawn = MAX; widths = null; tiles.forEach((t) => t.style.setProperty('--sz', MAX.toFixed(1) + 'px')); }
+    const size = (d) => 1.14 - Math.min(Math.abs(d), 3.5) * .15;
+    let xs = null;
+    if (evenH) {
+      if (!widths) { const w = measure(); if (fw && w.every((v) => v > 0)) widths = w; }
+      const W = (i) => (widths ? widths[((i % N) + N) % N] : evenH), k = (i) => size(i - pos) / 1.14;
+      // from one logo's middle to the next one's, both at the size they have just now
+      const D = (i) => (W(i) * k(i) + W(i + 1) * k(i + 1)) / 2 + evenGap() * (k(i) + k(i + 1)) / 2;
+      const a = Math.floor(pos), at = (i, x) => { xs[((i % N) + N) % N] = x; };
+      xs = []; let x = -(pos - a) * D(a); at(a, x);
+      for (let i = a, r = x; i < a + N / 2; i++) { r += D(i); at(i + 1, r); }
+      for (let i = a - 1, l = x; i > a - N / 2; i--) { l -= D(i); at(i, l); }
+    }
     tiles.forEach((t, i) => {
       const d = wrap(i - pos), a = Math.abs(d);
-      const x = d * g * (1 - Math.min(a, 4) * .07), s = 1.14 - Math.min(a, 3.5) * .15;
+      const x = xs ? xs[i] : d * g * (1 - Math.min(a, 4) * .07), s = size(d);
       t.style.transform = `translate(-50%, -50%) translateX(${x.toFixed(2)}px) scale(${(s / 1.14).toFixed(4)})`;
       t.style.opacity = (a > 4.6 ? 0 : a > 4.4 ? .5 * (4.6 - a) / .2 : Math.max(.5, 1 - Math.max(0, a - 3.2) * .45)).toFixed(2);   // the end ones at half, never fainter
       const z = 100 - Math.round(a * 10), ti = a < .5 ? 0 : -1;   // written only when they change
@@ -3813,6 +3854,7 @@ await pause();
     });
     underline();
   }
+  flow.addEventListener('load', () => { if (evenH) { widths = null; place(); } }, true);   // a picture's width is known once it is there
   const middle = () => ((Math.round(pos) % N) + N) % N;
   function frame(now) {
     const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
@@ -3957,7 +3999,7 @@ await pause();
   const used = (e) => {
     const t = e.target && e.target.closest ? e.target : null; if (!t) return;
     const plan = t.closest('.vb-plan'); if (plan) off(plan.querySelectorAll('.vb-dot, .vb-cut'));
-    const head = t.closest('.card-head'); if (head) off(head.querySelectorAll('.arrow, .try'));
+    const head = t.closest('.card-head'); if (head) off(head.querySelectorAll('.arrow'));   // the counter and the arrows do not stop the Interactive hand: only touching it does
     const own = t.closest('.arrow, .try, .reveal'); if (own) off([own]);
     if (t.matches('input[type="range"]') && t.parentElement) off(t.parentElement.querySelectorAll('.rb-ring'));
   };
@@ -3973,34 +4015,46 @@ await pause();
     const dot = plan.querySelector('.vb-dot'), cut = plan.querySelector('.vb-cut');
     if (!dot || !cut || reducedMotion) return;
     const hand = document.createElement('span'); hand.className = 'vb-hand'; hand.setAttribute('aria-hidden', 'true');
-    hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10a2 2 0 0 1 4 0v1M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15M10 9.5V9a2 2 0 0 1 4 0v1"/></svg>';
-    plan.append(hand);
+    // first the whole hand as one closed, filled shape, then its lines: the lines alone are open and leave gaps
+    hand.innerHTML = '<svg viewBox="0 0 24 24"><path class="vb-hand-fill" d="M6 15V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15z"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10a2 2 0 0 1 4 0v1M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 15M10 9.5V9a2 2 0 0 1 4 0v1"/></svg>';
+    // it lives in the plan's box, so it can also reach the play button under the plan
+    const host = plan.closest('.vb-box') || plan, playBtn = host.querySelector('.vb-play');
+    host.append(hand);
     let done = false, running = false;
     const stop = () => { done = true; hand.getAnimations().forEach((a) => a.cancel()); hand.style.opacity = 0; };
-    plan.addEventListener('pointerdown', (e) => { if (e.target.closest('.vb-dot, .vb-cut')) stop(); }, { capture: true });
+    host.addEventListener('pointerdown', (e) => { if (e.target.closest('.vb-dot, .vb-cut, .vb-play')) stop(); }, { capture: true });
     // the fingertip (about 8,4 in the icon's 24 grid) on the middle of the target
     const at = (el) => {
-      const pr = plan.getBoundingClientRect(), r = el.getBoundingClientRect(), s = hand.offsetWidth / 24;
+      const pr = host.getBoundingClientRect(), r = el.getBoundingClientRect(), s = hand.offsetWidth / 24;
       return [r.left + r.width / 2 - pr.left - 8 * s, r.top + r.height / 2 - pr.top - 4 * s];
     };
     const visit = (el) => {
       const [x, y] = at(el);
       return hand.animate([
         { opacity: 0, transform: `translate(${x + 18}px, ${y + 22}px) scale(1)` },
-        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .3 },
-        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(.86)`, offset: .42 },
-        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .54 },
+        { opacity: 1, transform: `translate(${x + 14}px, ${y + 17}px) scale(1)`, offset: .06 },   // solid almost at once, and until just before it leaves
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .22 },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(.86)`, offset: .4 },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .56 },
+        { opacity: 1, transform: `translate(${x}px, ${y}px) scale(1)`, offset: .88 },
         { opacity: 0, transform: `translate(${x + 4}px, ${y + 6}px) scale(1)` },
-      ], { duration: 2600, easing: 'ease-in-out', fill: 'forwards' }).finished;
+      ], { duration: 3400, easing: 'ease-in-out', fill: 'forwards' }).finished;
     };
-    // a dot, then the section mark, then five seconds of rest, again and again until a dot or a mark is touched;
+    // a dot, the section mark and the play button, then five seconds of rest, again and again until one of them is
+    // touched;
     // it waits while its tab or project is not the one shown, or the plan is off screen
     const play = async () => {
       if (done || running) return;
       if (!entered || plan.closest('.panel[aria-hidden="true"], .slide[aria-hidden="true"]')) { setTimeout(play, 700); return; }
       const pr = plan.getBoundingClientRect(); if (pr.bottom < 0 || pr.top > innerHeight || !plan.offsetParent) { setTimeout(play, 700); return; }
       running = true;
-      try { await visit(dot); if (!done) { await new Promise((r) => setTimeout(r, 350)); await visit(cut); } } catch (e) {}
+      const gap = () => new Promise((r) => setTimeout(r, 600));
+      try {
+        await visit(dot);
+        if (!done) { await gap(); await visit(cut); }
+        // the play button only while it shows (it hides while a story is being told)
+        if (!done && playBtn && playBtn.offsetParent && getComputedStyle(playBtn).display !== 'none') { await gap(); await visit(playBtn); }
+      } catch (e) {}
       running = false;
       if (!done) setTimeout(play, 5000);
     };
@@ -4148,7 +4202,7 @@ await pause();
     st.textContent = `@media (min-width:901px){
   #writing .wrap > .glass.card > .card-head{position:absolute; top:${pt}px; left:${pl}px; right:${pr}px; z-index:4; margin:0}
   #writing .wrap > .glass.card > .car{margin-top:${-pt}px}
-  #writing .wrap > .glass.card > .car > .car-track > .slide{padding-top:${pt + hh + 18}px !important}
+  #writing .wrap > .glass.card > .car > .car-track > .slide{padding-top:${pt + hh + 28}px !important}
 }`;
   };
   const sync = () => { const s = open(); head.style.transform = mq.matches && s && s.scrollTop ? `translateY(${-s.scrollTop}px)` : ''; };
